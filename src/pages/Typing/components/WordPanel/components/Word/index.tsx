@@ -76,7 +76,7 @@ type PendingTransposition = {
   letterMistake: WordState['letterMistake']
 }
 /** 统一朗读模式：单元自身 readMode 优先，全局 auto 时回退解析器默认值。 */
-function resolveSpeechMode(markdown: MarkdownWordMeta, setting: 'auto' | 'all' | 'first' | 'current') {
+function resolveSpeechMode(markdown: MarkdownWordMeta, setting: 'auto' | 'all' | 'first' | 'current' | 'next' | 'rest') {
   return resolveMdReadMode(markdown.unitSource, setting, markdown.readMode)
 }
 

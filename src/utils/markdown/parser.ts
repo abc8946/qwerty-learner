@@ -423,10 +423,19 @@ export function resolveMdReadMode(source: string, override?: 'auto' | MdReadMode
  * 取目标词所在句（current）、第一句（first）或整个 unit（all）用于朗读。
  * 多句 unit 只替换占位符后朗读选中的句子；all 连续拼接，避免长停顿。
  */
+/**
+ * 取朗读文本：
+ * - current: 目标词所在句
+ * - next: 目标句到下一个可朗读 token 所在句之前；同句后续 token 不再重复读，末词只读当前句
+ * - rest: 目标句到单元结尾
+ * - first: 第一句
+ * - all: 整个 unit
+ * 排除末尾 // 翻译；@phrase / @tipa 代码块不作为朗读材料。
+ */
 export function buildTargetSentenceSpeech(source: string, targetIndex: number, readMode?: MdReadMode): string | null {
   const directive = parseMarkdownUnitDirectives(source)
   const { body } = parseUnitTranslation(directive.body)
-  const { words, renderSource } = extractPracticeWords(body)
+  const { words, renderSource, tipaIndexes } = extractPracticeWords(body)
   if (words.length === 0) return null
 
   // 代码块是练习 token 的载体，不是朗读材料；必须在分句前移除，
@@ -434,12 +443,57 @@ export function buildTargetSentenceSpeech(source: string, targetIndex: number, r
   const speechSource = stripFencedCodeBlocks(renderSource)
   const sentences = splitSentences(speechSource)
   const mode = readMode ?? directive.readMode
+
+  const tipaSet = new Set(tipaIndexes)
+  const sentenceForWord = new Map<number, number>()
+  words.forEach((_, wordIndex) => {
+    const sentenceIndex = sentences.findIndex((sentence) => sentence.includes(placeholderOf(wordIndex)))
+    if (sentenceIndex >= 0) sentenceForWord.set(wordIndex, sentenceIndex)
+  })
+
+  const findPreviousSpoken = (index: number) => {
+    for (let i = index - 1; i >= 0; i -= 1) {
+      if (!tipaSet.has(i) && sentenceForWord.has(i)) return i
+    }
+    return -1
+  }
+  const findNextSpoken = (index: number) => {
+    for (let i = index + 1; i < words.length; i += 1) {
+      if (!tipaSet.has(i) && sentenceForWord.has(i)) return i
+    }
+    return -1
+  }
+
+  const targetSentence = sentenceForWord.get(targetIndex)
+  const previousSpoken = findPreviousSpoken(targetIndex)
+  const firstInSentence =
+    targetSentence !== undefined &&
+    (previousSpoken < 0 || sentenceForWord.get(previousSpoken) !== targetSentence)
+
   let selected: string
 
   if (mode === 'all') {
     selected = sentences.join(' ') || speechSource
   } else if (mode === 'first') {
     selected = sentences[0] ?? speechSource
+  } else if (mode === 'next') {
+    if (targetSentence === undefined) {
+      selected = sentences[0] ?? speechSource
+    } else if (!firstInSentence) {
+      selected = ''
+    } else {
+      const nextSpoken = findNextSpoken(targetIndex)
+      const nextSentence = nextSpoken >= 0 ? sentenceForWord.get(nextSpoken) : undefined
+      selected =
+        nextSentence === undefined || nextSentence === targetSentence
+          ? (sentences[targetSentence] ?? '')
+          : sentences.slice(targetSentence, nextSentence).join(' ')
+    }
+  } else if (mode === 'rest') {
+    selected =
+      targetSentence === undefined
+        ? sentences.join(' ') || speechSource
+        : sentences.slice(targetSentence).join(' ')
   } else {
     const targetPlaceholder = placeholderOf(targetIndex)
     selected = sentences.find((sentence) => sentence.includes(targetPlaceholder)) ?? sentences[0] ?? speechSource

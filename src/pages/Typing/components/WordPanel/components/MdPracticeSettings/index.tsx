@@ -41,10 +41,12 @@ export default function MdPracticeSettings() {
                   onChange={(event) => setReadMode(event.target.value as typeof readMode)}
                   className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-600 outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
                 >
-                  <option value="auto">跟随单元（默认全部）</option>
-                  <option value="all">全部例句</option>
+                  <option value="auto">跟随单元（默认下一词前）</option>
+                  <option value="next">到下一词前</option>
+                  <option value="rest">本词到单元结尾</option>
+                  <option value="all">整个单元</option>
+                  <option value="current">只读当前句</option>
                   <option value="first">只读第一句</option>
-                  <option value="current">只读当前词句</option>
                 </select>
               </label>
               <label className="mt-3 block text-[11px] text-gray-400">

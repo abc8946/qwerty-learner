@@ -27,17 +27,17 @@ test.describe('MD 单元翻译与朗读文本', () => {
   })
 })
 test.describe('@read 指令', () => {
-  test('默认 all，指令从正文移除', () => {
+  test('显式 @read current 从正文移除', () => {
     const parsed = parseMarkdownUnitDirectives('<!-- @read current -->\nThe **quick** fox jumps.')
     expect(parsed.readMode).toBe('current')
     expect(parsed.body).toBe('The **quick** fox jumps.')
     expect(parsed.warning).toBeNull()
   })
 
-  test('非法值 warning，并回退 all', () => {
+  test('非法值 warning，并回退 next', () => {
     const parsed = parseMarkdownUnitDirectives('<!-- @read strange -->\nText')
-    expect(parsed.readMode).toBe('all')
-    expect(parsed.warning).toContain('all / first / current')
+    expect(parsed.readMode).toBe('next')
+    expect(parsed.warning).toContain('all / first / current / next / rest')
   })
 })
 test('@read first 作为默认朗读范围', () => {
@@ -72,4 +72,30 @@ test('@phrase 无显式 @read 时默认只读第一条', () => {
 test('@phrase 的显式 @read all 可以覆盖默认值', () => {
   const source = ['<!-- @read all -->', '```@phrase', 'account for', '```', 'First example.', 'Second example.'].join('\n')
   expect(parseMarkdownUnitDirectives(source).readMode).toBe('all')
+})
+
+test('默认朗读范围为 next，显式 @read next/rest 可覆盖', () => {
+  expect(parseMarkdownUnitDirectives('Text').readMode).toBe('next')
+  expect(parseMarkdownUnitDirectives('<!-- @read next -->\nText').readMode).toBe('next')
+  expect(parseMarkdownUnitDirectives('<!-- @read rest -->\nText').readMode).toBe('rest')
+})
+
+test('next：读当前句到下一 token 所在句之前，末词读当前句', () => {
+  const source = 'First **quick** sentence. Second sentence. Third **quick** sentence. Fourth **quick** sentence.'
+  expect(buildTargetSentenceSpeech(source, 0, 'next')).toBe('First quick sentence. Second sentence.')
+  expect(buildTargetSentenceSpeech(source, 1, 'next')).toBe('Third quick sentence.')
+  expect(buildTargetSentenceSpeech(source, 2, 'next')).toBe('Fourth quick sentence.')
+})
+
+test('next：同句后续 token 不重复读；current 仍可单独读该句', () => {
+  const source = 'The **quick** **fox** jumps. Second **quick** sentence.'
+  expect(buildTargetSentenceSpeech(source, 0, 'next')).toBe('The quick fox jumps.')
+  expect(buildTargetSentenceSpeech(source, 1, 'next')).toBeNull()
+  expect(buildTargetSentenceSpeech(source, 1, 'current')).toBe('The quick fox jumps.')
+  expect(buildTargetSentenceSpeech(source, 2, 'next')).toBe('Second quick sentence.')
+})
+
+test('rest：从当前句读到单元结尾', () => {
+  const source = 'First **quick** sentence. Second **quick** sentence. Third **quick** sentence.'
+  expect(buildTargetSentenceSpeech(source, 1, 'rest')).toBe('Second quick sentence. Third quick sentence.')
 })

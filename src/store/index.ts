@@ -240,7 +240,7 @@ export const markdownChapterCountAtom = atom(0)
 export const mdPageMemoryAtom = atomWithStorage<Record<string, number>>('mdPageMemory', {})
 
 /** 等整句读完再继续（MD）；本地持久化，默认开启 */
-export type MdReadModeSetting = 'auto' | 'all' | 'first' | 'current'
+export type MdReadModeSetting = 'auto' | 'all' | 'first' | 'current' | 'next' | 'rest'
 /** 练习页朗读范围；auto 表示跟随 unit 的 @read */
 export const mdReadModeAtom = atomWithStorage<MdReadModeSetting>('mdReadMode', 'auto')
 /** 每单元最多抓取的加粗 token 数；0 表示全部 */

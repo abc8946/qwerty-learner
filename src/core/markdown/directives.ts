@@ -1,6 +1,6 @@
 import { hasPhraseBlock } from './fences'
 
-export type MdReadMode = 'all' | 'first' | 'current'
+export type MdReadMode = 'all' | 'first' | 'current' | 'next' | 'rest'
 
 export type MarkdownDirectiveParse = {
   body: string
@@ -10,13 +10,13 @@ export type MarkdownDirectiveParse = {
 
 /**
  * 读取 unit 顶部的 @read 指令，并把它从正文中移除。
- * 指令只在 unit 顶部连续出现时生效；@phrase 默认 first，其余默认 all。
+ * 指令只在 unit 顶部连续出现时生效；@phrase 默认 first，其余默认 next。
  */
 export function parseMarkdownUnitDirectives(source: string): MarkdownDirectiveParse {
   const normalized = source.replace(/\r\n?/g, '\n')
   const lines = normalized.split('\n')
   let index = 0
-  let readMode: MdReadMode = hasPhraseBlock(normalized) ? 'first' : 'all'
+  let readMode: MdReadMode = hasPhraseBlock(normalized) ? 'first' : 'next'
   let warning: string | null = null
 
   while (index < lines.length) {
@@ -25,10 +25,10 @@ export function parseMarkdownUnitDirectives(source: string): MarkdownDirectivePa
     const matched = /^<!--\s*@read\s+(\S+)\s*-->$/.exec(line)
     if (!matched) break
     const value = matched[1]
-    if (value === 'all' || value === 'first' || value === 'current') {
+    if (value === 'all' || value === 'first' || value === 'current' || value === 'next' || value === 'rest') {
       readMode = value
     } else {
-      warning = `@read 只支持 all / first / current，已按默认值处理：${value}`
+      warning = `@read 只支持 all / first / current / next / rest，已按默认值处理：${value}`
     }
     index += 1
   }

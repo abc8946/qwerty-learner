@@ -53,6 +53,8 @@ export type TypingState = {
   isFinished: boolean
   isShowSkip: boolean
   isTransVisible: boolean
+  /** 当前章节阶段：打字自测或默写复练 */
+  practicePass: 'typing' | 'dictation'
   isLoopSingleWord: boolean
   // 是否正在保存数据
   isSavingRecord: boolean

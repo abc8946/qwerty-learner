@@ -22,6 +22,8 @@ import {
   mdVerifyNonceAtom,
   phoneticConfigAtom,
   reviewModeInfoAtom,
+  twoPassChapterAtom,
+  wordDictationConfigAtom,
 } from '@/store'
 import type { Word } from '@/typings'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
@@ -73,6 +75,8 @@ export default function WordPanel() {
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
   const isReviewMode = useAtomValue(isReviewModeAtom)
   const mdVerifyNonce = useAtomValue(mdVerifyNonceAtom)
+  const twoPassChapter = useAtomValue(twoPassChapterAtom)
+  const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
 
   usePrefetchPronunciationSound(currentWord?.markdown ? undefined : nextWord?.name)
 
@@ -89,6 +93,11 @@ export default function WordPanel() {
     },
     [setReviewModeInfo],
   )
+
+  useEffect(() => {
+    if (!twoPassChapter || state.practicePass !== 'typing') return
+    setWordDictationConfig((old) => (old.isOpen ? { ...old, isOpen: false } : old))
+  }, [setWordDictationConfig, state.practicePass, twoPassChapter])
 
   const onFinish = useCallback(() => {
     if (state.chapterData.index < state.chapterData.words.length - 1 || currentWordExerciseCount < loopWordTimes - 1) {
@@ -111,6 +120,19 @@ export default function WordPanel() {
         }
       }
     } else {
+      // 双练模式：先完成打字，再在同一章节自动开始默写。
+      if (twoPassChapter && state.practicePass === 'typing') {
+        setWordDictationConfig((old) => ({ ...old, isOpen: true, openBy: 'user' }))
+        // 第二遍只练原始章节词，不把第一遍的加练副本带进来。
+        const chapterWords = state.chapterData.words.filter((candidate) => !candidate.retry)
+        dispatch({
+          type: TypingStateActionType.REPEAT_CHAPTER,
+          shouldShuffle: false,
+          pass: 'dictation',
+          words: chapterWords,
+        })
+        return
+      }
       // 用户完成当前章节
       dispatch({ type: TypingStateActionType.FINISH_CHAPTER })
       if (isReviewMode) {
@@ -127,6 +149,9 @@ export default function WordPanel() {
     isReviewMode,
     updateReviewRecord,
     setReviewModeInfo,
+    setWordDictationConfig,
+    state.practicePass,
+    twoPassChapter,
   ])
 
   const onSkipWord = useCallback(
@@ -227,7 +252,7 @@ export default function WordPanel() {
               word={currentWord}
               onFinish={onFinish}
               fontScale={1.1}
-              key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
+              key={`${state.practicePass}-${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
             />
           </div>
           <div
@@ -291,7 +316,11 @@ export default function WordPanel() {
               </div>
             )}
             <div className="relative">
-              <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey}`} />
+              <WordComponent
+                word={currentWord}
+                onFinish={onFinish}
+                key={`${state.practicePass}-${state.chapterData.index}-${wordComponentKey}`}
+              />
               {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
               <Translation
                 trans={currentWord.trans.length > 0 ? currentWord.trans.join('；') : globalTranslation.join('；')}

@@ -14,6 +14,7 @@ import { EXPLICIT_SPACE } from '@/constants'
 import { entryStatsToDbPatch, resolveAutoEntryStats } from '@/core/practice/entry-stats'
 import { rollbackInputToWordBoundary } from '@/core/practice/input-buffer'
 import type { WordPracticeStats } from '@/core/practice/level'
+import { shouldAppendRetryCopy } from '@/core/practice/retry'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import useKeySounds from '@/hooks/useKeySounds'
@@ -23,11 +24,14 @@ import { TypingContext, TypingStateActionType } from '@/pages/Typing/store'
 import {
   currentChapterAtom,
   currentDictInfoAtom,
+  dictationStatsSourceAtom,
+  inputErrorDetectionAtom,
   isIgnoreCaseAtom,
   isMarkdownPracticeAtom,
   isShowAnswerOnHoverAtom,
   isTextSelectableAtom,
   isWordListCenterOpenAtom,
+  leftRightTranspositionDetectionAtom,
   listPracticeAtom,
   markdownPracticeAtom,
   mdActiveWordStateAtom,
@@ -41,15 +45,13 @@ import {
   mdVerifyNonceAtom,
   mdWaitSentenceAtom,
   minorInputErrorDetectionAtom,
-  inputErrorDetectionAtom,
-  leftRightTranspositionDetectionAtom,
   pronunciationIsOpenAtom,
   readingConfigAtom,
+  retryPracticeSettingsAtom,
   typingRecentMistakesAtom,
   typingUndoNoticeAtom,
   typingVerifyAtom,
   wordDictationConfigAtom,
-  dictationStatsSourceAtom,
   wrongWordsPracticeConfigAtom,
 } from '@/store'
 import type { MarkdownWordMeta, Word } from '@/typings'
@@ -59,9 +61,9 @@ import { captureMistakeContent, getOrCreateWordListByName, removeWordFromWordLis
 import { isDictationLetterVisible } from '@/utils/dictation'
 import { buildSinglePracticeWordSource, buildTargetSentenceSpeech, resolveMdReadMode } from '@/utils/markdown/parser'
 import { dedupeRecent } from '@/utils/recent'
-import { computeSentenceStartDelay } from '@/utils/speech'
+import { computeSentenceStartDelay, computeSpeechWaitTimeoutMs } from '@/utils/speech'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useImmer } from 'use-immer'
 
@@ -117,6 +119,8 @@ export default function WordComponent({
   const setTypingVerify = useSetAtom(typingVerifyAtom)
   const setTypingUndoNotice = useSetAtom(typingUndoNoticeAtom)
   const wrongWordsPracticeConfig = useAtomValue(wrongWordsPracticeConfigAtom)
+  const retryPracticeSettings = useAtomValue(retryPracticeSettingsAtom)
+  const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
   const dictLookup = useDictLookup()
   const { speakChunks, cancel: cancelSpeech, isSupported: isSpeechSupported } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
@@ -149,6 +153,13 @@ export default function WordComponent({
   const currentLanguage = useAtomValue(currentDictInfoAtom).language
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
   const readingConfig = useAtomValue(readingConfigAtom)
+
+  const isRetryWord = (word as { retry?: boolean }).retry === true
+
+  useEffect(() => {
+    if (!retryPracticeSettings.leaveDictationOnRetry || !isRetryWord) return
+    setWordDictationConfig((old) => (old.isOpen ? { ...old, isOpen: false } : old))
+  }, [isRetryWord, retryPracticeSettings.leaveDictationOnRetry, setWordDictationConfig])
 
   const mdLeadMs = useAtomValue(mdLeadMsAtom)
   const mdWaitSentence = useAtomValue(mdWaitSentenceAtom)
@@ -185,25 +196,23 @@ export default function WordComponent({
     finishWord()
   }, [cancelSpeech, clearSentenceFallback, finishWord])
 
+  // 朗读文本与等待兜底共用同一份选择结果，避免设置/词条变化后两者不一致。
+  const targetSentence = useMemo(() => {
+    // TIPA token 不是英语单词，不交给语音合成
+    if (isTipaWord) return null
+    const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
+    if (!markdown) return null
+    return buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
+  }, [isTipaWord, mdReadMode, word])
+
   // MD 朗读：单词结束后读目标词所在句（不读最后一行 // 翻译）
   const speakTargetSentence = useCallback(
     (onEnd?: () => void) => {
-      // TIPA token 不是英语单词，不交给语音合成
-      if (isTipaWord) {
+      if (!targetSentence) {
         onEnd?.()
         return
       }
-      const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
-      if (!markdown) {
-        onEnd?.()
-        return
-      }
-      const sentence = buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
-      if (!sentence) {
-        onEnd?.()
-        return
-      }
-      speakChunks([sentence], {
+      speakChunks([targetSentence], {
         voiceURI: readingConfig.voiceURI,
         rate: readingConfig.rate,
         volume: readingConfig.volume,
@@ -211,7 +220,7 @@ export default function WordComponent({
         onEnd,
       })
     },
-    [isTipaWord, mdReadMode, readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, word],
+    [readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, targetSentence],
   )
 
   const speakSentenceOnce = useCallback(() => {
@@ -273,12 +282,16 @@ export default function WordComponent({
     cancelSpeech()
   }, [cancelSpeech, clearSentenceFallback, pronunciationIsOpen, state.isTyping])
 
-  // 兜底：等待超过 10s 仍未结束则自动推进
+  // 兜底：覆盖本次朗读文本的保守最长时间。固定 10s 会在长句或 all 模式下
+  // 把仍在朗读的例句强行推进；这里始终按当前文本和语速重新计算。
   useEffect(() => {
-    if (!waitingForSpeech) return
-    const timer = window.setTimeout(() => skipSpeech(), 10000)
+    if (!waitingForSpeech || !targetSentence) return
+    const timer = window.setTimeout(
+      () => skipSpeech(),
+      computeSpeechWaitTimeoutMs(targetSentence, readingConfig.rate),
+    )
     return () => window.clearTimeout(timer)
-  }, [skipSpeech, waitingForSpeech])
+  }, [readingConfig.rate, skipSpeech, targetSentence, waitingForSpeech])
 
   // 等待期间按空格：跳过所有等待（朗读/兜底）并直接进入下一个词
   useEffect(() => {
@@ -552,14 +565,29 @@ export default function WordComponent({
       } else {
         dispatch({
           type: TypingStateActionType.REPORT_WRONG_WORD,
-          payload: { letterMistake, appendWrongWords: wrongWordsPracticeConfig.isOpen },
+          payload: {
+            letterMistake,
+            appendWrongWords: shouldAppendRetryCopy({
+              isOpen: wrongWordsPracticeConfig.isOpen,
+              isRetryWord,
+              blockRetryFromRetry: retryPracticeSettings.blockRetryFromRetry,
+            }),
+          },
         })
         if (currentChapter === 0 && state.chapterData.index === 0 && wordState.wrongCount >= 3) {
           setShowTipAlert(true)
         }
       }
     },
-    [currentChapter, dispatch, state.chapterData.index, wordState.wrongCount, wrongWordsPracticeConfig.isOpen],
+    [
+      currentChapter,
+      dispatch,
+      isRetryWord,
+      retryPracticeSettings.blockRetryFromRetry,
+      state.chapterData.index,
+      wordState.wrongCount,
+      wrongWordsPracticeConfig.isOpen,
+    ],
   )
   const handleHoverWord = useCallback((checked: boolean) => {
     window.clearTimeout(hoverRevealTimerRef.current)
@@ -893,21 +921,15 @@ export default function WordComponent({
     dispatch({ type: TypingStateActionType.SET_IS_SAVING_RECORD, payload: false })
 
     // 等整句读完再继续；验证分支已提前 return，不等待
-    if (isMarkdownPractice && mdWaitSentence && pronunciationIsOpen && isSpeechSupported) {
-      const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
-      const sentence = markdown
-        ? buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
-        : null
-      if (sentence) {
-        if (sentenceDoneRef.current) {
-          finishWord()
-        } else {
-          pendingFinishRef.current = true
-          setWaitingForSpeech(true)
-          speakSentenceOnce()
-        }
-        return
+    if (isMarkdownPractice && mdWaitSentence && pronunciationIsOpen && isSpeechSupported && targetSentence) {
+      if (sentenceDoneRef.current) {
+        finishWord()
+      } else {
+        pendingFinishRef.current = true
+        setWaitingForSpeech(true)
+        speakSentenceOnce()
       }
+      return
     }
 
     finishWord()

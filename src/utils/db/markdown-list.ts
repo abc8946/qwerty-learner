@@ -1,6 +1,6 @@
 import { db } from '.'
 import { getUTCUnixTimestamp } from '../index'
-import type { ParsedMarkdownUnit } from '@/utils/markdown/parser'
+import type { MdReadMode, ParsedMarkdownUnit } from '@/utils/markdown/parser'
 import { useLiveQuery } from 'dexie-react-hooks'
 
 export interface IMarkdownList {
@@ -40,7 +40,7 @@ export interface IMarkdownUnit {
   /** 单元内的练习词（加粗内容） */
   words: string[]
   /** 单元默认朗读范围 */
-  readMode?: 'all' | 'first' | 'current'
+  readMode?: MdReadMode
   /** 阅读模式捕获的上下文索引；普通单元为 undefined */
   meta?: ICapturedWordMeta
   /** 周期/等级（列表练习） */

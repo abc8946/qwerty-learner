@@ -104,6 +104,9 @@ test.describe('提示词 txt 目录', () => {
     const { prompts } = loadPrompts()
     const find = (id: string) => prompts.find((prompt) => prompt.id === id)
 
+    expect(find('md-contract')?.prompt).toContain('@phrase')
+    expect(find('md-contract')?.prompt).toContain('重定向')
+    expect(find('md-contract')?.prompt).toContain('第一轮')
     expect(find('word-list-md')?.prompt).toContain('**')
     expect(find('article-md')?.prompt).toContain('//')
     expect(find('mistakes-projection')?.prompt).toContain('覆盖检查')

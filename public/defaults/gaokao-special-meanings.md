@@ -1,5 +1,3 @@
-<!-- @read first -->
-
 ```@phrase
 address
 ```
@@ -12,8 +10,6 @@ We must address the problem of waste.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 appreciate
 ```
@@ -25,8 +21,6 @@ I appreciate your help.
 // 我感激你的帮助。 @appreciate:理解；欣赏；感激（生义）;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 assume
@@ -49,8 +43,6 @@ He attributes his success to hard work.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 capture
 ```
@@ -62,8 +54,6 @@ The photo captures the beauty of the city.
 // 这张照片捕捉到了城市的美。 @capture:吸引；捕捉（生义）;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 commit
@@ -130,8 +120,6 @@ He declined the invitation politely.
 // 他礼貌地拒绝了邀请。 @decline:拒绝；下降（生义）;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 demonstrate

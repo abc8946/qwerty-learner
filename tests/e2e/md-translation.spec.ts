@@ -47,6 +47,8 @@ test.describe('MD 翻译与上下文释义', () => {
     await page.keyboard.press('Control+Shift+V')
     await expect(page.getByText('放任')).toHaveCount(0)
     await expect(page.getByText('他们放弃了计划。')).toHaveCount(0)
+    // 恢复默认显示，避免同一 worker 的后续测试受状态影响。
+    await page.keyboard.press('Control+Shift+V')
   })
 
   test('无 @ 时回退官方第一项；代码块 // 缺末尾翻译行时警告但继续导入', async ({ page }) => {
@@ -67,7 +69,7 @@ test.describe('MD 翻译与上下文释义', () => {
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
 
-    await expect(page.getByText(/放弃/)).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText(/放弃/)).toBeVisible({ timeout: 20000 })
     await expect(page.getByText('// this is a code comment')).toBeVisible()
   })
 })

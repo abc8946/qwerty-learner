@@ -1,3 +1,4 @@
+import { autoLevelTogglePatch, entryStatsToDbPatch } from '@/core/practice/entry-stats'
 import { getItemStats } from '@/core/practice/item-stats'
 import { applyManualLevel } from '@/core/practice/level'
 import { TypingContext, TypingStateActionType } from '@/pages/Typing/store'
@@ -53,38 +54,18 @@ export default function TypingQuickLevelPanel() {
       mastered: next.mastered,
       autoLevelDisabled: next.autoLevelDisabled,
     }
-    if (isDictationMode) {
-      await updateWordListItemStats(entryId, {
-        dictationLevel: next.level,
-        dictationStreak: next.streak,
-        dictationCorrectCount: next.correctCount,
-        dictationRusty: next.rusty,
-        dictationMastered: next.mastered,
-        dictationMasteredAt: mastered ? getUTCUnixTimestamp() : undefined,
-        dictationLastPracticedAt: getUTCUnixTimestamp(),
-      })
-    } else {
-      await updateWordListItemStats(entryId, {
-        level: next.level,
-        streak: next.streak,
-        correctCount: next.correctCount,
-        rusty: next.rusty,
-        mastered: next.mastered,
-        masteredAt: mastered ? getUTCUnixTimestamp() : undefined,
-        lastPracticedAt: getUTCUnixTimestamp(),
-      })
-    }
+    const now = getUTCUnixTimestamp()
+    await updateWordListItemStats(
+      entryId,
+      entryStatsToDbPatch(next, isDictationMode ? 'dictation' : 'typing', now, mastered ? now : undefined),
+    )
     dispatch({ type: TypingStateActionType.SET_CURRENT_ENTRY_STATS, payload })
     setNotice(mastered ? '已设为永久不再出现' : `已设为 Lv.${next.level}`)
   }
 
   const toggleAutoLevel = async () => {
     const next = !autoLevelDisabled
-    if (isDictationMode) {
-      await updateWordListItemStats(entryId, { dictationAutoLevelDisabled: next })
-    } else {
-      await updateWordListItemStats(entryId, { autoLevelDisabled: next })
-    }
+    await updateWordListItemStats(entryId, autoLevelTogglePatch(isDictationMode ? 'dictation' : 'typing', next))
     dispatch({
       type: TypingStateActionType.SET_CURRENT_ENTRY_STATS,
       payload: {

@@ -1,4 +1,5 @@
 import type { TypingState, UserInputLog } from './type'
+import type { WordPracticeStats } from '@/core/practice/level'
 import { findRetryCopyIndexes } from '@/core/practice/retry'
 import type { WordWithIndex } from '@/typings'
 import type { LetterMistakes } from '@/utils/db/record'
@@ -101,14 +102,7 @@ export type TypingStateAction =
   | { type: TypingStateActionType.REMOVE_RETRY_COPY; payload: { sourceIndex: number } }
   | {
       type: TypingStateActionType.SET_CURRENT_ENTRY_STATS
-      payload: {
-        level: number
-        streak: number
-        correctCount: number
-        rusty: boolean
-        mastered?: boolean
-        autoLevelDisabled?: boolean
-      }
+      payload: WordPracticeStats
     }
 
 type Dispatch = (action: TypingStateAction) => void

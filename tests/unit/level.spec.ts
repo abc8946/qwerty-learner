@@ -99,8 +99,10 @@ test.describe('活跃等级', () => {
   })
 })
 
-test('关闭自动熟练度标记在等级操作中保留', () => {
-  expect(applyCleanCompletion({ level: 2, autoLevelDisabled: true }).autoLevelDisabled).toBe(true)
-  expect(applyError({ level: 2, autoLevelDisabled: true }).autoLevelDisabled).toBe(true)
+test('关闭自动熟练度后不再自动升级或标记生疏', () => {
+  const clean = applyCleanCompletion({ level: 2, streak: 4, correctCount: 6, autoLevelDisabled: true })
+  expect(clean).toMatchObject({ level: 2, streak: 4, correctCount: 6, rusty: false, autoLevelDisabled: true })
+  const error = applyError({ level: 2, streak: 4, correctCount: 6, autoLevelDisabled: true })
+  expect(error).toMatchObject({ level: 2, streak: 4, correctCount: 6, rusty: false, autoLevelDisabled: true })
   expect(applyManualLevel({ level: 2, autoLevelDisabled: true }, 4).autoLevelDisabled).toBe(true)
 })

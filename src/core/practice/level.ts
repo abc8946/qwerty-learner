@@ -56,6 +56,8 @@ export function shouldIncludeWord(stats: Partial<WordPracticeStats> | null | und
 /** 零错误完成：连续次数 +1，够了就升级；生疏词升级时清除生疏并降一级 */
 export function applyCleanCompletion(stats: Partial<WordPracticeStats> | null | undefined, lastPracticedAt?: number): WordPracticeStats {
   const current = normalizeWordStats(stats)
+  if (current.autoLevelDisabled) return current
+
   let level = current.level
   let streak = current.streak + 1
   let rusty = current.rusty
@@ -89,6 +91,8 @@ export function applyCleanCompletion(stats: Partial<WordPracticeStats> | null | 
 /** 有错误的完成：标记生疏、清零连续次数，等级不变 */
 export function applyError(stats: Partial<WordPracticeStats> | null | undefined, lastPracticedAt?: number): WordPracticeStats {
   const current = normalizeWordStats(stats)
+  if (current.autoLevelDisabled) return current
+
   return {
     level: current.level,
     streak: 0,

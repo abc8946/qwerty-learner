@@ -11,6 +11,7 @@ import type { WordPronunciationIconRef } from '@/components/WordPronunciationIco
 import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
 import { applyCleanCompletion, applyError, normalizeWordStats } from '@/core/practice/level'
+import type { WordPracticeStats } from '@/core/practice/level'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import useKeySounds from '@/hooks/useKeySounds'
@@ -854,18 +855,7 @@ export default function WordComponent({
     const entryId = (word as { entryId?: number }).entryId
     if ((listPractice || isMarkdownPractice) && entryId !== undefined) {
       const now = getUTCUnixTimestamp()
-      const entryStats = (
-        word as {
-          entryStats?: {
-            level: number
-            streak: number
-            correctCount: number
-            rusty: boolean
-            mastered?: boolean
-            autoLevelDisabled?: boolean
-          }
-        }
-      ).entryStats
+      const entryStats = (word as { entryStats?: WordPracticeStats }).entryStats
       const autoLevelDisabled = entryStats?.autoLevelDisabled ?? false
       if (!autoLevelDisabled) {
         const base = normalizeWordStats(entryStats)

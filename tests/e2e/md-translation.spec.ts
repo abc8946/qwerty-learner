@@ -58,6 +58,8 @@ test.describe('MD 翻译与上下文释义', () => {
     const unit = ['## Unit 1', 'They **abandon** the plan.', '```js', '// this is a code comment', '```'].join('\n')
 
     await page.goto('/markdown', { waitUntil: 'domcontentloaded' })
+    // 隔离前一个用例留下的 React 显示状态。
+    await page.reload({ waitUntil: 'domcontentloaded' })
     await page.locator('textarea').fill(unit)
     await page.locator('input[placeholder="词单名称（可留空）"]').fill('MD 翻译警告')
     await page.getByRole('button', { name: '导入并保存' }).click()

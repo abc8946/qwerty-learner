@@ -9,7 +9,7 @@
  * 这里只做纯字符串处理，不依赖任何 markdown 库，方便单独测试。
  */
 import { splitSentences } from '../../core/practice/sentence'
-import { stripFencedCodeBlocks } from '@/core/markdown/fences'
+import { hasPhraseBlock, stripFencedCodeBlocks } from '@/core/markdown/fences'
 
 export type MdReadMode = 'all' | 'first' | 'current'
 
@@ -108,7 +108,8 @@ export function parseMarkdownUnitDirectives(source: string): {
   const normalized = source.replace(/\r\n?/g, '\n')
   const lines = normalized.split('\n')
   let index = 0
-  let readMode: MdReadMode = 'all'
+  // @phrase 是短语单元，多例句时默认只读第一条；显式 @read 仍可覆盖。
+  let readMode: MdReadMode = hasPhraseBlock(normalized) ? 'first' : 'all'
   let warning: string | null = null
 
   while (index < lines.length) {

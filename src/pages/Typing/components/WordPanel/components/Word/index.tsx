@@ -10,7 +10,6 @@ import Tooltip from '@/components/Tooltip'
 import type { WordPronunciationIconRef } from '@/components/WordPronunciationIcon'
 import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
-import { hasPhraseBlock } from '@/core/markdown/fences'
 import { entryStatsToDbPatch } from '@/core/practice/entry-stats'
 import { applyCleanCompletion, applyError, normalizeWordStats } from '@/core/practice/level'
 import type { WordPracticeStats } from '@/core/practice/level'
@@ -193,7 +192,7 @@ export default function WordComponent({
         onEnd?.()
         return
       }
-      const unitReadMode = markdown.readMode ?? (hasPhraseBlock(markdown.unitSource) ? 'first' : undefined)
+      const unitReadMode = markdown.readMode
       const sentence = buildTargetSentenceSpeech(
         markdown.unitSource,
         markdown.boldIndex,
@@ -893,7 +892,7 @@ export default function WordComponent({
     // 等整句读完再继续；验证分支已提前 return，不等待
     if (isMarkdownPractice && mdWaitSentence && pronunciationIsOpen && isSpeechSupported) {
       const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
-      const unitReadMode = markdown?.readMode ?? (markdown && hasPhraseBlock(markdown.unitSource) ? 'first' : undefined)
+      const unitReadMode = markdown?.readMode
       const sentence = markdown
         ? buildTargetSentenceSpeech(
             markdown.unitSource,

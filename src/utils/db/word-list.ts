@@ -7,6 +7,7 @@ import { lookupGlobalTrans } from '@/core/translation/global-dictionary'
 import type { Word } from '@/typings'
 import type { MdReadMode, ParsedMarkdownUnit } from '@/utils/markdown/parser'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
+import { normalizeWordTrans } from '@/utils/word-trans'
 import { useLiveQuery } from 'dexie-react-hooks'
 
 export const DEFAULT_WORD_LIST_NAME = '我的词单'
@@ -418,6 +419,32 @@ export async function addWordNameToWordList(listId: number, wordName: string, tr
   })
   await db.wordLists.update(listId, { updateTime: now })
   return true
+}
+
+/** 给列表中没有释义的普通条目补全局词典；Markdown 单元不处理。 */
+export async function backfillWordListTranslations(listId: number): Promise<IWordListItem[]> {
+  const items = await db.wordListItems.where('listId').equals(listId).toArray()
+  for (const item of items) {
+    if (item.kind === 'markdown' || item.markdown) continue
+    const current = normalizeWordTrans(item.data?.trans)
+    if (current.length > 0) {
+      if (!Array.isArray(item.data?.trans) && item.data) {
+        item.data = { ...item.data, trans: current }
+        if (item.id !== undefined) await db.wordListItems.update(item.id, { data: item.data })
+      }
+      continue
+    }
+    const trans = await lookupGlobalTrans(item.word)
+    if (trans.length === 0) continue
+    const data = {
+      ...(item.data ?? { name: item.word, trans: [], usphone: '', ukphone: '' }),
+      name: item.word,
+      trans,
+    }
+    item.data = data
+    if (item.id !== undefined) await db.wordListItems.update(item.id, { data })
+  }
+  return items
 }
 
 /** 把 CSV 条目追加到已有列表（跳过已存在的单词），返回新增数量 */

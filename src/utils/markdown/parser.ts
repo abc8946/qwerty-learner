@@ -9,9 +9,12 @@
  * 这里只做纯字符串处理，不依赖任何 markdown 库，方便单独测试。
  */
 import { splitSentences } from '../../core/practice/sentence'
-import { hasPhraseBlock, stripFencedCodeBlocks } from '@/core/markdown/fences'
+import { parseMarkdownUnitDirectives } from '@/core/markdown/directives'
+import type { MdReadMode } from '@/core/markdown/directives'
+import { stripFencedCodeBlocks } from '@/core/markdown/fences'
 
-export type MdReadMode = 'all' | 'first' | 'current'
+export type { MdReadMode } from '@/core/markdown/directives'
+export { parseMarkdownUnitDirectives } from '@/core/markdown/directives'
 
 /** 占位符包裹符：用私有区字符，避免与用户文本冲突 */
 export const PLACEHOLDER_START = '\uE000'
@@ -96,42 +99,6 @@ export function splitMarkdownUnits(input: string): string[] {
   return chunks.map((chunk) => chunk.trim()).filter((chunk) => chunk.length > 0)
 }
 
-/**
- * 读取 unit 顶部的 @read 指令，并把它从正文中移除。
- * 指令只在 unit 顶部连续出现时生效；缺省为 all。
- */
-export function parseMarkdownUnitDirectives(source: string): {
-  body: string
-  readMode: MdReadMode
-  warning: string | null
-} {
-  const normalized = source.replace(/\r\n?/g, '\n')
-  const lines = normalized.split('\n')
-  let index = 0
-  // @phrase 是短语单元，多例句时默认只读第一条；显式 @read 仍可覆盖。
-  let readMode: MdReadMode = hasPhraseBlock(normalized) ? 'first' : 'all'
-  let warning: string | null = null
-
-  while (index < lines.length) {
-    const line = lines[index].trim()
-    if (!line) break
-    const matched = /^<!--\s*@read\s+(\S+)\s*-->$/.exec(line)
-    if (!matched) break
-    const value = matched[1]
-    if (value === 'all' || value === 'first' || value === 'current') {
-      readMode = value
-    } else {
-      warning = `@read 只支持 all / first / current，已按 all 处理：${value}`
-    }
-    index += 1
-  }
-
-  return {
-    body: lines.slice(index).join('\n').trim(),
-    readMode,
-    warning,
-  }
-}
 /**
  * 提取单元里所有 **加粗** 的内容，并生成渲染用源码。
  */

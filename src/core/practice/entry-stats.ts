@@ -1,3 +1,4 @@
+import { applyCleanCompletion, applyError, normalizeWordStats } from './level'
 import type { PracticeStatsMode, WordPracticeStats } from './level'
 
 /**
@@ -56,4 +57,23 @@ export function entryStatsToDbPatch(
 /** 只切换自动熟练度开关，不碰其他统计 */
 export function autoLevelTogglePatch(mode: PracticeStatsMode, disabled: boolean): EntryStatsDbPatch {
   return mode === 'dictation' ? { dictationAutoLevelDisabled: disabled } : { autoLevelDisabled: disabled }
+}
+
+/**
+ * 完成一个条目时的自动统计决策。
+ * - 关闭自动熟练度：不改动任何统计，也不写 DB；
+ * - 开启：零错误升级，有错误标记生疏。
+ */
+export function resolveAutoEntryStats(
+  stats: Partial<WordPracticeStats> | null | undefined,
+  wrongCount: number,
+  practicedAt: number,
+): { stats: WordPracticeStats; shouldWrite: boolean } {
+  const base = normalizeWordStats(stats)
+  if (base.autoLevelDisabled) return { stats: base, shouldWrite: false }
+
+  return {
+    stats: wrongCount === 0 ? applyCleanCompletion(base, practicedAt) : applyError(base, practicedAt),
+    shouldWrite: true,
+  }
 }

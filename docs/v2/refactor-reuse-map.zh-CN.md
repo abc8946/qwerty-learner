@@ -8,7 +8,7 @@
 - 质量基线：单测 138，e2e 106，`tsc` / `build` 通过
 - 默认内容校验：`yarn test:content` 通过
 
-## 已完成的第一批复用\n\n- 条目统计读写已提取到 src/core/practice/entry-stats.ts。\n- 面板与 Word 完成回写已改用 ntryStatsToDbPatch。\n- 自动熟练度保护已下沉到 level.ts。\n- 围栏代码块识别已提取到 src/core/markdown/fences.ts，parser / Word / ReadingPanel 共用。\n- @phrase 默认 eadMode='first' 已下沉到 parser，默认词库删除 134 条重复 @read first。\n- 输入错误提示、阅读代码块、Word 朗读模式解析已抽成小组件/纯函数。\n\n## 已存在的复用点
+## 已完成的第一批复用\n\n- 条目统计读写已提取到 src/core/practice/entry-stats.ts。\n- 面板与 Word 完成回写已改用 ntryStatsToDbPatch。\n- 自动熟练度保护已下沉到 level.ts。\n- 围栏代码块识别已提取到 src/core/markdown/fences.ts，parser / Word / ReadingPanel 共用。\n- @phrase 默认 eadMode='first' 已下沉到 parser，默认词库删除 134 条重复 @read first。\n- 输入错误提示、阅读代码块、Word 朗读模式解析已抽成小组件/纯函数。\n- 自动完成统计决策已提取为 esolveAutoEntryStats。\n- @read 指令解析已移到 src/core/markdown/directives.ts，parser 保留兼容 re-export。\n\n## 已存在的复用点
 
 | 能力 | 当前位置 | 可复用方式 |
 |---|---|---|

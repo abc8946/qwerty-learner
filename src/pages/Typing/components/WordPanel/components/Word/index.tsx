@@ -11,8 +11,7 @@ import Tooltip from '@/components/Tooltip'
 import type { WordPronunciationIconRef } from '@/components/WordPronunciationIcon'
 import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
-import { entryStatsToDbPatch } from '@/core/practice/entry-stats'
-import { applyCleanCompletion, applyError, normalizeWordStats } from '@/core/practice/level'
+import { entryStatsToDbPatch, resolveAutoEntryStats } from '@/core/practice/entry-stats'
 import type { WordPracticeStats } from '@/core/practice/level'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
 import { useDictLookup } from '@/hooks/useDictLookup'
@@ -858,11 +857,9 @@ export default function WordComponent({
     if ((listPractice || isMarkdownPractice) && entryId !== undefined) {
       const now = getUTCUnixTimestamp()
       const entryStats = (word as { entryStats?: WordPracticeStats }).entryStats
-      const autoLevelDisabled = entryStats?.autoLevelDisabled ?? false
-      if (!autoLevelDisabled) {
-        const base = normalizeWordStats(entryStats)
-        const next = wordState.wrongCount === 0 ? applyCleanCompletion(base, now) : applyError(base, now)
-        void db.wordListItems.update(entryId, entryStatsToDbPatch(next, writeDictationStats ? 'dictation' : 'typing', now))
+      const auto = resolveAutoEntryStats(entryStats, wordState.wrongCount, now)
+      if (auto.shouldWrite) {
+        void db.wordListItems.update(entryId, entryStatsToDbPatch(auto.stats, writeDictationStats ? 'dictation' : 'typing', now))
       }
     }
 

@@ -43,6 +43,42 @@ for (const [file, map] of Object.entries(overrides)) {
   }
 }
 
+// 默认列表中的短语和谚语也是用户可能导入的高价值中文释义来源。
+const defaultsDir = path.resolve('public/defaults')
+let defaultUnits = 0
+for (const file of fs.readdirSync(defaultsDir).sort()) {
+  if (!file.endsWith('.md')) continue
+  const source = fs.readFileSync(path.join(defaultsDir, file), 'utf8')
+  for (const unit of source.split(/\n\s*---\s*\n/)) {
+    const redirects = new Map()
+    for (const line of unit.split('\n')) {
+      if (!line.trimStart().startsWith('//')) continue
+      for (const match of line.matchAll(/@([^:@;]+):([^;]+);/g)) {
+        const key = match[1].trim().toLowerCase()
+        const sense = match[2].trim()
+        if (key && sense && !redirects.has(key)) redirects.set(key, sense)
+      }
+    }
+    if (redirects.size === 0) continue
+
+    const targets = []
+    for (const block of unit.matchAll(/```@(?:phrase|phrase)\s*\n([\s\S]*?)```/g)) {
+      for (const line of block[1].split('\n')) {
+        const target = line.trim()
+        if (target && !target.startsWith('#')) targets.push(target)
+      }
+    }
+    const withoutCode = unit.replace(/```[\s\S]*?```/g, ' ')
+    for (const match of withoutCode.matchAll(/\*\*([^*]+)\*/g)) targets.push(match[1].trim())
+
+    for (const target of targets) {
+      const sense = redirects.get(target.toLowerCase())
+      if (sense && hasChinese(sense)) addCandidate(target, [sense], file)
+    }
+    if (targets.length > 0) defaultUnits += 1
+  }
+}
+
 const picked = Object.create(null)
 for (const [word, list] of candidates) {
   list.sort((left, right) => {
@@ -53,5 +89,11 @@ for (const [word, list] of candidates) {
 }
 
 const count = Object.keys(picked).length
-console.log(JSON.stringify({ apply, uniqueWords: candidates.size, withChinese: count, bytes: Buffer.byteLength(JSON.stringify(picked)) }, null, 2))
+console.log(
+  JSON.stringify(
+    { apply, uniqueWords: candidates.size, withChinese: count, defaultUnits, bytes: Buffer.byteLength(JSON.stringify(picked)) },
+    null,
+    2,
+  ),
+)
 if (apply) fs.writeFileSync(outputPath, `${JSON.stringify(picked)}\n`)

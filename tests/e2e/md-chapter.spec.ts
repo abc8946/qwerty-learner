@@ -113,6 +113,7 @@ test('快捷熟练度面板可关闭自动熟练度', async ({ page }) => {
   if (await page.getByLabel('关闭提示').count()) await page.getByLabel('关闭提示').click()
   await page.keyboard.press('Enter')
 
+  await expect(page.getByRole('button', { name: '重播本句' })).toBeVisible()
   await page.getByRole('button', { name: '关闭自动熟练度' }).click()
   await expect(page.getByText('已关闭自动熟练度')).toBeVisible()
   await expect(page.getByRole('button', { name: '开启自动熟练度' })).toBeVisible()

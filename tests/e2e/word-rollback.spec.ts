@@ -18,6 +18,7 @@ test('词组错误只回滚到当前空格边界', async ({ page }) => {
   await page.keyboard.press('Enter')
 
   await page.keyboard.type('account x')
+  await page.keyboard.press('Space')
   await page.waitForTimeout(450)
   await page.keyboard.type('for')
 

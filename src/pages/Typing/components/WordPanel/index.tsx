@@ -2,6 +2,7 @@ import { TypingContext, TypingStateActionType } from '../../store'
 import type { TypingState } from '../../store/type'
 import PrevAndNextWord from '../PrevAndNextWord'
 import Progress from '../Progress'
+import CurrentSentenceButton from './components/CurrentSentenceButton'
 import MarkdownUnit from './components/MarkdownUnit'
 import MdPracticeSettings from './components/MdPracticeSettings'
 import NextWordBox from './components/NextWordBox'
@@ -235,6 +236,7 @@ export default function WordPanel() {
                   {mdTranslationText}
                 </span>
               )}
+              <CurrentSentenceButton word={currentWord} />
             </div>
           </div>
         </div>

@@ -93,8 +93,8 @@ We had a large **audience**.
 
 ---
 
-But **meanwhile** it flees: time flees irretrievably, while we wander around, prisoners of our love of detail.
-// 但与此同时，它却在消逝：时间无可挽回地流逝， 而我们却四处游荡，成为我们对细节的热爱的囚徒。
+The doctor will see you **meanwhile** the test results are prepared.
+// 与此同时，医生会在检查结果准备好时见你。
 
 ---
 
@@ -263,8 +263,8 @@ Love is **selfish**.
 
 ---
 
-The word **sexism** is important in this lesson.
-// 在本课中，性别偏见， 性别歧视很重要。
+The school teaches students to challenge **sexism** in daily life.
+// 学校教导学生在日常生活中反对性别歧视。
 
 ---
 
@@ -328,8 +328,8 @@ Long live the Soviet **Union**!
 
 ---
 
-She shed **plentiful** tears when her beloved dog was killed in an accident.
-// 她目睹爱犬在意外中离世，不禁泪如泉涌。
+Fresh fruit is **plentiful** in the local market.
+// 当地市场的新鲜水果很充足。
 
 ---
 
@@ -383,8 +383,8 @@ This is a **liberal** example.
 
 ---
 
-We weren't **violent** enough.
-// 我们不够强硬。
+The film avoids **violent** scenes and focuses on friendship.
+// 这部电影避免暴力场面，聚焦友谊。
 
 ---
 
@@ -488,8 +488,8 @@ I believe in Jesus **Christ**.
 
 ---
 
-Did you **murder** Tom?
-// 是你杀了汤姆吗？
+The detective carefully investigated the **murder** case.
+// 侦探仔细调查了这起谋杀案。
 
 ---
 
@@ -623,8 +623,8 @@ He is remarkable for his **wisdom**.
 
 ---
 
-Life is a **fatal** sexually transmitted disease.
-// 生命是一种致命的性传染病。
+Drivers must wear seat belts to reduce **fatal** accidents.
+// 司机必须系安全带以减少致命事故。
 
 ---
 
@@ -688,8 +688,8 @@ He has no **mobile**.
 
 ---
 
-Sami had Layla **perform** oral sex on him.
-// 萨米让莱拉帮他口交。
+The students will **perform** a short play in class.
+// 学生们将在课堂上表演一个短剧。
 
 ---
 
@@ -1003,8 +1003,8 @@ You need **protection**.
 
 ---
 
-I want a **pint** of beer.
-// 我想一品脱啤酒。
+He ordered a **pint** of milk with breakfast.
+// 他早餐时点了一品脱牛奶。
 
 ---
 
@@ -1043,8 +1043,8 @@ How about some more **roast** beef?
 
 ---
 
-**Violence** is the cancer of our society.
-// 暴力是社会的癌症。
+The school has a clear policy against **violence**.
+// 学校有明确的反暴力政策。
 
 ---
 
@@ -1273,8 +1273,8 @@ The money was hidden **beneath** the floorboards.
 
 ---
 
-He was rigid with **terror**.
-// 他吓得全身僵硬。
+The loud noise filled the child with **terror**.
+// 巨大的响声让孩子充满恐惧。
 
 ---
 
@@ -1533,8 +1533,8 @@ I don't approve of his **conduct**.
 
 ---
 
-A **stable** economy is the aim of every government.
-// 经济繁荣稳定，是每个政府都想达到的目标。
+A **stable** economy helps families plan for the future.
+// 稳定的经济有助于家庭规划未来。
 
 ---
 
@@ -1828,8 +1828,8 @@ He has a great sense of **humour**.
 
 ---
 
-Our **divorce** was amicable.
-// 我们好聚好散。
+The couple handled their **divorce** with respect for each other.
+// 这对夫妻在离婚时彼此尊重。
 
 ---
 
@@ -2218,8 +2218,8 @@ This land is not suitable for **agriculture**.
 
 ---
 
-Give me that **weapon**.
-// 把那件武器给我。
+The police secured the **weapon** safely.
+// 警察安全地收好了武器。
 
 ---
 
@@ -2273,8 +2273,8 @@ We sat in the **center** of the room.
 
 ---
 
-I have a **suspicion** about his death.
-// 我觉得他的死有点可疑。
+His strange behavior raised **suspicion** among the neighbors.
+// 他的奇怪行为引起了邻居的怀疑。
 
 ---
 
@@ -2433,8 +2433,8 @@ He will be my **deputy** while I am away.
 
 ---
 
-He was bathed in the **warmth** of the kind light.
-// 亲切的灯光让他的身上充满了温暖的感觉。
+The **warmth** of the fire made the room comfortable.
+// 炉火的温暖让房间很舒适。
 
 ---
 
@@ -2588,13 +2588,13 @@ You don't want to be an **editor**?
 
 ---
 
-Political power grows out of the **barrel** of a gun.
-// 枪杆子里面出政权。
+The workers cleaned the empty **barrel** carefully.
+// 工人们仔细清洗了空桶。
 
 ---
 
-Smoking **means** suicide.
-// 吸烟等于自杀。
+A good education **means** a better chance in life.
+// 良好的教育意味着更好的生活机会。
 
 ---
 
@@ -2798,8 +2798,8 @@ I can't believe you are eating something the doctor has told you **repeatedly** 
 
 ---
 
-**Curiosity** killed the cat.
-// 好奇会吃苦头的。
+**Curiosity** often leads children to ask useful questions.
+// 好奇心常常促使孩子提出有用的问题。
 
 ---
 
@@ -3398,13 +3398,13 @@ I want to see a **volcano**.
 
 ---
 
-He was **rigid** with terror.
-// 他吓得全身僵硬。
+The teacher follows a **rigid** schedule every morning.
+// 老师每天早上遵循严格的时间表。
 
 ---
 
-She missed the **deadline**.
-// 她错过了最后期限。
+We must finish the report before the **deadline**.
+// 我们必须在截止日期前完成报告。
 
 ---
 
@@ -3818,13 +3818,13 @@ This is an **outward** example.
 
 ---
 
-She cried all **bloody** night.
-// 她哭了整整一晚。
+The **bloody** scene in the film was difficult to watch.
+// 电影中的血腥场面令人难以观看。
 
 ---
 
-Wine is bottled **poetry**.
-// 酒是灌入瓶中的诗。
+She enjoys reading **poetry** in the evening.
+// 她喜欢在晚上读诗。
 
 ---
 
@@ -4013,8 +4013,8 @@ Hang your coat on the **hook**.
 
 ---
 
-The beer is **stale**.
-// 啤酒没气了。
+The bread became **stale** after a few days.
+// 面包几天后变陈了。
 
 ---
 
@@ -4208,8 +4208,8 @@ We need to **accumulate** it.
 
 ---
 
-This is a war **crime**.
-// 这是战争罪。
+The city has worked hard to reduce **crime**.
+// 这座城市努力减少犯罪。
 
 ---
 
@@ -4238,8 +4238,8 @@ The dog was sleeping on the **mat**.
 
 ---
 
-Give me a **cigarette**.
-// 给我支香烟吧。
+The campus is a **cigarette**-free area.
+// 校园是无烟区。
 
 ---
 
@@ -4463,8 +4463,8 @@ The word **establishment** is important in this lesson.
 
 ---
 
-My blood **pressure** is low.
-// 我的血压很低。
+Students should learn to manage **pressure** before exams.
+// 学生应该学会在考试前管理压力。
 
 ---
 
@@ -4573,8 +4573,8 @@ You can **delete** that now.
 
 ---
 
-My blue dress appeared with a blood **stain**.
-// 我的蓝色洋装上出现了血迹。
+The coffee left a **stain** on the white tablecloth.
+// 咖啡在白桌布上留下了污渍。
 
 ---
 
@@ -4618,8 +4618,8 @@ The word **spokesman** is important in this lesson.
 
 ---
 
-It's stable because all the roots of this **equation** are negative.
-// 它是可靠的, 因为这个方程式所有的根都是负的。
+The teacher explained the **equation** on the board.
+// 老师在黑板上解释了方程式。
 
 ---
 
@@ -4778,8 +4778,8 @@ I need **glue**.
 
 ---
 
-She tried to **commit** suicide.
-// 她企图自杀。
+They **commit** themselves to the project every day.
+// 她郑重承诺完成这个项目。
 
 ---
 
@@ -5108,8 +5108,8 @@ The love of democracy is that of **equality**.
 
 ---
 
-A nuclear war will bring about the **destruction** of mankind.
-// 核战争将会为人类带来灭亡。
+The storm caused serious **destruction** in the village.
+// 暴风雨给村庄造成了严重破坏。
 
 ---
 
@@ -5373,8 +5373,8 @@ I have a large **collection** of stamps.
 
 ---
 
-The **gardener** turned out to be the murderer.
-// 园丁后来发现就是凶手。
+The **gardener** waters the flowers every morning.
+// 园丁每天早上给花浇水。
 
 ---
 
@@ -5408,8 +5408,8 @@ This **laboratory** is where we work every day.
 
 ---
 
-We started a **campaign** against smoking.
-// 我们开始了一个反对吸烟运动。
+The school started a **campaign** to encourage reading.
+// 学校发起了一项鼓励阅读的活动。
 
 ---
 
@@ -5518,8 +5518,8 @@ Allen is a **poet**.
 
 ---
 
-My camera can shoot high-**definition** video.
-// 我的录像机可以拍高清视频。
+The dictionary gives a clear **definition** of the word.
+// 词典给出了这个词的清晰定义。
 
 ---
 
@@ -5798,8 +5798,8 @@ She's a **nursery**-school teacher.
 
 ---
 
-My beer was finished off by my room-**mate**.
-// 我的啤酒被我的同屋喝完了。
+My **mate** and I share a small kitchen.
+// 我的室友和我共用一个小厨房。
 
 ---
 
@@ -5923,8 +5923,8 @@ This place has a **mysterious** atmosphere.
 
 ---
 
-We know the **identity** of Tom's killer.
-// 我们知道汤姆的杀手是谁。
+The police confirmed the **identity** of the missing child.
+// 警方确认了失踪儿童的身份。
 
 ---
 
@@ -6123,8 +6123,8 @@ The **butcher** knife is in the drawer.
 
 ---
 
-It is a prevalent belief, according to a nationwide **poll** in the United States, that Muslims are linked with terrorism.
-// 根据美国国民的一个投票，人们普遍认为穆斯林人和恐怖主义有关。
+The **poll** showed that most students support the plan.
+// 民意调查显示大多数学生支持这个计划。
 
 ---
 
@@ -6153,8 +6153,8 @@ This is a **fourfold** example.
 
 ---
 
-I think death is **preferable** to shame.
-// 我觉得士可杀不可辱。
+For most people, health is **preferable** to wealth.
+// 对大多数人来说，健康比财富更可取。
 
 ---
 
@@ -6278,8 +6278,8 @@ Don't step in the **mud**.
 
 ---
 
-The beer **mug** is almost bigger than you are.
-// 啤酒杯差一点比你还大。
+She drank a cup of tea from a large **mug**.
+// 她用一个马克杯喝了一杯茶。
 
 ---
 
@@ -6638,8 +6638,8 @@ We eat fish **raw**.
 
 ---
 
-The length of a marriage is inversely **proportional** to the cost of the wedding.
-// 婚姻的长度与婚宴的花费负相关。
+The reward is **proportional** to the effort you make.
+// 回报与你付出的努力成正比。
 
 ---
 
@@ -6888,8 +6888,8 @@ She gave him a **slap** in the face.
 
 ---
 
-In Singapore, it is a crime to **spit** on the ground.
-// 随地吐痰在新加坡算是犯罪行为。
+Please do not **spit** in public places.
+// 请不要在公共场所吐痰。
 
 ---
 
@@ -7538,8 +7538,8 @@ The word **retain** is important in this lesson.
 
 ---
 
-My sister’s stomach began to **swell** after she got pregnant.
-// 膨胀，隆起；增长，增强，增多，扩大；波浪起伏； 鼓起， 隆起； 增强
+Her ankle began to **swell** after the fall.
+// 摔倒后她的脚踝开始肿起来。
 
 ---
 
@@ -7723,8 +7723,8 @@ This computer has a sharp **screen**.
 
 ---
 
-I saw her **naked**.
-// 我看见她裸体的。
+The museum displays a **naked** statue from ancient Greece.
+// 博物馆展出一尊古希腊裸体雕像。
 
 ---
 
@@ -7793,8 +7793,8 @@ How are you keeping off this **intense** heat?
 
 ---
 
-Am I **pregnant**?
-// 我怀孕了吗？
+The clinic provides care for **pregnant** women.
+// 诊所为孕妇提供护理。
 
 ---
 
@@ -8048,8 +8048,8 @@ Hey, twirp! This here is our **territory**!
 
 ---
 
-China gave Hong Kong to Britain as a **concession** after the war.
-// 让步， 妥协； 特许， 特许权； 承认， 认可
+The shop made a small **concession** on the price.
+// 商店在价格上作了小幅让步。
 
 ---
 
@@ -8083,8 +8083,8 @@ It's a real **bargain**.
 
 ---
 
-Tom is a **professional** killer.
-// 汤姆是职业杀手。
+She gave a **professional** answer to the question.
+// 她对这个问题给出了专业的回答。
 
 ---
 
@@ -8248,8 +8248,8 @@ The soil here is **fertile**.
 
 ---
 
-She was killed in an **automobile** accident.
-// 她死于一场汽车车祸。
+The **automobile** industry is changing quickly.
+// 汽车行业正在迅速变化。
 
 ---
 
@@ -8318,8 +8318,8 @@ To change the units from metric to imperial and **vice** versa, the 'menu' butto
 
 ---
 
-To my **horror**, the man took a gun out of his pocket.
-// 男子从口袋中掏出枪，吓了我一跳。
+To my **horror**, I realized I had left my keys at home.
+// 令我惊恐的是，我意识到把钥匙落在家里了。
 
 ---
 
@@ -8343,8 +8343,8 @@ The word **empower** is important in this lesson.
 
 ---
 
-There was only one warden on duty when the **riot** started.
-// 暴动开始时只有一位监狱长值班。
+The police tried to prevent a **riot** in the city center.
+// 警察试图阻止市中心的骚乱。
 
 ---
 
@@ -8373,8 +8373,8 @@ I am **boring**.
 
 ---
 
-Root beer is considered a **classic** American carbonated soft drink.
-// 麦根沙士被视为一种经典的美式碳酸饮品。
+This novel is a **classic** example of modern literature.
+// 这部小说是现代文学的经典例子。
 
 ---
 
@@ -8388,8 +8388,8 @@ This chocolate factory consumes twenty **metric** tons of raw cocoa per day.
 
 ---
 
-War is an **absolute** evil.
-// 战争是绝对的邪恶。
+She has **absolute** confidence in her team.
+// 她对团队有绝对的信心。
 
 ---
 
@@ -8758,8 +8758,8 @@ The word **bond** is important in this lesson.
 
 ---
 
-I aimed my gun at the **target**.
-// 我把我的手枪指向了目标。
+The project reached its **target** ahead of schedule.
+// 项目提前达到了目标。
 
 ---
 
@@ -8898,8 +8898,8 @@ He has had a **crush** on her.
 
 ---
 
-The taste of wine is **largely** dependent upon the weather.
-// 葡萄酒的味道很受天气影响。
+The success of the event was **largely** due to the volunteers.
+// 活动的成功很大程度上归功于志愿者。
 
 ---
 
@@ -8948,13 +8948,13 @@ What's your favorite **item** of clothing?
 
 ---
 
-I have a corner in my **liver** just for you, alcohol.
-// 我在肝里给你留了个地方，酒精啊。
+The **liver** helps the body process harmful substances.
+// 肝脏帮助身体处理有害物质。
 
 ---
 
-Smoking means **suicide**.
-// 吸烟等于自杀。
+The community offers support to prevent **suicide**.
+// 社区提供支持以预防自杀。
 
 ---
 
@@ -9008,8 +9008,8 @@ Truth will always **prevail**.
 
 ---
 
-The boy was naked to the **waist**.
-// 男孩赤裸着上身。
+The dancer tied a bright scarf around her **waist**.
+// 舞者在腰间系了一条鲜艳的围巾。
 
 ---
 
@@ -9208,8 +9208,8 @@ He makes no **distinction** between right and wrong.
 
 ---
 
-Wine is put in barrels to **mature**.
-// 酒被放在桶里发酵。
+The cheese needs time to **mature** before it is sold.
+// 奶酪需要时间成熟后才能出售。
 
 ---
 
@@ -9233,8 +9233,8 @@ Don't drive under the **influence** of drink.
 
 ---
 
-In Singapore, one way to punish a criminal is to **whip** him or her.
-// 在新加坡，鞭刑是处置犯人的方法之一。
+The chef used a **whip** to mix the cream.
+// 厨师用搅拌器打发奶油。
 
 ---
 
@@ -9298,8 +9298,8 @@ Where is your **package**?
 
 ---
 
-It is **visible** to the naked eye.
-// 肉眼可见。
+The mountain is **visible** from our classroom window.
+// 从我们教室的窗户可以看到那座山。
 
 ---
 
@@ -9433,8 +9433,8 @@ The child held the **erroneous** belief that time machines were real.
 
 ---
 
-The soldiers are looking for the people who continue to **raid** the jungle villages.
-// 袭击； 突入查抄， 突入搜捕； 劫掠
+The police carried out a **raid** on the illegal warehouse.
+// 警方突击搜查了非法仓库。
 
 ---
 
@@ -9598,8 +9598,8 @@ This clock is **electric**.
 
 ---
 
-Life is a sexually transmitted **terminal** disease.
-// 生命是一种致命的性传染病。
+The bus stopped at the **terminal** at midnight.
+// 公交车午夜停在了终点站。
 
 ---
 
@@ -9688,8 +9688,8 @@ The word **neighbourhood** is important in this lesson.
 
 ---
 
-We don't sell **draft** beer.
-// 我们不卖生啤酒。
+She wrote a first **draft** of the essay.
+// 她写了这篇文章的初稿。
 
 ---
 
@@ -9843,8 +9843,8 @@ Let's be **frank** in this question.
 
 ---
 
-We can only **abuse** of things that are good.
-// 我们只能滥用善良的。
+The law protects children from **abuse**.
+// 法律保护儿童免受虐待。
 
 ---
 
@@ -9918,8 +9918,8 @@ I am going to **enquire** at the service desk if there are any restaurants aroun
 
 ---
 
-The novel is centered on the **Civil** War.
-// 这篇小说的中心点是南北战争。
+The **civil** war lasted for many years.
+// 内战持续了很多年。
 
 ---
 
@@ -10708,8 +10708,8 @@ The word **dissolve** is important in this lesson.
 
 ---
 
-Wine helps **digest** food.
-// 喝酒帮助消化。
+It takes time to **digest** a heavy meal.
+// 消化一顿大餐需要时间。
 
 ---
 
@@ -10793,8 +10793,8 @@ From reading good books we can derive pleasure, friendship, experience and **ins
 
 ---
 
-What is **oral** sex?
-// 什么是口交？
+The students gave an **oral** presentation in class.
+// 学生们在课堂上做了口头报告。
 
 ---
 
@@ -10808,8 +10808,8 @@ Because the clerk was new at the job, the simple **transaction** took a long tim
 
 ---
 
-The warrior is **conscious** of both his strength and his weakness.
-// 战士知道自己的力量和弱点。
+He was **conscious** of the danger and stepped back.
+// 他意识到危险，后退了一步。
 
 ---
 
@@ -11428,8 +11428,8 @@ I made **mushroom** soup.
 
 ---
 
-Can I drink **alcohol**?
-// 我可以喝酒吗？
+The doctor advised him to avoid **alcohol**.
+// 医生建议他避免饮酒。
 
 ---
 
@@ -11443,8 +11443,8 @@ I have a **proposal**.
 
 ---
 
-War is not **inevitable**.
-// 战争并非不可避免。
+Some change is **inevitable** as society develops.
+// 随着社会发展，一些变化是不可避免的。
 
 ---
 
@@ -12013,8 +12013,8 @@ I was **learning**.
 
 ---
 
-A large **monument** was built to honor the brave soldiers.
-// 纪念碑， 纪念馆； 历史遗迹
+The **monument** honors the people who built the city.
+// 这座纪念碑纪念建设这座城市的人们。
 
 ---
 
@@ -12108,8 +12108,8 @@ The word **socialism** is important in this lesson.
 
 ---
 
-Alcohol **consumption** is increasing every year.
-// 酒的消费每年都在上升。
+The country is trying to reduce energy **consumption**.
+// 该国正努力减少能源消耗。
 
 ---
 
@@ -12338,8 +12338,8 @@ The dress is made of a thin **fabric**.
 
 ---
 
-The statue of the Minute Man commemorates the valiant soldiers who fought in the **Revolutionary** War.
-// 民兵雕像是为了纪念独立战争中英勇作战的士兵。
+The **revolutionary** idea changed the way we communicate.
+// 这个革命性的想法改变了我们的交流方式。
 
 ---
 
@@ -12363,13 +12363,13 @@ Don't try to **force** me!
 
 ---
 
-During the spring time, the temperature gets as warm as 26 degrees **centigrade**.
-// 百分度的； 摄氏的
+The temperature dropped to five degrees **centigrade**.
+// 气温降到了五摄氏度。
 
 ---
 
-Have you and her had a **sexual** relationship?
-// 你和她有过性关系吗？
+The course covers **sexual** health education for teenagers.
+// 这门课程涵盖青少年性健康教育。
 
 ---
 
@@ -12688,8 +12688,8 @@ Small timers can also **create** history.
 
 ---
 
-Putin is a war **criminal**.
-// 普丁是战犯。
+The **criminal** was brought to justice.
+// 罪犯被绳之以法。
 
 ---
 
@@ -12798,8 +12798,8 @@ When we looked down, we saw a **concrete** jungle.
 
 ---
 
-We should abolish the death **penalty**.
-// 我们应该废除死刑。
+The law sets a heavy **penalty** for drunk driving.
+// 法律对酒驾规定了严厉处罚。
 
 ---
 
@@ -12878,8 +12878,8 @@ I keep meaning to **organize** my desk.
 
 ---
 
-Don't rush into **marriage**.
-// 不要急着结婚。
+They celebrated their tenth **marriage** anniversary.
+// 他们庆祝结婚十周年。
 
 ---
 
@@ -12938,8 +12938,8 @@ I have **confidence** in you.
 
 ---
 
-Godwin's law teaches us that any infinite discussion about an **arbitrary** subject converges to a Nazi comparison.
-// 高德温法则告诉我们对任何主题的所有无休止的讨论会趋于和纳粹主义的类比。
+The decision seemed **arbitrary** and unfair.
+// 这个决定显得武断而不公平。
 
 ---
 

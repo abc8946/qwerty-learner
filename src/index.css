@@ -331,3 +331,15 @@ main.md-stage-cover .md-card {
 html.dark main.md-stage-cover .md-card {
   background-color: rgb(31 41 55);
 }
+
+/* 窄桌面上为两侧浮层留出空间；宽屏仍保持 48rem 卡片 */
+.md-card {
+  max-width: clamp(36rem, calc(100vw - 608px), 48rem);
+}
+/* 矮屏压缩 MD 顶栏，给大词区让出空间 */
+@media (max-height: 760px) {
+  [data-testid='md-topbar'] {
+    height: 4rem;
+    padding-top: 0.5rem;
+  }
+}

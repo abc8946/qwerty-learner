@@ -16,9 +16,9 @@ function makeSource(paragraphs: number) {
   )
 }
 
-async function openUnit(page: import('@playwright/test').Page, paragraphs: number, name: string) {
+async function openSource(page: import('@playwright/test').Page, source: string, name: string) {
   await page.goto('/markdown')
-  await page.locator('textarea').fill(makeSource(paragraphs))
+  await page.locator('textarea').fill(source)
   await page.locator('input[placeholder="词单名称（可留空）"]').fill(name)
   await expect(page.getByRole('button', { name: '导入并保存' })).toBeEnabled()
   await page.getByRole('button', { name: '导入并保存' }).click()
@@ -32,6 +32,10 @@ async function openUnit(page: import('@playwright/test').Page, paragraphs: numbe
   await page.waitForTimeout(700)
 }
 
+async function openUnit(page: import('@playwright/test').Page, paragraphs: number, name: string) {
+  await openSource(page, makeSource(paragraphs), name)
+}
+
 async function measure(page: import('@playwright/test').Page) {
   return page.evaluate(() => {
     const rect = (selector: string) => {
@@ -41,6 +45,8 @@ async function measure(page: import('@playwright/test').Page) {
       return {
         top: Math.round(box.top),
         bottom: Math.round(box.bottom),
+        left: Math.round(box.left),
+        right: Math.round(box.right),
         height: Math.round(box.height),
         scrollHeight: el.scrollHeight,
         clientHeight: el.clientHeight,
@@ -56,6 +62,10 @@ async function measure(page: import('@playwright/test').Page) {
       mainClass: document.querySelector('main')?.className ?? '',
       speed: rect('.typing-speed'),
       progress: rect('[data-testid="typing-progress"]'),
+      topbar: rect('[data-testid="md-topbar"]'),
+      wordSlot: rect('[data-testid="md-word-slot"]'),
+      sideLeft: rect('[class*="fixed"][class*="left-6"]'),
+      sideRight: rect('[class*="fixed"][class*="right-6"]'),
       topArea: rect('[data-testid="md-top-area"]'),
       card,
       scroll: rect('.allow-select.customized-scrollbar'),
@@ -141,12 +151,31 @@ test.describe('MD 四档布局', () => {
     const m = await measure(page)
     expect(m.mainClass).toContain('md-stage-cover')
     expect(m.card!.bottom).toBe(720)
-    expect(m.topArea!.height).toBeGreaterThan(0)
+    expect(m.topArea!.height).toBe(264)
     expect(m.topArea!.scrollHeight).toBeLessThanOrEqual(m.topArea!.height + 2)
+    expect(m.wordSlot!.top).toBeGreaterThanOrEqual(m.topbar!.bottom - 1)
+    expect(m.card!.left).toBeGreaterThanOrEqual(m.sideLeft!.right)
+    expect(m.card!.right).toBeLessThanOrEqual(m.sideRight!.left)
+    expect(m.scroll!.scrollHeight).toBeGreaterThan(m.scroll!.clientHeight + 1)
     expect(m.pageScrollHeight).toBeLessThanOrEqual(720)
     expect(m.translation).not.toBeNull()
     expect(m.translation!.bottom).toBeLessThanOrEqual(720)
     await expectTranslations(page)
     expect(m.footerCoveredByCard).toBe(true)
+  })
+
+  test('1280×720 短内容：大词区不被顶栏遮挡，Speed 自动让位', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await openSource(page, 'The **quick** fox jumps.\n// 第一行译文。\n// 第二行译文。', '布局720短')
+    const m = await measure(page)
+    expect(m.mainClass).toContain('md-stage-speed')
+    expect(m.speed?.display).toBe('none')
+    expect(m.footer?.position).not.toBe('fixed')
+    expect(m.topArea!.height).toBe(264)
+    expect(m.topArea!.scrollHeight).toBeLessThanOrEqual(m.topArea!.height + 2)
+    expect(m.wordSlot!.top).toBeGreaterThanOrEqual(m.topbar!.bottom - 1)
+    expect(m.card!.bottom).toBeLessThan(m.footer!.top)
+    await expectTranslations(page)
+    expect(m.pageScrollHeight).toBeLessThanOrEqual(720)
   })
 })

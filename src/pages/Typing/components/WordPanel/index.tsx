@@ -237,7 +237,7 @@ export default function WordPanel() {
     return (
       <div ref={mdPanelRef} data-testid="md-panel" className="relative flex h-full w-full flex-col overflow-hidden">
         <MdFullTextSpeech word={currentWord} />
-        <div className="container pointer-events-none absolute inset-x-0 top-0 z-50 flex h-24 justify-between px-12 pt-6">
+        <div data-testid="md-topbar" className="container pointer-events-none absolute inset-x-0 top-0 z-50 flex h-24 justify-between px-12 pt-6">
           {isShowPrevAndNextWord && state.isTyping && (
             <>
               <div className="pointer-events-auto">
@@ -271,7 +271,7 @@ export default function WordPanel() {
             width={mdUnitWidth ? (mdUnitWidth * 2) / 3 : undefined}
           />
           <PreviousSentence word={prevWord} />
-          <div className="relative z-10">
+          <div data-testid="md-word-slot" className="relative z-10">
             <WordComponent
               word={currentWord}
               onFinish={onFinish}

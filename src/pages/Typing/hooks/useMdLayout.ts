@@ -98,7 +98,8 @@ export function useMdLayout({ enabled, unitKey, unitSource, isTransVisible }: Us
       chromeRef.current = chrome
     }
 
-    const nextTopHeight = Math.round(chrome.basePanelHeight * 0.4)
+    // 720 高度下 40% 仍会被顶部操作栏压住，给大词区一个可用的最小高度。
+    const nextTopHeight = Math.max(Math.round(chrome.basePanelHeight * 0.4), 264)
     setTopHeight((old) => (old === nextTopHeight ? old : nextTopHeight))
 
     const card = unit.querySelector('.max-w-3xl') as HTMLElement | null

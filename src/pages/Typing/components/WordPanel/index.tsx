@@ -123,7 +123,14 @@ export default function WordPanel() {
       // 双练模式：先完成打字，再在同一章节自动开始默写。
       if (twoPassChapter && state.practicePass === 'typing') {
         setWordDictationConfig((old) => ({ ...old, isOpen: true, openBy: 'user' }))
-        dispatch({ type: TypingStateActionType.REPEAT_CHAPTER, shouldShuffle: false, pass: 'dictation' })
+        // 第二遍只练原始章节词，不把第一遍的加练副本带进来。
+        const chapterWords = state.chapterData.words.filter((candidate) => !candidate.retry)
+        dispatch({
+          type: TypingStateActionType.REPEAT_CHAPTER,
+          shouldShuffle: false,
+          pass: 'dictation',
+          words: chapterWords,
+        })
         return
       }
       // 用户完成当前章节

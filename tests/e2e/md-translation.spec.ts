@@ -25,6 +25,9 @@ const importAndStart = async (page: Page, unit: string) => {
 }
 
 test.describe('MD 翻译与上下文释义', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('currentDict', 'cet4'))
+  })
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
   test('音标与翻译同行；@ 规则覆盖官方第一项；代码块 // 保留；Ctrl+Shift+V 受控', async ({ page }) => {

@@ -9,6 +9,7 @@
  * 这里只做纯字符串处理，不依赖任何 markdown 库，方便单独测试。
  */
 import { splitSentences } from '../../core/practice/sentence'
+import { stripFencedCodeBlocks } from '@/core/markdown/fences'
 
 export type MdReadMode = 'all' | 'first' | 'current'
 
@@ -462,7 +463,7 @@ export function buildTargetSentenceSpeech(source: string, targetIndex: number, r
 
   // 代码块是练习 token 的载体，不是朗读材料；必须在分句前移除，
   // 否则 @phrase / @tipa 的首行会被当成第一句读出来。
-  const speechSource = renderSource.replace(/```[\s\S]*?```/g, ' ')
+  const speechSource = stripFencedCodeBlocks(renderSource)
   const sentences = splitSentences(speechSource)
   const mode = readMode ?? directive.readMode
   let selected: string

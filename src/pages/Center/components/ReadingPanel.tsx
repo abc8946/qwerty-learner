@@ -1,3 +1,4 @@
+import { codeParagraphIndexes } from '@/core/markdown/fences'
 import { buildReadingContext, findTextMatches, locateWord, splitParagraphs } from '@/core/reading'
 import { snapSelectionToWordBoundary } from '@/core/reading/selection'
 import { TRANSLATION_SOURCE_LABELS, lookupTranslation } from '@/core/translation/lookup'
@@ -81,27 +82,6 @@ function splitTokenByMatches(token: Token, matches: Array<{ start: number; end: 
   return pieces
 }
 
-function codeParagraphIndexes(paragraphs: string[]): Set<number> {
-  const result = new Set<number>()
-  let fence: string | null = null
-  paragraphs.forEach((paragraph, index) => {
-    let marked = false
-    for (const line of paragraph.split('\n')) {
-      const match = /^\s*(`{3,}|~{3,})/.exec(line)
-      if (!fence && match) {
-        fence = match[1]
-        marked = true
-        continue
-      }
-      if (fence) {
-        marked = true
-        if (match && match[1][0] === fence[0] && match[1].length >= fence.length) fence = null
-      }
-    }
-    if (marked) result.add(index)
-  })
-  return result
-}
 function formatTime(timestamp: number): string {
   return timeStamp2String(timestamp)
 }

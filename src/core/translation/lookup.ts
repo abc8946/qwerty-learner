@@ -1,3 +1,5 @@
+import { normalizeWordTrans } from '@/utils/word-trans'
+
 export type TranslationSource = 'local' | 'free-dictionary' | 'mymemory' | 'browser'
 
 export type TranslationSense = {
@@ -44,12 +46,12 @@ async function loadLocalDictionary(urls: string[]): Promise<Map<string, Translat
     const map = new Map<string, TranslationResult>()
     for (const url of urls) {
       try {
-        const rows = await fetchJson<Array<{ name?: string; trans?: string[]; usphone?: string; ukphone?: string }>>(url)
+        const rows = await fetchJson<Array<{ name?: string; trans?: string[] | string; usphone?: string; ukphone?: string }>>(url)
         if (!Array.isArray(rows)) continue
         for (const row of rows) {
           const name = typeof row.name === 'string' ? normalized(row.name) : ''
           if (!name || map.has(name)) continue
-          const definitions = Array.isArray(row.trans) ? row.trans.filter((item) => typeof item === 'string' && item.trim()) : []
+          const definitions = normalizeWordTrans(row.trans)
           if (definitions.length === 0) continue
           map.set(name, {
             source: 'local',

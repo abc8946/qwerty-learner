@@ -1,4 +1,5 @@
 import type { Word } from '@/typings'
+import { normalizeWordTrans } from '@/utils/word-trans'
 
 type TranslationOverrides = Record<string, Record<string, string[]>>
 
@@ -22,14 +23,22 @@ export async function wordListFetcher(url: string): Promise<Word[]> {
   const URL_PREFIX: string = REACT_APP_DEPLOY_ENV === 'pages' ? '/qwerty-learner' : ''
   const [response, overrides] = await Promise.all([fetch(URL_PREFIX + url), loadTranslationOverrides()])
   const words: Word[] = await response.json()
-  const translations = overrides[overrideKey(url)]
-  if (!translations) return words
+  const translations = overrides[overrideKey(url)] ?? {}
+
+  // 先归一化旧格式（trans 可能是字符串），再建立大小写无关的兜底索引。
+  const byLower = new Map<string, string[]>()
+  for (const word of words) {
+    word.trans = normalizeWordTrans(word.trans)
+    const key = word.name.trim().toLowerCase()
+    if (word.trans.length > 0 && !byLower.has(key)) byLower.set(key, word.trans)
+  }
 
   for (const word of words) {
-    const current = Array.isArray(word.trans) ? word.trans.filter((item) => typeof item === 'string' && item.trim()) : []
-    if (current.length > 0) continue
-    const replacement = translations[word.name.trim().toLowerCase()]
-    if (replacement && replacement.length > 0) word.trans = replacement
+    if (word.trans.length > 0) continue
+    const key = word.name.trim().toLowerCase()
+    const replacement = translations[key] ?? byLower.get(key)
+    if (Array.isArray(replacement) && replacement.length > 0) word.trans = replacement
   }
+
   return words
 }

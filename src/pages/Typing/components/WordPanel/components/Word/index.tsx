@@ -286,13 +286,15 @@ export default function WordComponent({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.repeat) return
       if (event.code !== 'Space' && event.key !== ' ') return
+      // 只有当前词确实完成后，空格才是“跳过朗读”；否则空格仍属于词组输入。
+      if (!wordState.isFinished) return
       event.preventDefault()
       event.stopImmediatePropagation()
       skipSpeech()
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [skipSpeech, waitingForSpeech])
+  }, [skipSpeech, waitingForSpeech, wordState.isFinished])
 
   // 切到查词标签页时 Web Speech 会暂停且不回调 onEnd；
   // 在页面隐藏时立即结束等待，避免返回后输入正确却卡在保护状态。

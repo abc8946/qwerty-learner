@@ -5,7 +5,7 @@ import { NavLink } from 'react-router-dom'
 
 const Header: React.FC<PropsWithChildren> = ({ children }) => {
   return (
-    <header className="z-20 mx-auto w-full max-w-[1536px] px-3 py-3 xl:px-10 xl:py-6">
+    <header className="z-50 mx-auto w-full max-w-[1536px] px-3 py-3 xl:px-10 xl:py-6">
       <div className="flex w-full flex-wrap items-center justify-center gap-y-2 xl:justify-between">
         <NavLink
           className="flex shrink-0 items-center whitespace-nowrap text-2xl font-bold text-indigo-500 no-underline hover:no-underline lg:text-4xl"

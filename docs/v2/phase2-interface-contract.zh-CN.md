@@ -565,6 +565,8 @@ They **abandon** the old house.
 
 ## 13. v1.3：输入错误与结果页追加
 
+> 上游贡献摘要：[upstream-typing-error-classification.zh-CN.md](upstream-typing-error-classification.zh-CN.md)
+
 ### 13.1 输入错误分类
 
 默认开启「输入错误识别」：

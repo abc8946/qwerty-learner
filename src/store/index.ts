@@ -240,12 +240,16 @@ export const markdownChapterCountAtom = atom(0)
 export const mdPageMemoryAtom = atomWithStorage<Record<string, number>>('mdPageMemory', {})
 
 /** 等整句读完再继续（MD）；本地持久化，默认开启 */
-export type MdReadModeSetting = 'auto' | 'all' | 'first' | 'current'
+export type MdReadModeSetting = 'auto' | 'all' | 'first' | 'current' | 'next' | 'rest'
 /** 练习页朗读范围；auto 表示跟随 unit 的 @read */
 export const mdReadModeAtom = atomWithStorage<MdReadModeSetting>('mdReadMode', 'auto')
+export const mdFullTextOnlyAtom = atomWithStorage('mdFullTextOnly', false)
 /** 每单元最多抓取的加粗 token 数；0 表示全部 */
 export const mdMaxTokensPerUnitAtom = atomWithStorage<number>('mdMaxTokensPerUnit', 0)
 export const mdWaitSentenceAtom = atomWithStorage('mdWaitSentence', true)
+/** MD 布局递进阶段：base 1:1；speed 收起 Speed；cover 覆盖页脚（内部滚动）。非持久化 */
+export const mdLayoutStageAtom = atom<'base' | 'speed' | 'cover'>('base')
+
 /** 输入错误识别总开关 */
 export const inputErrorDetectionAtom = atomWithStorage('inputErrorDetection', true)
 /** 空格/标点等无风险规则独立开关 */

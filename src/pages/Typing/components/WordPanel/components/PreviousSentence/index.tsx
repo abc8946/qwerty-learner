@@ -1,5 +1,5 @@
 import useChunkedSpeech from '@/pages/Center/hooks/useChunkedSpeech'
-import { readingConfigAtom } from '@/store'
+import { mdFullTextOnlyAtom, readingConfigAtom } from '@/store'
 import type { WordWithIndex } from '@/typings'
 import { parseUnitTranslation, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
 import { useAtomValue } from 'jotai'
@@ -21,6 +21,7 @@ function highlightTarget(sentence: string, target: string) {
 /** 字牌上方的“上一句”：最近完成的词所在句 + 译文，可重播。 */
 export default function PreviousSentence({ word }: { word?: WordWithIndex }) {
   const readingConfig = useAtomValue(readingConfigAtom)
+  const mdFullTextOnly = useAtomValue(mdFullTextOnlyAtom)
   const { speakChunks } = useChunkedSpeech()
   const data = useMemo(() => {
     const markdown = word?.markdown
@@ -38,9 +39,10 @@ export default function PreviousSentence({ word }: { word?: WordWithIndex }) {
       <div className="flex items-baseline gap-2.5">
         <span className="shrink-0 text-[11px] tracking-wider text-gray-400">上一句</span>
         <p className="min-w-0 text-[15px] leading-6 text-gray-600 dark:text-gray-300">{highlightTarget(data.sentence, data.target)}</p>
-        <button
-          type="button"
-          aria-label="重播上一句"
+        {!mdFullTextOnly && (
+          <button
+            type="button"
+            aria-label="重播上一句"
           title="重播上一句"
           onClick={() =>
             speakChunks([data.sentence], {
@@ -50,10 +52,11 @@ export default function PreviousSentence({ word }: { word?: WordWithIndex }) {
               lang: 'en-US',
             })
           }
-          className="shrink-0 rounded p-1 text-gray-400 transition-colors hover:bg-indigo-50 hover:text-indigo-500 dark:hover:bg-gray-700"
-        >
-          <Volume2 className="h-3.5 w-3.5" />
-        </button>
+            className="shrink-0 rounded p-1 text-gray-400 transition-colors hover:bg-indigo-50 hover:text-indigo-500 dark:hover:bg-gray-700"
+          >
+            <Volume2 className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
       {data.translation && <p className="mt-1 text-xs text-gray-400">{data.translation}</p>}
     </div>

@@ -55,6 +55,13 @@
       "kind": "markdown",
       "file": "pep-grade3.md",
       "description": "人教版三年级上下册单词，每个词带 @tipa 音标块"
+    },
+    {
+      "key": "selective-compulsory-articles",
+      "name": "选必四册课文词汇（文章练习）",
+      "kind": "markdown",
+      "file": "selective-compulsory-articles.md",
+      "description": "16 个单元 / 69 个板块 / 542 个段落 unit；长段按 12 行均分；all 口径，每板块末尾两行中文摘要"
     }
   ]
 }

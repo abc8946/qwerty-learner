@@ -30,6 +30,7 @@ import {
   listPageMemoryAtom,
   mdPageMemoryAtom,
   randomConfigAtom,
+  mdLayoutStageAtom,
   mdMaxTokensPerUnitAtom,
   nextChapterRetryWordsAtom,
   reviewModeInfoAtom,
@@ -65,6 +66,7 @@ const App: React.FC = () => {
   const setListPageMemory = useSetAtom(listPageMemoryAtom)
   const nextChapterRetryWords = useAtomValue(nextChapterRetryWordsAtom)
   const mdMaxTokensPerUnit = useAtomValue(mdMaxTokensPerUnitAtom)
+  const mdLayoutStage = useAtomValue(mdLayoutStageAtom)
   const setNextChapterRetryWords = useSetAtom(nextChapterRetryWordsAtom)
   const pendingRetryWordsRef = useRef<WordWithIndex[]>([])
   const activePracticeKeyRef = useRef('')
@@ -242,7 +244,7 @@ const App: React.FC = () => {
     <TypingContext.Provider value={{ state: state, dispatch }}>
       {state.isFinished && <DonateCard />}
       {state.isFinished && <ResultScreen />}
-      <Layout>
+      <Layout className={isMarkdownPractice ? 'md-stage-' + mdLayoutStage : undefined}>
         <Header>
           <DictChapterButton />
           <PronunciationSwitcher />
@@ -261,7 +263,7 @@ const App: React.FC = () => {
             </button>
           </Tooltip>
         </Header>
-        <div className="mx-auto flex h-full w-full max-w-[1536px] flex-1 flex-col items-center justify-center overflow-hidden pb-5">
+        <div className="md-page-content mx-auto flex h-full w-full max-w-[1536px] flex-1 flex-col items-center justify-center overflow-hidden pb-5">
           <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1536px] flex-col items-center overflow-hidden">
             <div className="flex min-h-0 w-full flex-grow items-center justify-center overflow-hidden">
               {isLoading ? (

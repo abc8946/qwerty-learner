@@ -94,7 +94,7 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
 
   return (
     <div className="flex h-full min-h-0 w-full justify-center">
-      <div className="flex h-full min-h-0 w-full max-w-3xl flex-col rounded-xl border border-indigo-100 bg-white/80 px-6 py-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-800/70">
+      <div className="md-card relative z-40 flex h-full min-h-0 w-full max-w-3xl flex-col rounded-xl border border-indigo-100 bg-white/80 px-6 py-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-800/70">
         <div
           ref={contentRef}
           className="allow-select customized-scrollbar min-h-0 flex-1 overflow-y-auto"
@@ -168,7 +168,10 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
         </div>
 
         {state?.isTransVisible !== false && translations.length > 0 && (
-          <div className="mt-2 shrink-0 border-t border-indigo-50 pt-2 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+          <div
+            data-testid="md-unit-translation"
+            className="mt-2 shrink-0 border-t border-indigo-50 pt-2 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400"
+          >
             {translations.map((translation, index) => (
               <p key={index}>{translation || '\u00A0'}</p>
             ))}

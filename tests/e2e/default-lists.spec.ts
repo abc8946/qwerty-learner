@@ -13,7 +13,7 @@ test.describe('默认内容包', () => {
     const download = page.getByTestId('download-default-lists')
     await download.click()
 
-    await expect(page.getByText(/已添加 8 个，跳过 0 个/)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText(/已添加 9 个，跳过 0 个/)).toBeVisible({ timeout: 15000 })
     await expect(page.getByRole('button', { name: /Linux 开发与运维/ })).toBeVisible()
     await expect(page.getByRole('button', { name: /互联网惯用词与遗留词/ })).toBeVisible()
     await expect(page.getByRole('button', { name: /CET4 例句与翻译/ })).toBeVisible()
@@ -22,9 +22,10 @@ test.describe('默认内容包', () => {
     await expect(page.getByRole('button', { name: /上海阅读习语/ })).toBeVisible()
     await expect(page.getByRole('button', { name: /熟词生义/ })).toBeVisible()
     await expect(page.getByRole('button', { name: /人教版三年级/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /选必四册课文词汇/ })).toBeVisible()
 
     await download.click()
-    await expect(page.getByText(/已添加 0 个，跳过 8 个/)).toBeVisible({ timeout: 15000 })
+    await expect(page.getByText(/已添加 0 个，跳过 9 个/)).toBeVisible({ timeout: 15000 })
     await expect(page.getByRole('button', { name: /Linux 开发与运维/ })).toHaveCount(1)
   })
 })

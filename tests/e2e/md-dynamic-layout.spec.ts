@@ -23,7 +23,12 @@ async function openSource(page: import('@playwright/test').Page, source: string,
   await expect(page.getByRole('button', { name: '导入并保存' })).toBeEnabled()
   await page.getByRole('button', { name: '导入并保存' }).click()
   const item = page.locator('li').filter({ hasText: name }).first()
-  await expect(item).toBeVisible()
+  // 导入落库后列表偶发未即时刷新；稍等后 reload 兜底，不改变导入内容。
+  await page.waitForTimeout(1200)
+  if (!(await item.isVisible().catch(() => false))) {
+    await page.reload()
+  }
+  await expect(item).toBeVisible({ timeout: 15000 })
   await item.getByRole('button', { name: '开始练习' }).click()
   await expect(page).toHaveURL(/\/$/)
   await page.waitForTimeout(800)

@@ -5,7 +5,7 @@ test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173', viewpor
 test.describe('MD 窄屏/高缩放适配', () => {
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
-  test('1000x669：Header 不换行、Progress 居中、Speed 让位、无全局滚动', async ({ page }) => {
+  test('1000x669：Header 不换行、MD 覆盖页脚、Speed 与进度条让位、无全局滚动', async ({ page }) => {
     await page.goto('/markdown')
     await page.locator('textarea').fill('The **quick** brown fox jumps over the lazy dog.\n// 敏捷的棕色狐狸跳过了那只懒狗。')
     await page.locator('input[placeholder="词单名称（可留空）"]').fill('窄屏适配测试')
@@ -24,11 +24,13 @@ test.describe('MD 窄屏/高缩放适配', () => {
     const headerHeight = await page.locator('header').evaluate((element) => element.getBoundingClientRect().height)
     expect(headerHeight).toBeLessThan(100)
 
-    const progress = await page.getByTestId('typing-progress').boundingBox()
-    if (!progress) throw new Error('progress missing')
-    expect(Math.abs(progress.x + progress.width / 2 - 500)).toBeLessThanOrEqual(2)
+    await expect(page.getByTestId('typing-progress')).toHaveCSS('display', 'none')
 
     await expect(page.locator('.typing-speed')).toHaveCSS('display', 'none')
+
+    const card = await page.locator('.md-card').boundingBox()
+    if (!card) throw new Error('md card missing')
+    expect(card.y + card.height).toBeLessThanOrEqual(669)
 
     const pageSize = await page.evaluate(() => ({
       scrollHeight: document.documentElement.scrollHeight,

@@ -300,3 +300,34 @@ body,
     display: none;
   }
 }
+
+/* MD 四档布局：base -> 收起 Speed -> 覆盖页脚（内部滚动） */
+main.md-stage-speed .typing-speed,
+main.md-stage-cover .typing-speed {
+  display: none;
+}
+
+main.md-stage-cover {
+  padding-bottom: 0;
+}
+main.md-stage-cover .md-page-content {
+  padding-bottom: 0;
+}
+main.md-stage-cover > footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  margin: 0;
+}
+main.md-stage-cover [data-testid='typing-progress'] {
+  display: none;
+}
+/* 覆盖页脚时卡片必须不透明，否则页脚会透出来 */
+main.md-stage-cover .md-card {
+  background-color: #fff;
+}
+html.dark main.md-stage-cover .md-card {
+  background-color: rgb(31 41 55);
+}

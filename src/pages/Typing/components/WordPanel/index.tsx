@@ -14,6 +14,7 @@ import WordComponent from './components/Word'
 import WordWall from './components/WordWall'
 import { lookupGlobalTrans } from '@/core/translation/global-dictionary'
 import { usePrefetchPronunciationSound } from '@/hooks/usePronunciation'
+import { useMdLayout } from '@/pages/Typing/hooks/useMdLayout'
 import {
   fontSizeConfigAtom,
   isReviewModeAtom,
@@ -30,7 +31,7 @@ import {
 import type { Word } from '@/typings'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 export default function WordPanel() {
@@ -41,7 +42,6 @@ export default function WordPanel() {
   const isShowPrevAndNextWord = useAtomValue(isShowPrevAndNextWordAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
   const [wordComponentKey, setWordComponentKey] = useState(0)
-  const mdUnitRef = useRef<HTMLDivElement>(null)
   const [mdUnitWidth, setMdUnitWidth] = useState(0)
   const [currentWordExerciseCount, setCurrentWordExerciseCount] = useState(0)
   const { times: loopWordTimes } = useAtomValue(loopWordConfigAtom)
@@ -52,6 +52,16 @@ export default function WordPanel() {
   const currentWord = state.chapterData.words[state.chapterData.index]
   const nextWord = state.chapterData.words[state.chapterData.index + 1] as Word | undefined
   const prevWord = state.chapterData.words[state.chapterData.index - 1]
+  const {
+    panelRef: mdPanelRef,
+    unitRef: mdUnitRef,
+    topHeight: mdTopHeight,
+  } = useMdLayout({
+    enabled: Boolean(currentWord?.markdown),
+    unitKey: currentWord?.markdown?.unitIndex,
+    unitSource: currentWord?.markdown?.unitSource,
+    isTransVisible: state.isTransVisible,
+  })
   const mdTranslation = useMemo(
     () => (currentWord?.markdown?.unitSource ? parseUnitTranslation(currentWord.markdown.unitSource) : null),
     [currentWord?.markdown?.unitSource],
@@ -225,19 +235,29 @@ export default function WordPanel() {
 
   if (currentWord?.markdown) {
     return (
-      <div className="relative flex h-full w-full flex-col overflow-hidden">
+      <div ref={mdPanelRef} data-testid="md-panel" className="relative flex h-full w-full flex-col overflow-hidden">
         <MdFullTextSpeech word={currentWord} />
-        <div className="container absolute inset-x-0 top-0 z-10 flex h-24 justify-between px-12 pt-6">
+        <div className="container pointer-events-none absolute inset-x-0 top-0 z-50 flex h-24 justify-between px-12 pt-6">
           {isShowPrevAndNextWord && state.isTyping && (
             <>
-              <PrevAndNextWord type="prev" />
-              <MdPracticeSettings />
-              <NextWordBox />
+              <div className="pointer-events-auto">
+                <PrevAndNextWord type="prev" />
+              </div>
+              <div className="pointer-events-auto">
+                <MdPracticeSettings />
+              </div>
+              <div className="pointer-events-auto">
+                <NextWordBox />
+              </div>
             </>
           )}
         </div>
 
-        <div className="relative flex h-[50%] w-full shrink-0 flex-col items-center justify-end px-12 pb-[2%]">
+        <div
+          data-testid="md-top-area"
+          style={{ height: mdTopHeight ?? '40%' }}
+          className="relative flex w-full shrink-0 flex-col items-center justify-end px-12 pb-[2%]"
+        >
           {!state.isTyping && (
             <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-sm">
               <p className="w-full select-none text-center text-xl text-gray-600 dark:text-gray-50">
@@ -288,7 +308,7 @@ export default function WordPanel() {
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-col items-center">
-          <div ref={mdUnitRef} className="w-full">
+          <div ref={mdUnitRef} data-testid="md-card-wrap" className="md-card-wrap min-h-0 w-full flex-1">
             <MarkdownUnit word={currentWord} />
           </div>
           <Progress className={`mb-2 mt-2 shrink-0 ${state.isTyping ? 'opacity-100' : 'opacity-0'}`} />

@@ -244,6 +244,8 @@ export type MdReadModeSetting = 'auto' | 'all' | 'first' | 'current' | 'next' | 
 /** 练习页朗读范围；auto 表示跟随 unit 的 @read */
 export const mdReadModeAtom = atomWithStorage<MdReadModeSetting>('mdReadMode', 'auto')
 export const mdFullTextOnlyAtom = atomWithStorage('mdFullTextOnly', false)
+/** MD 布局递进阶段：base 4:6；speed 收起 Speed；cover 覆盖页脚（内部滚动）。非持久化 */
+export const mdLayoutStageAtom = atom<'base' | 'speed' | 'cover'>('base')
 /** 每单元最多抓取的加粗 token 数；0 表示全部 */
 export const mdMaxTokensPerUnitAtom = atomWithStorage<number>('mdMaxTokensPerUnit', 0)
 export const mdWaitSentenceAtom = atomWithStorage('mdWaitSentence', true)

@@ -74,7 +74,7 @@ test.describe('MD 翻译与上下文释义', () => {
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
 
-    await expect(page.getByText(/放弃/)).toBeVisible({ timeout: 20000 })
+    await expect(page.getByText(/丢弃/)).toBeVisible({ timeout: 20000 })
     await expect(page.getByText('// this is a code comment')).toBeVisible()
   })
 })

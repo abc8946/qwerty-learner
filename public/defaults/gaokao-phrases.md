@@ -1,5 +1,3 @@
-<!-- @read first -->
-
 ```@phrase
 account for
 ```
@@ -11,8 +9,6 @@ Scientists must account for these unexpected results.
 // 科学家必须解释这些意外结果。 @account for:对…负有责任；对…做出解释；说明……的原因；导致；（比例）占;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 adapt to
@@ -26,8 +22,6 @@ We need to adapt to the changing environment.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 adhere to
 ```
@@ -39,8 +33,6 @@ She adheres to a healthy diet.
 // 她坚持健康饮食。 @adhere to:执着于,坚持,粘附于,信奉…;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be attributed to
@@ -54,8 +46,6 @@ His absence was attributed to illness.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be aware of
 ```
@@ -67,8 +57,6 @@ She is aware of the importance of time.
 // 她意识到时间的重要性。 @be aware of:知道;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be conducive to
@@ -82,8 +70,6 @@ Regular exercise is conducive to good health.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be detrimental to
 ```
@@ -95,8 +81,6 @@ Too much pressure is detrimental to learning.
 // 压力过大有害学习。 @be detrimental to:对……有害;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be immune to
@@ -110,8 +94,6 @@ The system is not immune to errors.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be inclined to
 ```
@@ -123,8 +105,6 @@ People are inclined to trust familiar faces.
 // 人们倾向于信任熟悉的面孔。 @be inclined to:倾向于..., 有...的趋势;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be prone to
@@ -138,8 +118,6 @@ He is prone to making careless mistakes.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be reluctant to
 ```
@@ -151,8 +129,6 @@ Many students are reluctant to ask questions.
 // 许多学生不愿提问。 @be reluctant to:勉强…,不情愿…;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be subjected to
@@ -166,8 +142,6 @@ Workers should not be subjected to unfair treatment.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be synonymous with
 ```
@@ -179,8 +153,6 @@ This brand is synonymous with quality.
 // 这个品牌是品质的代名词。 @be synonymous with:与……同义;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be vulnerable to
@@ -194,8 +166,6 @@ The economy is vulnerable to sudden changes.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 bear in mind
 ```
@@ -207,8 +177,6 @@ We should bear in mind the feelings of others.
 // 我们应该记住他人的感受。 @bear in mind:记住;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 bring to light
@@ -222,8 +190,6 @@ New evidence brought the truth to light.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 call into question
 ```
@@ -235,8 +201,6 @@ His honesty was called into question.
 // 他的诚实受到了质疑。 @call into question:对…表示怀疑； 认为有问题;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 come to terms with
@@ -250,8 +214,6 @@ We must come to terms with reality.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 conform to
 ```
@@ -263,8 +225,6 @@ His behavior did not conform to the rules.
 // 他的行为不符合规定。 @conform to:符合, 遵照;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 crack down on
@@ -278,8 +238,6 @@ The government promised to crack down on fraud.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 cut back on
 ```
@@ -291,8 +249,6 @@ The company cut back on energy use.
 // 公司减少了能源使用。 @cut back on:削减;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 derive from
@@ -306,8 +262,6 @@ Much of our knowledge derives from experience.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 distinguish between
 ```
@@ -319,8 +273,6 @@ Children learn to distinguish between right and wrong.
 // 孩子们学会区分对错。 @distinguish between:v. 区别;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 draw on
@@ -334,8 +286,6 @@ We can draw on past lessons to solve the problem.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 dwell on
 ```
@@ -347,8 +297,6 @@ She kept dwelling on the same question.
 // 她一直在纠结同一个问题。 @dwell on:细想, 详述;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 embark on
@@ -362,8 +310,6 @@ The team embarked on a difficult project.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 fall short of
 ```
@@ -375,8 +321,6 @@ The plan falls short of the required standard.
 // 这个计划没有达到要求的标准。 @fall short of:射不中, 不足, 缺乏, 不符合;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 gain insight into
@@ -390,8 +334,6 @@ Travel can help us gain insight into other cultures.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 give priority to
 ```
@@ -403,8 +345,6 @@ The school gives priority to students' needs.
 // 学校优先考虑学生的需求。 @give priority to:给…以优先权,优先考虑…;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 go hand in hand with
@@ -418,8 +358,6 @@ Health goes hand in hand with good habits.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 have a bearing on
 ```
@@ -431,8 +369,6 @@ The decision has a direct bearing on our future.
 // 这个决定直接影响我们的未来。 @have a bearing on:对…有影响；与…有关;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 impose on
@@ -446,8 +382,6 @@ The new rule imposes a burden on small businesses.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 in light of
 ```
@@ -459,8 +393,6 @@ The decision was made in light of recent events.
 // 这个决定是鉴于近期事件作出的。 @in light of:按照, 根据;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 by virtue of
@@ -474,8 +406,6 @@ He entered the team by virtue of his hard work.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 in accordance with
 ```
@@ -487,8 +417,6 @@ We acted in accordance with the law.
 // 我们依法行事。 @in accordance with:与...一致, 依照;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 in response to
@@ -502,8 +430,6 @@ The company changed its policy in response to criticism.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 in relation to
 ```
@@ -515,8 +441,6 @@ We discussed the plan in relation to its cost.
 // 我们结合成本讨论了这个计划。 @in relation to:关于, 涉及;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 with a view to
@@ -530,8 +454,6 @@ He saved money with a view to studying abroad.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 at the expense of
 ```
@@ -543,8 +465,6 @@ He succeeded at the expense of his health.
 // 他以健康为代价取得了成功。 @at the expense of:归...付费, 在损害...的情况下；[法] 归...付费;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 at the mercy of
@@ -558,8 +478,6 @@ Do not put your future at the mercy of chance.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 in the wake of
 ```
@@ -571,8 +489,6 @@ New rules appeared in the wake of the crisis.
 // 危机之后出现了新规定。 @in the wake of:尾随, 紧跟, 仿效;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 in the absence of
@@ -586,8 +502,6 @@ The plant died in the absence of water.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 on the grounds that
 ```
@@ -599,8 +513,6 @@ The case was dismissed on the grounds that there was no evidence.
 // 由于缺乏证据，这个案件被驳回。 @on the grounds that:以……为理由;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 more often than not
@@ -614,8 +526,6 @@ More often than not, silence is the best answer.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 let alone
 ```
@@ -627,8 +537,6 @@ She hardly had time to eat, let alone cook.
 // 她几乎没时间吃饭，更不用说做饭了。 @let alone:不管;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 anything but
@@ -642,8 +550,6 @@ His answer was anything but clear.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 nothing but
 ```
@@ -656,8 +562,6 @@ The room contained nothing but old books.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 all but
 ```
@@ -667,8 +571,6 @@ The work is all but finished.
 I all but forgot the meeting.
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 
@@ -686,8 +588,6 @@ The two friends made up after the argument.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 make up for
 ```
@@ -699,8 +599,6 @@ Nothing can make up for the damage done.
 // 什么都无法弥补造成的损害。 @make up for:补偿,弥补;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 make use of
@@ -714,8 +612,6 @@ The students made use of the library after class.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 make sense
 ```
@@ -727,8 +623,6 @@ It makes sense to save money for the future.
 // 为未来存钱是有道理的。 @make sense:有意义;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 take part in
@@ -742,8 +636,6 @@ She takes part in volunteer work every weekend.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 take place
 ```
@@ -755,8 +647,6 @@ Great changes have taken place in the city.
 // 这座城市发生了巨大变化。 @take place:发生;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 take care of
@@ -770,8 +660,6 @@ She takes care of her younger brother after school.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 take advantage of
 ```
@@ -783,8 +671,6 @@ He took advantage of the chance to practice English.
 // 他利用这个机会练习英语。 @take advantage of:v. 利用； 欺骗, 占…的便宜;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 take pride in
@@ -798,8 +684,6 @@ We take pride in our school.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 look forward to
 ```
@@ -811,8 +695,6 @@ The children look forward to the holiday.
 // 孩子们期待假期。 @look forward to:期望, 盼望； 瞩望； 属望； 企;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 look up to
@@ -826,8 +708,6 @@ Children often look up to their teachers.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 look down on
 ```
@@ -839,8 +719,6 @@ He looks down on people who do not read.
 // 他看不起不读书的人。 @look down on:轻视, 看不起;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 look into
@@ -854,8 +732,6 @@ We need to look into the problem carefully.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 look after
 ```
@@ -867,8 +743,6 @@ Please look after my bag for a moment.
 // 请帮我看一会儿包。 @look after:目送, 照顾, 关心;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 get along with
@@ -882,8 +756,6 @@ It is important to get along with others.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 get over
 ```
@@ -895,8 +767,6 @@ It took her a long time to get over the illness.
 // 她花了很长时间才从病中恢复。 @get over:爬过, 克服, 熬过, 恢复, 原谅;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 get rid of
@@ -910,8 +780,6 @@ The city is trying to get rid of pollution.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 get through
 ```
@@ -923,8 +791,6 @@ I finally got through to him on the phone.
 // 我终于和他通上了电话。 @get through:做完, 通过, 度过;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 give up
@@ -938,8 +804,6 @@ He gave up smoking last year.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 give in
 ```
@@ -951,8 +815,6 @@ The government will not give in to threats.
 // 政府不会向威胁屈服。 @give in:屈服, 让步, 交上;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 give out
@@ -966,8 +828,6 @@ The old machine gave out after ten years.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 give away
 ```
@@ -979,8 +839,6 @@ Do not give away your personal information online.
 // 不要在网上泄露个人信息。 @give away:分发, 放弃, 泄露, 出卖, 丧失;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 go through
@@ -994,8 +852,6 @@ We need to go through the plan again.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 go over
 ```
@@ -1007,8 +863,6 @@ He went over the report carefully.
 // 他仔细检查了报告。 @go over:转变, 仔细检查, 润色, 复习;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 come up with
@@ -1022,8 +876,6 @@ The team must come up with a new plan.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 come across
 ```
@@ -1035,8 +887,6 @@ She came across some useful information online.
 // 她在网上偶然发现了一些有用信息。 @come across:偶遇;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 come true
@@ -1050,8 +900,6 @@ Hard work can make your goal come true.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 put off
 ```
@@ -1063,8 +911,6 @@ The match was put off because of the rain.
 // 比赛因雨推迟了。 @put off:推迟, 拖延, 搪塞, 阻止, 脱掉, 扔掉, 使分心, 使厌恶, 出航；[经] 推迟;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 put up with
@@ -1078,8 +924,6 @@ She put up with the inconvenience without complaint.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 set up
 ```
@@ -1091,8 +935,6 @@ The company was set up in 2010.
 // 这家公司成立于2010年。 @set up:设立；[化] 调定； 装置妥； 装置妥当； 装置； 装备； 建立;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 set off
@@ -1106,8 +948,6 @@ The news set off a heated discussion.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 break down
 ```
@@ -1119,8 +959,6 @@ He broke down when he heard the news.
 // 听到这个消息时，他崩溃了。 @break down:毁掉, 制服, 压倒, 倒塌, 垮掉, 分解；[化] 发生故障;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 break out
@@ -1134,8 +972,6 @@ War broke out between the two countries.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 bring up
 ```
@@ -1147,8 +983,6 @@ Please do not bring up that topic again.
 // 请不要再提那个话题。 @bring up:教育, 培养, 提出, 停下, 呕出;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 bring about
@@ -1162,8 +996,6 @@ We need to bring about a better solution.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 call off
 ```
@@ -1175,8 +1007,6 @@ They called off the meeting at the last minute.
 // 他们在最后一刻取消了会议。 @call off:叫走, 放弃, 使转移走, 依次叫名;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 carry out
@@ -1190,8 +1020,6 @@ We must carry out the plan carefully.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 turn out
 ```
@@ -1203,8 +1031,6 @@ It turned out that he was right.
 // 结果证明他是对的。 @turn out:打扫, 驱逐, 使外歪, 生产, 制造, 培养出, 翻出, 关掉, 装饰, 出动, 起床, 结果是；[法] 逐出, 驱逐, 结果;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 turn to
@@ -1218,8 +1044,6 @@ Many people turn to the Internet for information.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 turn down
 ```
@@ -1231,8 +1055,6 @@ Please turn down the music.
 // 请把音乐调小。 @turn down:拒绝；[法] 拒绝, 摒斥;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 work out
@@ -1246,8 +1068,6 @@ He works out every morning.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 focus on
 ```
@@ -1259,8 +1079,6 @@ She focused on her studies this term.
 // 她这学期专注于学习。 @focus on:致力于； 使聚焦于； 对（某事或做某事）予以注意； 把…作为兴趣中心;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 depend on
@@ -1274,8 +1092,6 @@ Children depend on their parents for support.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 result in
 ```
@@ -1287,8 +1103,6 @@ The change resulted in a better service.
 // 这项改变带来了更好的服务。 @result in:导致；[法] 产生, 导致;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 result from
@@ -1302,8 +1116,6 @@ His success resulted from years of effort.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 belong to
 ```
@@ -1315,8 +1127,6 @@ She belongs to a volunteer group.
 // 她属于一个志愿团体。 @belong to:属于;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 apply for
@@ -1330,8 +1140,6 @@ She is applying for a job in Shanghai.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 pay attention to
 ```
@@ -1343,8 +1151,6 @@ We should pay attention to our health.
 // 我们应该关注健康。 @pay attention to:注意;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 pay off
@@ -1358,8 +1164,6 @@ It took years to pay off the loan.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 point out
 ```
@@ -1371,8 +1175,6 @@ The teacher pointed out the key points.
 // 老师指出了重点。 @point out:指出;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 pick up
@@ -1386,8 +1188,6 @@ She picked up some English during her trip.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 find out
 ```
@@ -1399,8 +1199,6 @@ She found out that the train was late.
 // 她发现火车晚点了。 @find out:找出, 发现, 想出, 揭发;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 figure out
@@ -1414,8 +1212,6 @@ He finally figured out the problem.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 deal with
 ```
@@ -1427,8 +1223,6 @@ She knows how to deal with difficult people.
 // 她知道如何应对难相处的人。 @deal with:安排, 处理, 涉及, 做生意;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 lead to
@@ -1442,8 +1236,6 @@ Poor communication may lead to mistakes.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 contribute to
 ```
@@ -1455,8 +1247,6 @@ Everyone can contribute to the project.
 // 每个人都可以为这个项目做贡献。 @contribute to:捐献;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be used to
@@ -1470,8 +1260,6 @@ We are used to working under pressure.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be supposed to
 ```
@@ -1483,8 +1271,6 @@ The meeting is supposed to start at nine.
 // 会议应该九点开始。 @be supposed to:应该, 被期望;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be worth doing
@@ -1498,8 +1284,6 @@ This book is worth reading twice.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be busy with
 ```
@@ -1511,8 +1295,6 @@ He is busy with work every day.
 // 他每天忙于工作。 @be busy with:忙于;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be good at
@@ -1526,8 +1308,6 @@ He is good at explaining difficult ideas.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be interested in
 ```
@@ -1539,8 +1319,6 @@ She is interested in learning new languages.
 // 她对学习新语言感兴趣。 @be interested in:对…很感兴趣;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be proud of
@@ -1554,8 +1332,6 @@ She is proud of what she has achieved.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be responsible for
 ```
@@ -1568,8 +1344,6 @@ The manager is responsible for the project.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be satisfied with
 ```
@@ -1579,8 +1353,6 @@ She is satisfied with her progress.
 We are not satisfied with the result.
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 
@@ -1598,8 +1370,6 @@ These documents pertain to the case.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 reconcile with
 ```
@@ -1611,8 +1381,6 @@ It is hard to reconcile the two ideas.
 // 很难调和这两种想法。 @reconcile with:与...和解;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 subscribe to
@@ -1626,8 +1394,6 @@ Many people subscribe to this magazine.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 take stock of
 ```
@@ -1639,8 +1405,6 @@ The team took stock of the situation.
 // 团队评估了形势。 @take stock of:估计, 察看；[经] 估量, 观察;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 rule out
@@ -1654,8 +1418,6 @@ We cannot rule out the possibility of rain.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 single out
 ```
@@ -1667,8 +1429,6 @@ It is unfair to single out one person.
 // 单独挑出一个人是不公平的。 @single out:挑选； 抉;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 spring up
@@ -1682,8 +1442,6 @@ Small online communities sprang up quickly.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 strike a balance
 ```
@@ -1695,8 +1453,6 @@ She struck a balance between study and life.
 // 她在学习和生活之间取得了平衡。 @strike a balance:结帐, 公平处理；[经] 结算, 结算余额;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 turn a blind eye to
@@ -1710,8 +1466,6 @@ The manager turned a blind eye to the mistake.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 work towards
 ```
@@ -1723,8 +1477,6 @@ The team works towards a common goal.
 // 团队为共同目标努力。 @work towards:为…而努力;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be at odds with
@@ -1738,8 +1490,6 @@ The plan is at odds with the school rules.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 be in line with
 ```
@@ -1751,8 +1501,6 @@ The result is in line with our expectations.
 // 结果符合我们的预期。 @be in line with:与……一致;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 be on the verge of
@@ -1766,8 +1514,6 @@ She was on the verge of tears.
 
 ---
 
-<!-- @read first -->
-
 ```@phrase
 take precedence over
 ```
@@ -1779,8 +1525,6 @@ The main task takes precedence over details.
 // 主要任务优先于细节。 @take precedence over:优先于;
 
 ---
-
-<!-- @read first -->
 
 ```@phrase
 take its toll on

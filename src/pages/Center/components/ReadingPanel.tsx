@@ -1,3 +1,5 @@
+import ReadingCodeBlock from './ReadingCodeBlock'
+import { codeParagraphIndexes } from '@/core/markdown/fences'
 import { buildReadingContext, findTextMatches, locateWord, splitParagraphs } from '@/core/reading'
 import { snapSelectionToWordBoundary } from '@/core/reading/selection'
 import { TRANSLATION_SOURCE_LABELS, lookupTranslation } from '@/core/translation/lookup'
@@ -81,27 +83,6 @@ function splitTokenByMatches(token: Token, matches: Array<{ start: number; end: 
   return pieces
 }
 
-function codeParagraphIndexes(paragraphs: string[]): Set<number> {
-  const result = new Set<number>()
-  let fence: string | null = null
-  paragraphs.forEach((paragraph, index) => {
-    let marked = false
-    for (const line of paragraph.split('\n')) {
-      const match = /^\s*(`{3,}|~{3,})/.exec(line)
-      if (!fence && match) {
-        fence = match[1]
-        marked = true
-        continue
-      }
-      if (fence) {
-        marked = true
-        if (match && match[1][0] === fence[0] && match[1].length >= fence.length) fence = null
-      }
-    }
-    if (marked) result.add(index)
-  })
-  return result
-}
 function formatTime(timestamp: number): string {
   return timeStamp2String(timestamp)
 }
@@ -701,14 +682,7 @@ export default function ReadingPanel({ onStartTextPractice }: { onStartTextPract
                 >
                   {paragraphs.map((paragraph, paragraphIndex) =>
                     codeParagraphs.has(paragraphIndex) ? (
-                      <pre
-                        key={paragraphIndex}
-                        aria-label={`代码块 ${paragraphIndex + 1}`}
-                        className="mb-4 select-none overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-gray-100 p-3 font-mono text-[0.9em] leading-6 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-                        style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
-                      >
-                        {paragraph}
-                      </pre>
+                      <ReadingCodeBlock key={paragraphIndex} paragraph={paragraph} index={paragraphIndex} />
                     ) : (
                       <p key={paragraphIndex} data-paragraph-index={paragraphIndex} className="mb-4 whitespace-pre-wrap">
                         {tokensByParagraph[paragraphIndex].map((token, tokenIndex) => renderToken(token, paragraphIndex, tokenIndex))}

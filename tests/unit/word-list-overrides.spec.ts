@@ -16,6 +16,9 @@ test('空翻译条目从覆盖表补全，已有释义不被覆盖', async () =>
       JSON.stringify([
         { name: 'phrase', trans: [] },
         { name: 'kept', trans: ['保留释义'] },
+        { name: 'Abandon', trans: '' },
+        { name: 'abandon', trans: ['放弃'] },
+        { name: 'stringy', trans: '字符串释义' },
       ]),
       { status: 200, headers: { 'content-type': 'application/json' } },
     )
@@ -25,6 +28,8 @@ test('空翻译条目从覆盖表补全，已有释义不被覆盖', async () =>
     const words = await wordListFetcher('/dicts/test.json')
     expect(words.find((word) => word.name === 'phrase')?.trans).toEqual(['短语释义'])
     expect(words.find((word) => word.name === 'kept')?.trans).toEqual(['保留释义'])
+    expect(words.find((word) => word.name === 'Abandon')?.trans).toEqual(['放弃'])
+    expect(words.find((word) => word.name === 'stringy')?.trans).toEqual(['字符串释义'])
   } finally {
     globalThis.fetch = originalFetch
   }

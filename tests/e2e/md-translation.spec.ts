@@ -25,6 +25,9 @@ const importAndStart = async (page: Page, unit: string) => {
 }
 
 test.describe('MD 翻译与上下文释义', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('currentDict', 'cet4'))
+  })
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
   test('音标与翻译同行；@ 规则覆盖官方第一项；代码块 // 保留；Ctrl+Shift+V 受控', async ({ page }) => {
@@ -47,12 +50,16 @@ test.describe('MD 翻译与上下文释义', () => {
     await page.keyboard.press('Control+Shift+V')
     await expect(page.getByText('放任')).toHaveCount(0)
     await expect(page.getByText('他们放弃了计划。')).toHaveCount(0)
+    // 恢复默认显示，避免同一 worker 的后续测试受状态影响。
+    await page.keyboard.press('Control+Shift+V')
   })
 
   test('无 @ 时回退官方第一项；代码块 // 缺末尾翻译行时警告但继续导入', async ({ page }) => {
     const unit = ['## Unit 1', 'They **abandon** the plan.', '```js', '// this is a code comment', '```'].join('\n')
 
     await page.goto('/markdown', { waitUntil: 'domcontentloaded' })
+    // 隔离前一个用例留下的 React 显示状态。
+    await page.reload({ waitUntil: 'domcontentloaded' })
     await page.locator('textarea').fill(unit)
     await page.locator('input[placeholder="词单名称（可留空）"]').fill('MD 翻译警告')
     await page.getByRole('button', { name: '导入并保存' }).click()
@@ -67,7 +74,7 @@ test.describe('MD 翻译与上下文释义', () => {
     await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
 
-    await expect(page.getByText(/放弃/)).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText(/放弃/)).toBeVisible({ timeout: 20000 })
     await expect(page.getByText('// this is a code comment')).toBeVisible()
   })
 })

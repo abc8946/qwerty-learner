@@ -14,6 +14,7 @@ import { EXPLICIT_SPACE } from '@/constants'
 import { entryStatsToDbPatch, resolveAutoEntryStats } from '@/core/practice/entry-stats'
 import { rollbackInputToWordBoundary } from '@/core/practice/input-buffer'
 import type { WordPracticeStats } from '@/core/practice/level'
+import { shouldAppendRetryCopy } from '@/core/practice/retry'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import useKeySounds from '@/hooks/useKeySounds'
@@ -51,6 +52,7 @@ import {
   wordDictationConfigAtom,
   dictationStatsSourceAtom,
   wrongWordsPracticeConfigAtom,
+  retryPracticeSettingsAtom,
 } from '@/store'
 import type { MarkdownWordMeta, Word } from '@/typings'
 import { CTRL, getUTCUnixTimestamp, getUtcStringForMixpanel, isImeText, straightenQuotes } from '@/utils'
@@ -117,6 +119,8 @@ export default function WordComponent({
   const setTypingVerify = useSetAtom(typingVerifyAtom)
   const setTypingUndoNotice = useSetAtom(typingUndoNoticeAtom)
   const wrongWordsPracticeConfig = useAtomValue(wrongWordsPracticeConfigAtom)
+  const retryPracticeSettings = useAtomValue(retryPracticeSettingsAtom)
+  const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
   const dictLookup = useDictLookup()
   const { speakChunks, cancel: cancelSpeech, isSupported: isSpeechSupported } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
@@ -149,6 +153,13 @@ export default function WordComponent({
   const currentLanguage = useAtomValue(currentDictInfoAtom).language
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
   const readingConfig = useAtomValue(readingConfigAtom)
+
+  const isRetryWord = (word as { retry?: boolean }).retry === true
+
+  useEffect(() => {
+    if (!retryPracticeSettings.leaveDictationOnRetry || !isRetryWord) return
+    setWordDictationConfig((old) => (old.isOpen ? { ...old, isOpen: false } : old))
+  }, [isRetryWord, retryPracticeSettings.leaveDictationOnRetry, setWordDictationConfig])
 
   const mdLeadMs = useAtomValue(mdLeadMsAtom)
   const mdWaitSentence = useAtomValue(mdWaitSentenceAtom)
@@ -552,14 +563,29 @@ export default function WordComponent({
       } else {
         dispatch({
           type: TypingStateActionType.REPORT_WRONG_WORD,
-          payload: { letterMistake, appendWrongWords: wrongWordsPracticeConfig.isOpen },
+          payload: {
+            letterMistake,
+            appendWrongWords: shouldAppendRetryCopy({
+              isOpen: wrongWordsPracticeConfig.isOpen,
+              isRetryWord,
+              blockRetryFromRetry: retryPracticeSettings.blockRetryFromRetry,
+            }),
+          },
         })
         if (currentChapter === 0 && state.chapterData.index === 0 && wordState.wrongCount >= 3) {
           setShowTipAlert(true)
         }
       }
     },
-    [currentChapter, dispatch, state.chapterData.index, wordState.wrongCount, wrongWordsPracticeConfig.isOpen],
+    [
+      currentChapter,
+      dispatch,
+      isRetryWord,
+      retryPracticeSettings.blockRetryFromRetry,
+      state.chapterData.index,
+      wordState.wrongCount,
+      wrongWordsPracticeConfig.isOpen,
+    ],
   )
   const handleHoverWord = useCallback((checked: boolean) => {
     window.clearTimeout(hoverRevealTimerRef.current)

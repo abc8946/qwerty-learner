@@ -9,6 +9,7 @@ import {
   isTextSelectableAtom,
   minorInputErrorDetectionAtom,
   randomConfigAtom,
+  retryPracticeSettingsAtom,
 } from '@/store'
 import { Switch } from '@headlessui/react'
 import { useAtom } from 'jotai'
@@ -23,6 +24,15 @@ export default function AdvancedSetting() {
   const [inputErrorDetection, setInputErrorDetection] = useAtom(inputErrorDetectionAtom)
   const [minorInputErrorDetection, setMinorInputErrorDetection] = useAtom(minorInputErrorDetectionAtom)
   const [leftRightTranspositionDetection, setLeftRightTranspositionDetection] = useAtom(leftRightTranspositionDetectionAtom)
+  const [retrySettings, setRetrySettings] = useAtom(retryPracticeSettingsAtom)
+  const onToggleBlockRetryFromRetry = useCallback(
+    (checked: boolean) => setRetrySettings((old) => ({ ...old, blockRetryFromRetry: checked })),
+    [setRetrySettings],
+  )
+  const onToggleLeaveDictationOnRetry = useCallback(
+    (checked: boolean) => setRetrySettings((old) => ({ ...old, leaveDictationOnRetry: checked })),
+    [setRetrySettings],
+  )
 
   const onToggleRandom = useCallback(
     (checked: boolean) => {
@@ -147,6 +157,30 @@ export default function AdvancedSetting() {
             </Switch>
             <span className="text-right text-xs font-normal leading-tight text-gray-600">{`标点类识别已${
               minorInputErrorDetection ? '开启' : '关闭'
+            }`}</span>
+          </div>
+        </div>
+        <div className={styles.section}>
+          <span className={styles.sectionLabel}>加练词不再进入加练</span>
+          <span className={styles.sectionDescription}>开启后，来自加练区间的词再次出错时不会继续追加新的加练副本</span>
+          <div className={styles.switchBlock}>
+            <Switch checked={retrySettings.blockRetryFromRetry} onChange={onToggleBlockRetryFromRetry} className="switch-root">
+              <span aria-hidden="true" className="switch-thumb" />
+            </Switch>
+            <span className="text-right text-xs font-normal leading-tight text-gray-600">{`加练不再递归已${
+              retrySettings.blockRetryFromRetry ? '开启' : '关闭'
+            }`}</span>
+          </div>
+        </div>
+        <div className={styles.section}>
+          <span className={styles.sectionLabel}>进入加练时退出默写</span>
+          <span className={styles.sectionDescription}>开启后，进入加练区间会自动退出默写模式，普通练习阶段的默写不受影响</span>
+          <div className={styles.switchBlock}>
+            <Switch checked={retrySettings.leaveDictationOnRetry} onChange={onToggleLeaveDictationOnRetry} className="switch-root">
+              <span aria-hidden="true" className="switch-thumb" />
+            </Switch>
+            <span className="text-right text-xs font-normal leading-tight text-gray-600">{`加练退出默写已${
+              retrySettings.leaveDictationOnRetry ? '开启' : '关闭'
             }`}</span>
           </div>
         </div>

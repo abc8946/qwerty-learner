@@ -70,6 +70,14 @@ export const wrongWordsPracticeConfigAtom = atomForConfig('wrongWordsPracticeCon
   isOpen: false,
 })
 
+/** 加练区间行为：与「错词加练」总开关独立。 */
+export const retryPracticeSettingsAtom = atomForConfig('retryPracticeSettings', {
+  /** 加练产生的副本再次出错时，不再追加新的加练副本。 */
+  blockRetryFromRetry: false,
+  /** 进入加练区间时自动退出默写模式。 */
+  leaveDictationOnRetry: false,
+})
+
 /** 阅读模式上次选择的 Markdown 列表；0 表示使用默认「阅读生词」 */
 export const readingListIdAtom = atomWithStorage('readingListId', 0)
 

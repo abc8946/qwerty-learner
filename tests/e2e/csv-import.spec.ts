@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 
 test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173' })
 
@@ -77,6 +79,7 @@ test.describe('CSV 导入', () => {
 })
 
 test('CSV 空白释义从全局词典回填', async ({ page }) => {
+  test.skip(!existsSync(path.resolve('public/dicts/global-dictionary.json')), '当前发布包不包含全局词典')
   await page.goto('/center')
   await page.getByRole('button', { name: '列表管理' }).click()
   await page.getByRole('button', { name: '导入 CSV' }).click()

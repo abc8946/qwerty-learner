@@ -23,6 +23,7 @@ test.describe('提示词库与列表导出', () => {
 
     await page.goto('/center')
     await page.getByRole('button', { name: '常用提示词' }).click()
+    await expect(page.getByText('Markdown 单元契约 · 两轮生成')).toBeVisible()
     await expect(page.getByText('单词表 → Markdown 单元练习')).toBeVisible()
     await expect(page.getByText('无例句单词 → 例句 + 译文')).toBeVisible()
     await expect(page.getByText('通配词组识别 → 通配版本 + 例句（两轮）')).toBeVisible()

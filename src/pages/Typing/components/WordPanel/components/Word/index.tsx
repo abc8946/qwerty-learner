@@ -12,6 +12,7 @@ import type { WordPronunciationIconRef } from '@/components/WordPronunciationIco
 import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
 import { entryStatsToDbPatch, resolveAutoEntryStats } from '@/core/practice/entry-stats'
+import { rollbackInputToWordBoundary } from '@/core/practice/input-buffer'
 import type { WordPracticeStats } from '@/core/practice/level'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
 import { useDictLookup } from '@/hooks/useDictLookup'
@@ -730,8 +731,10 @@ export default function WordComponent({
     if (wordState.hasWrong) {
       const timer = setTimeout(() => {
         setWordState((state) => {
-          state.inputWord = ''
-          state.letterStates = new Array(state.letterStates.length).fill('normal')
+          // 只回滚到当前空格边界，保留前面已完成的单词缓冲区。
+          const rollback = rollbackInputToWordBoundary(state.inputWord.slice(0, -1))
+          state.inputWord = rollback.input
+          state.letterStates = state.letterStates.map((value, index) => (index < rollback.start ? value : 'normal'))
           state.hasWrong = false
           hasWrongRef.current = false
         })

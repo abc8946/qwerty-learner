@@ -10,6 +10,7 @@ import {
   minorInputErrorDetectionAtom,
   randomConfigAtom,
   retryPracticeSettingsAtom,
+  twoPassChapterAtom,
 } from '@/store'
 import { Switch } from '@headlessui/react'
 import { useAtom } from 'jotai'
@@ -25,6 +26,7 @@ export default function AdvancedSetting() {
   const [minorInputErrorDetection, setMinorInputErrorDetection] = useAtom(minorInputErrorDetectionAtom)
   const [leftRightTranspositionDetection, setLeftRightTranspositionDetection] = useAtom(leftRightTranspositionDetectionAtom)
   const [retrySettings, setRetrySettings] = useAtom(retryPracticeSettingsAtom)
+  const [twoPassChapter, setTwoPassChapter] = useAtom(twoPassChapterAtom)
   const onToggleBlockRetryFromRetry = useCallback(
     (checked: boolean) => setRetrySettings((old) => ({ ...old, blockRetryFromRetry: checked })),
     [setRetrySettings],
@@ -157,6 +159,18 @@ export default function AdvancedSetting() {
             </Switch>
             <span className="text-right text-xs font-normal leading-tight text-gray-600">{`标点类识别已${
               minorInputErrorDetection ? '开启' : '关闭'
+            }`}</span>
+          </div>
+        </div>
+        <div className={styles.section}>
+          <span className={styles.sectionLabel}>章节双练：抄写 + 默写</span>
+          <span className={styles.sectionDescription}>开启后，每个章节先正常打字一遍，完成后自动在同一章节进入默写，再显示结果</span>
+          <div className={styles.switchBlock}>
+            <Switch checked={twoPassChapter} onChange={setTwoPassChapter} className="switch-root">
+              <span aria-hidden="true" className="switch-thumb" />
+            </Switch>
+            <span className="text-right text-xs font-normal leading-tight text-gray-600">{`章节双练已${
+              twoPassChapter ? '开启' : '关闭'
             }`}</span>
           </div>
         </div>

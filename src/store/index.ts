@@ -78,6 +78,9 @@ export const retryPracticeSettingsAtom = atomForConfig('retryPracticeSettings', 
   leaveDictationOnRetry: false,
 })
 
+/** 同一章节先抄写一遍，再默写一遍。 */
+export const twoPassChapterAtom = atomWithStorage('twoPassChapter', false)
+
 /** 阅读模式上次选择的 Markdown 列表；0 表示使用默认「阅读生词」 */
 export const readingListIdAtom = atomWithStorage('readingListId', 0)
 

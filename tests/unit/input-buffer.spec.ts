@@ -21,3 +21,15 @@ test('回滚只清除当前单词，保留前面的缓冲区', () => {
   expect(rollbackInputToWordBoundary('The␣quick␣').input).toBe('The␣quick␣')
   expect(rollbackInputToWordBoundary('The').input).toBe('')
 })
+
+test('连续空格也按最后一个空格边界回滚', () => {
+  expect(rollbackInputToWordBoundary('account␣␣for')).toMatchObject({
+    input: 'account␣␣',
+    start: 9,
+    buffers: ['account', '', ''],
+  })
+})
+
+test('第一个词出错时仍然完全清空', () => {
+  expect(rollbackInputToWordBoundary('account')).toMatchObject({ input: '', start: 0 })
+})

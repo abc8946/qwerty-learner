@@ -100,6 +100,6 @@ test.describe('提示词库与列表导出', () => {
 
     await expect(page.getByText(/复制失败/).first()).toBeVisible()
     const selected = await page.evaluate(() => window.getSelection()?.toString() ?? '')
-    expect(selected).toContain('你是英语学习助手')
+    expect(selected).toContain('你是 Qwerty Learner')
   })
 })

@@ -1,4 +1,4 @@
-import { mdMaxTokensPerUnitAtom, mdReadModeAtom } from '@/store'
+import { mdFullTextOnlyAtom, mdMaxTokensPerUnitAtom, mdReadModeAtom } from '@/store'
 import { Popover, Transition } from '@headlessui/react'
 import { useAtom } from 'jotai'
 import { Settings2 } from 'lucide-react'
@@ -7,6 +7,7 @@ import { Fragment } from 'react'
 /** Markdown 练习页的即时设置：朗读范围与每单元最大抓取量 */
 export default function MdPracticeSettings() {
   const [readMode, setReadMode] = useAtom(mdReadModeAtom)
+  const [fullTextOnly, setFullTextOnly] = useAtom(mdFullTextOnlyAtom)
   const [maxTokens, setMaxTokens] = useAtom(mdMaxTokensPerUnitAtom)
 
   return (
@@ -33,11 +34,23 @@ export default function MdPracticeSettings() {
             leaveTo="opacity-0 translate-y-1"
           >
             <Popover.Panel className="absolute left-1/2 top-full z-30 mt-2 w-56 -translate-x-1/2 rounded-xl border border-gray-100 bg-white p-3 shadow-lg dark:border-gray-700 dark:bg-gray-800">
-              <label className="block text-[11px] text-gray-400">
+              <label className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                <span>全文连听（不读单词）</span>
+                <input
+                  data-testid="md-full-text-only"
+                  type="checkbox"
+                  checked={fullTextOnly}
+                  onChange={(event) => setFullTextOnly(event.target.checked)}
+                  className="h-3.5 w-3.5 accent-indigo-500"
+                />
+              </label>
+              <p className="mt-1 text-[10px] leading-4 text-gray-400">开启后只读当前单元全文，不逐词朗读，也不等待。</p>
+              <label className={fullTextOnly ? 'mt-3 block text-[11px] text-gray-400 opacity-40' : 'mt-3 block text-[11px] text-gray-400'}>
                 朗读范围
                 <select
                   data-testid="md-read-mode"
                   value={readMode}
+                  disabled={fullTextOnly}
                   onChange={(event) => setReadMode(event.target.value as typeof readMode)}
                   className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs text-gray-600 outline-none dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
                 >

@@ -4,6 +4,7 @@ import PrevAndNextWord from '../PrevAndNextWord'
 import Progress from '../Progress'
 import CurrentSentenceButton from './components/CurrentSentenceButton'
 import MarkdownUnit from './components/MarkdownUnit'
+import MdFullTextSpeech from './components/MdFullTextSpeech'
 import MdPracticeSettings from './components/MdPracticeSettings'
 import NextWordBox from './components/NextWordBox'
 import Phonetic from './components/Phonetic'
@@ -19,6 +20,7 @@ import {
   isShowPrevAndNextWordAtom,
   isWordListCenterOpenAtom,
   loopWordConfigAtom,
+  mdFullTextOnlyAtom,
   mdVerifyNonceAtom,
   phoneticConfigAtom,
   reviewModeInfoAtom,
@@ -76,6 +78,7 @@ export default function WordPanel() {
   const isReviewMode = useAtomValue(isReviewModeAtom)
   const mdVerifyNonce = useAtomValue(mdVerifyNonceAtom)
   const twoPassChapter = useAtomValue(twoPassChapterAtom)
+  const mdFullTextOnly = useAtomValue(mdFullTextOnlyAtom)
   const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
 
   usePrefetchPronunciationSound(currentWord?.markdown ? undefined : nextWord?.name)
@@ -223,6 +226,7 @@ export default function WordPanel() {
   if (currentWord?.markdown) {
     return (
       <div className="relative flex h-full w-full flex-col overflow-hidden">
+        <MdFullTextSpeech word={currentWord} />
         <div className="container absolute inset-x-0 top-0 z-10 flex h-24 justify-between px-12 pt-6">
           {isShowPrevAndNextWord && state.isTyping && (
             <>
@@ -278,7 +282,7 @@ export default function WordPanel() {
                   {mdTranslationText}
                 </span>
               )}
-              <CurrentSentenceButton word={currentWord} />
+              {!mdFullTextOnly && <CurrentSentenceButton word={currentWord} />}
             </div>
           </div>
         </div>

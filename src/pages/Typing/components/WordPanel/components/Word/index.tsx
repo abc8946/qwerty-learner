@@ -35,6 +35,7 @@ import {
   listPracticeAtom,
   markdownPracticeAtom,
   mdActiveWordStateAtom,
+  mdFullTextOnlyAtom,
   mdLeadMsAtom,
   mdMistakeNoticeAtom,
   mdMistakeTargetListAtom,
@@ -164,6 +165,8 @@ export default function WordComponent({
   const mdLeadMs = useAtomValue(mdLeadMsAtom)
   const mdWaitSentence = useAtomValue(mdWaitSentenceAtom)
   const mdReadMode = useAtomValue(mdReadModeAtom)
+  const mdFullTextOnly = useAtomValue(mdFullTextOnlyAtom)
+  const isMdFullTextOnly = isMarkdownPractice && mdFullTextOnly
   const inputErrorDetection = useAtomValue(inputErrorDetectionAtom)
   const minorInputErrorDetection = useAtomValue(minorInputErrorDetectionAtom)
   const leftRightTranspositionDetection = useAtomValue(leftRightTranspositionDetectionAtom)
@@ -199,11 +202,11 @@ export default function WordComponent({
   // 朗读文本与等待兜底共用同一份选择结果，避免设置/词条变化后两者不一致。
   const targetSentence = useMemo(() => {
     // TIPA token 不是英语单词，不交给语音合成
-    if (isTipaWord) return null
+    if (isTipaWord || isMdFullTextOnly) return null
     const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
     if (!markdown) return null
     return buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
-  }, [isTipaWord, mdReadMode, word])
+  }, [isMdFullTextOnly, isTipaWord, mdReadMode, word])
 
   // MD 朗读：单词结束后读目标词所在句（不读最后一行 // 翻译）
   const speakTargetSentence = useCallback(
@@ -970,7 +973,7 @@ export default function WordComponent({
           title="点击查词"
         >
           {letters}
-          {pronunciationIsOpen && (
+          {pronunciationIsOpen && !isMdFullTextOnly && (
             <span
               className="ml-1 inline-flex items-baseline"
               onClick={(event) => event.stopPropagation()}
@@ -1027,7 +1030,7 @@ export default function WordComponent({
           >
             {letters}
           </div>
-          {pronunciationIsOpen && (
+          {pronunciationIsOpen && !isMdFullTextOnly && (
             <div className="absolute -right-12 top-1/2 h-9 w-9 -translate-y-1/2 transform ">
               <Tooltip content={`快捷键${CTRL} + J`}>
                 <WordPronunciationIcon

@@ -63,3 +63,13 @@ test('@phrase 代码块不成为朗读首句', () => {
   )
   expect(buildTargetSentenceSpeech(source, 0, 'current')).toBe('The rise accounts for the change in demand.')
 })
+
+test('@phrase 无显式 @read 时默认只读第一条', () => {
+  const source = ['```@phrase', 'account for', '```', 'First example.', 'Second example.'].join('\n')
+  expect(parseMarkdownUnitDirectives(source).readMode).toBe('first')
+})
+
+test('@phrase 的显式 @read all 可以覆盖默认值', () => {
+  const source = ['<!-- @read all -->', '```@phrase', 'account for', '```', 'First example.', 'Second example.'].join('\n')
+  expect(parseMarkdownUnitDirectives(source).readMode).toBe('all')
+})

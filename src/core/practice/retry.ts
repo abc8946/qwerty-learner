@@ -7,3 +7,8 @@ export function findRetryCopyIndexes(words: Array<{ retry?: boolean; retrySource
   }
   return indexes
 }
+
+/** 是否允许为当前错误追加加练副本。 */
+export function shouldAppendRetryCopy(input: { isOpen: boolean; isRetryWord: boolean; blockRetryFromRetry: boolean }): boolean {
+  return input.isOpen && !(input.blockRetryFromRetry && input.isRetryWord)
+}

@@ -1,3 +1,6 @@
+import { lookupGlobalTrans } from './global-dictionary'
+import { normalizeWordTrans } from '@/utils/word-trans'
+
 export type TranslationSource = 'local' | 'free-dictionary' | 'mymemory' | 'browser'
 
 export type TranslationSense = {
@@ -44,12 +47,12 @@ async function loadLocalDictionary(urls: string[]): Promise<Map<string, Translat
     const map = new Map<string, TranslationResult>()
     for (const url of urls) {
       try {
-        const rows = await fetchJson<Array<{ name?: string; trans?: string[]; usphone?: string; ukphone?: string }>>(url)
+        const rows = await fetchJson<Array<{ name?: string; trans?: string[] | string; usphone?: string; ukphone?: string }>>(url)
         if (!Array.isArray(rows)) continue
         for (const row of rows) {
           const name = typeof row.name === 'string' ? normalized(row.name) : ''
           if (!name || map.has(name)) continue
-          const definitions = Array.isArray(row.trans) ? row.trans.filter((item) => typeof item === 'string' && item.trim()) : []
+          const definitions = normalizeWordTrans(row.trans)
           if (definitions.length === 0) continue
           map.set(name, {
             source: 'local',
@@ -170,6 +173,12 @@ export async function lookupTranslation(
       const urls = [options.dictionaryUrl, '/dicts/common5000.json'].filter((url): url is string => Boolean(url))
       const map = await loadLocalDictionary(urls)
       result = map.get(normalized(cleanTerm)) ?? { source: 'local', term: cleanTerm, senses: [] }
+      if (result.senses.length === 0) {
+        const definitions = await lookupGlobalTrans(cleanTerm)
+        if (definitions.length > 0) {
+          result = { source: 'local', term: cleanTerm, senses: [{ definitions }] }
+        }
+      }
       break
     }
     case 'free-dictionary':

@@ -3,9 +3,11 @@ import { getUTCUnixTimestamp } from '../index'
 import type { ICapturedWordMeta, IMarkdownList, IMarkdownUnit } from './markdown-list'
 import { markRange } from '@/core/practice'
 import type { PracticeStatsMode } from '@/core/practice/level'
+import { lookupGlobalTrans } from '@/core/translation/global-dictionary'
 import type { Word } from '@/typings'
 import type { MdReadMode, ParsedMarkdownUnit } from '@/utils/markdown/parser'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
+import { normalizeWordTrans } from '@/utils/word-trans'
 import { useLiveQuery } from 'dexie-react-hooks'
 
 export const DEFAULT_WORD_LIST_NAME = '我的词单'
@@ -157,6 +159,9 @@ export async function addWordToWordList(listId: number, word: Word, dict: string
   const duplicated = await db.wordListItems.where('[listId+word]').equals([listId, word.name]).count()
   if (duplicated > 0) return false
 
+  const data = snapshotWord(word)
+  if (data.trans.length === 0) data.trans = await lookupGlobalTrans(word.name)
+
   await db.wordListItems.add({
     listId,
     word: word.name,
@@ -164,7 +169,7 @@ export async function addWordToWordList(listId: number, word: Word, dict: string
     order: await nextOrder(listId),
     content: `**${word.name}**`,
     kind: 'word',
-    data: snapshotWord(word),
+    data,
     dict,
     createTime: getUTCUnixTimestamp(),
   })
@@ -277,6 +282,7 @@ export async function captureMistake(input: MistakeCaptureInput): Promise<Mistak
     order: await nextOrder(input.listId),
     content,
     kind: 'text',
+    data: { name: input.word, trans: await lookupGlobalTrans(input.word), usphone: '', ukphone: '' },
     dict: '',
     mistake: { source: input.source, documentId: input.documentId, count: 1 },
     createTime: now,
@@ -353,6 +359,7 @@ export async function captureMistakeContent(input: MistakeContentInput): Promise
     order: await nextOrder(input.listId),
     content: input.content,
     kind: 'text',
+    data: { name: input.word, trans: await lookupGlobalTrans(input.word), usphone: '', ukphone: '' },
     dict: '',
     mistake: { source: input.source, documentId: input.documentId, count: 1 },
     createTime: now,
@@ -398,6 +405,7 @@ export async function addWordNameToWordList(listId: number, wordName: string, tr
   if (duplicated > 0) return false
 
   const now = getUTCUnixTimestamp()
+  const resolvedTrans = trans.length > 0 ? trans : await lookupGlobalTrans(name)
   await db.wordListItems.add({
     listId,
     word: name,
@@ -405,12 +413,38 @@ export async function addWordNameToWordList(listId: number, wordName: string, tr
     order: await nextOrder(listId),
     content: `**${name}**`,
     kind: 'word',
-    data: { name, trans, usphone: '', ukphone: '' },
+    data: { name, trans: resolvedTrans, usphone: '', ukphone: '' },
     dict: '',
     createTime: now,
   })
   await db.wordLists.update(listId, { updateTime: now })
   return true
+}
+
+/** 给列表中没有释义的普通条目补全局词典；Markdown 单元不处理。 */
+export async function backfillWordListTranslations(listId: number): Promise<IWordListItem[]> {
+  const items = await db.wordListItems.where('listId').equals(listId).toArray()
+  for (const item of items) {
+    if (item.kind === 'markdown' || item.markdown) continue
+    const current = normalizeWordTrans(item.data?.trans)
+    if (current.length > 0) {
+      if (!Array.isArray(item.data?.trans) && item.data) {
+        item.data = { ...item.data, trans: current }
+        if (item.id !== undefined) await db.wordListItems.update(item.id, { data: item.data })
+      }
+      continue
+    }
+    const trans = await lookupGlobalTrans(item.word)
+    if (trans.length === 0) continue
+    const data = {
+      ...(item.data ?? { name: item.word, trans: [], usphone: '', ukphone: '' }),
+      name: item.word,
+      trans,
+    }
+    item.data = data
+    if (item.id !== undefined) await db.wordListItems.update(item.id, { data })
+  }
+  return items
 }
 
 /** 把 CSV 条目追加到已有列表（跳过已存在的单词），返回新增数量 */

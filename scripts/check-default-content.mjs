@@ -43,6 +43,7 @@ for (const entry of manifest?.lists ?? []) {
   let unitCount = 0
   let tokenCount = 0
   let tipaCount = 0
+  let phraseCount = 0
   for (const unit of units) {
     const firstLine = unit.split('\n').find((line) => line.trim())?.trim() ?? ''
     const readMatch = /^<!--\s*@read\s+(\S+)\s*-->$/.exec(firstLine)
@@ -86,12 +87,21 @@ for (const entry of manifest?.lists ?? []) {
         }
       }
     }
-    if (bold.length + tipaTokens.length > 0) unitCount += 1
-    tokenCount += bold.length + tipaTokens.length
+    const phraseBlocks = [...unit.matchAll(/```@phrase[^\n]*\n([\s\S]*?)```/g)]
+    const phraseTokens = []
+    for (const block of phraseBlocks) {
+      for (const rawLine of block[1].split('\n')) {
+        const token = rawLine.trim()
+        if (token && !token.startsWith('#')) phraseTokens.push(token)
+      }
+    }
+    if (bold.length + tipaTokens.length + phraseTokens.length > 0) unitCount += 1
+    tokenCount += bold.length + tipaTokens.length + phraseTokens.length
     tipaCount += tipaTokens.length
+    phraseCount += phraseTokens.length
   }
   if (unitCount === 0) errors.push(`${entry.file} 没有可练习单元`)
-  console.log(`${entry.key}: ${unitCount} units, ${tokenCount} tokens${tipaCount ? `, ${tipaCount} TIPA` : ''}`)
+  console.log(`${entry.key}: ${unitCount} units, ${tokenCount} tokens${tipaCount ? `, ${tipaCount} TIPA` : ''}${phraseCount ? `, ${phraseCount} phrases` : ''}`)
 }
 
 if (errors.length) {

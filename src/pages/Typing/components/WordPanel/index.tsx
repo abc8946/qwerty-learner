@@ -2,6 +2,7 @@ import { TypingContext, TypingStateActionType } from '../../store'
 import type { TypingState } from '../../store/type'
 import PrevAndNextWord from '../PrevAndNextWord'
 import Progress from '../Progress'
+import CurrentSentenceButton from './components/CurrentSentenceButton'
 import MarkdownUnit from './components/MarkdownUnit'
 import MdPracticeSettings from './components/MdPracticeSettings'
 import NextWordBox from './components/NextWordBox'
@@ -10,6 +11,7 @@ import PreviousSentence from './components/PreviousSentence'
 import Translation from './components/Translation'
 import WordComponent from './components/Word'
 import WordWall from './components/WordWall'
+import { lookupGlobalTrans } from '@/core/translation/global-dictionary'
 import { usePrefetchPronunciationSound } from '@/hooks/usePronunciation'
 import {
   fontSizeConfigAtom,
@@ -20,6 +22,8 @@ import {
   mdVerifyNonceAtom,
   phoneticConfigAtom,
   reviewModeInfoAtom,
+  twoPassChapterAtom,
+  wordDictationConfigAtom,
 } from '@/store'
 import type { Word } from '@/typings'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
@@ -50,11 +54,29 @@ export default function WordPanel() {
     () => (currentWord?.markdown?.unitSource ? parseUnitTranslation(currentWord.markdown.unitSource) : null),
     [currentWord?.markdown?.unitSource],
   )
-  const mdTranslationText = currentWord ? mdTranslation?.redirects[currentWord.name.toLowerCase()] || currentWord.trans[0] || '' : ''
+  const [globalTranslation, setGlobalTranslation] = useState<string[]>([])
+  const currentWordName = currentWord?.name
+  const currentWordTrans = currentWord?.trans
+  useEffect(() => {
+    let cancelled = false
+    setGlobalTranslation([])
+    if (!currentWordName || (currentWordTrans?.length ?? 0) > 0) return
+    void lookupGlobalTrans(currentWordName).then((translation) => {
+      if (!cancelled) setGlobalTranslation(translation)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [currentWordName, currentWordTrans])
+  const mdTranslationText = currentWord
+    ? mdTranslation?.redirects[currentWord.name.toLowerCase()] || currentWord.trans[0] || globalTranslation[0] || ''
+    : ''
 
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
   const isReviewMode = useAtomValue(isReviewModeAtom)
   const mdVerifyNonce = useAtomValue(mdVerifyNonceAtom)
+  const twoPassChapter = useAtomValue(twoPassChapterAtom)
+  const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
 
   usePrefetchPronunciationSound(currentWord?.markdown ? undefined : nextWord?.name)
 
@@ -71,6 +93,11 @@ export default function WordPanel() {
     },
     [setReviewModeInfo],
   )
+
+  useEffect(() => {
+    if (!twoPassChapter || state.practicePass !== 'typing') return
+    setWordDictationConfig((old) => (old.isOpen ? { ...old, isOpen: false } : old))
+  }, [setWordDictationConfig, state.practicePass, twoPassChapter])
 
   const onFinish = useCallback(() => {
     if (state.chapterData.index < state.chapterData.words.length - 1 || currentWordExerciseCount < loopWordTimes - 1) {
@@ -93,6 +120,19 @@ export default function WordPanel() {
         }
       }
     } else {
+      // 双练模式：先完成打字，再在同一章节自动开始默写。
+      if (twoPassChapter && state.practicePass === 'typing') {
+        setWordDictationConfig((old) => ({ ...old, isOpen: true, openBy: 'user' }))
+        // 第二遍只练原始章节词，不把第一遍的加练副本带进来。
+        const chapterWords = state.chapterData.words.filter((candidate) => !candidate.retry)
+        dispatch({
+          type: TypingStateActionType.REPEAT_CHAPTER,
+          shouldShuffle: false,
+          pass: 'dictation',
+          words: chapterWords,
+        })
+        return
+      }
       // 用户完成当前章节
       dispatch({ type: TypingStateActionType.FINISH_CHAPTER })
       if (isReviewMode) {
@@ -109,6 +149,9 @@ export default function WordPanel() {
     isReviewMode,
     updateReviewRecord,
     setReviewModeInfo,
+    setWordDictationConfig,
+    state.practicePass,
+    twoPassChapter,
   ])
 
   const onSkipWord = useCallback(
@@ -209,7 +252,7 @@ export default function WordPanel() {
               word={currentWord}
               onFinish={onFinish}
               fontScale={1.1}
-              key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
+              key={`${state.practicePass}-${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
             />
           </div>
           <div
@@ -235,6 +278,7 @@ export default function WordPanel() {
                   {mdTranslationText}
                 </span>
               )}
+              <CurrentSentenceButton word={currentWord} />
             </div>
           </div>
         </div>
@@ -272,10 +316,14 @@ export default function WordPanel() {
               </div>
             )}
             <div className="relative">
-              <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey}`} />
+              <WordComponent
+                word={currentWord}
+                onFinish={onFinish}
+                key={`${state.practicePass}-${state.chapterData.index}-${wordComponentKey}`}
+              />
               {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
               <Translation
-                trans={currentWord.trans.join('；')}
+                trans={currentWord.trans.length > 0 ? currentWord.trans.join('；') : globalTranslation.join('；')}
                 showTrans={shouldShowTranslation}
                 onMouseEnter={() => handleShowTranslation(true)}
                 onMouseLeave={() => handleShowTranslation(false)}

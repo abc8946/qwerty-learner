@@ -20,6 +20,7 @@ import {
 } from '@/store'
 import { db } from '@/utils/db'
 import { ReviewRecord } from '@/utils/db/record'
+import { backfillWordListTranslations } from '@/utils/db/word-list'
 import type { IWordListItem } from '@/utils/db/word-list'
 import { resolvePageMemory } from '@/utils/page-memory'
 import { useAtomValue, useSetAtom } from 'jotai'
@@ -56,9 +57,10 @@ export function useStartWordListPractice() {
       if (items.length === 0) return
 
       const listId = items[0].listId
+      const refreshedItems = await backfillWordListTranslations(listId)
       const list = await db.wordLists.get(listId)
       const completedPractices = (writeMode === 'dictation' ? list?.dictationPracticeCount : list?.practiceCount) ?? 0
-      const hasMarkdownItems = items.some((item) => item.kind === 'markdown' || item.markdown !== undefined)
+      const hasMarkdownItems = refreshedItems.some((item) => item.kind === 'markdown' || item.markdown !== undefined)
 
       if (list?.kind === 'markdown' || hasMarkdownItems) {
         if (list?.kind !== 'markdown') {
@@ -82,7 +84,7 @@ export function useStartWordListPractice() {
         return
       }
 
-      const sourceItems = useTypingRusty ? items.filter((item) => getItemStats(item, 'typing').rusty) : items
+      const sourceItems = useTypingRusty ? refreshedItems.filter((item) => getItemStats(item, 'typing').rusty) : refreshedItems
       const chapterItems = sourceItems.map((item) => ({ ...item, ...getItemStats(item, statsMode) }))
       const chapters = buildListChapters(chapterItems, chapterLength, completedPractices, ignoreProficiency)
       const chapterIndex = Math.min(Math.max(listPageMemory[String(listId)] ?? 0, 0), Math.max(0, chapters.length - 1))

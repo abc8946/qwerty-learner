@@ -1,3 +1,6 @@
+import type { WordPracticeStats } from '@/core/practice/level'
+import type { MdReadMode } from '@/utils/markdown/parser'
+
 export * from './resource'
 
 export type PronunciationType = 'us' | 'uk' | 'romaji' | 'zh' | 'ja' | 'de' | 'hapin' | 'kk' | 'id'
@@ -41,7 +44,7 @@ export type MarkdownWordMeta = {
   /** 该 token 来自 @tipa 代码块：大小写敏感、跳过朗读 */
   isTipa?: boolean
   /** 单元默认朗读范围；缺省 all */
-  readMode?: 'all' | 'first' | 'current'
+  readMode?: MdReadMode
 }
 
 export type WordWithIndex = Word & {
@@ -55,14 +58,7 @@ export type WordWithIndex = Word & {
   retrySourceIndex?: number
   // 词单练习：来源条目 id 与该条目的统计快照
   entryId?: number
-  entryStats?: {
-    level: number
-    streak: number
-    correctCount: number
-    rusty: boolean
-    mastered?: boolean
-    autoLevelDisabled?: boolean
-  }
+  entryStats?: WordPracticeStats
 }
 
 export type MarkdownPracticeInfo = {

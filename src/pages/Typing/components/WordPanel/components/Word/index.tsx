@@ -1,5 +1,6 @@
 import type { WordUpdateAction } from '../InputHandler'
 import InputHandler from '../InputHandler'
+import InputErrorToast from './InputErrorToast'
 import Letter from './Letter'
 import Notation from './Notation'
 import { TipAlert } from './TipAlert'
@@ -10,7 +11,10 @@ import Tooltip from '@/components/Tooltip'
 import type { WordPronunciationIconRef } from '@/components/WordPronunciationIcon'
 import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
-import { applyCleanCompletion, applyError, normalizeWordStats } from '@/core/practice/level'
+import { entryStatsToDbPatch, resolveAutoEntryStats } from '@/core/practice/entry-stats'
+import { rollbackInputToWordBoundary } from '@/core/practice/input-buffer'
+import type { WordPracticeStats } from '@/core/practice/level'
+import { shouldAppendRetryCopy } from '@/core/practice/retry'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import useKeySounds from '@/hooks/useKeySounds'
@@ -48,6 +52,7 @@ import {
   wordDictationConfigAtom,
   dictationStatsSourceAtom,
   wrongWordsPracticeConfigAtom,
+  retryPracticeSettingsAtom,
 } from '@/store'
 import type { MarkdownWordMeta, Word } from '@/typings'
 import { CTRL, getUTCUnixTimestamp, getUtcStringForMixpanel, isImeText, straightenQuotes } from '@/utils'
@@ -70,6 +75,11 @@ type PendingTransposition = {
   timestamp: number
   letterMistake: WordState['letterMistake']
 }
+/** 统一朗读模式：单元自身 readMode 优先，全局 auto 时回退解析器默认值。 */
+function resolveSpeechMode(markdown: MarkdownWordMeta, setting: 'auto' | 'all' | 'first' | 'current') {
+  return resolveMdReadMode(markdown.unitSource, setting, markdown.readMode)
+}
+
 export default function WordComponent({
   word,
   onFinish,
@@ -109,6 +119,8 @@ export default function WordComponent({
   const setTypingVerify = useSetAtom(typingVerifyAtom)
   const setTypingUndoNotice = useSetAtom(typingUndoNoticeAtom)
   const wrongWordsPracticeConfig = useAtomValue(wrongWordsPracticeConfigAtom)
+  const retryPracticeSettings = useAtomValue(retryPracticeSettingsAtom)
+  const setWordDictationConfig = useSetAtom(wordDictationConfigAtom)
   const dictLookup = useDictLookup()
   const { speakChunks, cancel: cancelSpeech, isSupported: isSpeechSupported } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
@@ -141,6 +153,13 @@ export default function WordComponent({
   const currentLanguage = useAtomValue(currentDictInfoAtom).language
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
   const readingConfig = useAtomValue(readingConfigAtom)
+
+  const isRetryWord = (word as { retry?: boolean }).retry === true
+
+  useEffect(() => {
+    if (!retryPracticeSettings.leaveDictationOnRetry || !isRetryWord) return
+    setWordDictationConfig((old) => (old.isOpen ? { ...old, isOpen: false } : old))
+  }, [isRetryWord, retryPracticeSettings.leaveDictationOnRetry, setWordDictationConfig])
 
   const mdLeadMs = useAtomValue(mdLeadMsAtom)
   const mdWaitSentence = useAtomValue(mdWaitSentenceAtom)
@@ -190,12 +209,7 @@ export default function WordComponent({
         onEnd?.()
         return
       }
-      const unitReadMode = markdown.readMode ?? (markdown.unitSource.includes('```@phrase') ? 'first' : undefined)
-      const sentence = buildTargetSentenceSpeech(
-        markdown.unitSource,
-        markdown.boldIndex,
-        resolveMdReadMode(markdown.unitSource, mdReadMode, unitReadMode),
-      )
+      const sentence = buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
       if (!sentence) {
         onEnd?.()
         return
@@ -283,13 +297,15 @@ export default function WordComponent({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.repeat) return
       if (event.code !== 'Space' && event.key !== ' ') return
+      // 只有当前词确实完成后，空格才是“跳过朗读”；否则空格仍属于词组输入。
+      if (!wordState.isFinished) return
       event.preventDefault()
       event.stopImmediatePropagation()
       skipSpeech()
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [skipSpeech, waitingForSpeech])
+  }, [skipSpeech, waitingForSpeech, wordState.isFinished])
 
   // 切到查词标签页时 Web Speech 会暂停且不回调 onEnd；
   // 在页面隐藏时立即结束等待，避免返回后输入正确却卡在保护状态。
@@ -547,14 +563,29 @@ export default function WordComponent({
       } else {
         dispatch({
           type: TypingStateActionType.REPORT_WRONG_WORD,
-          payload: { letterMistake, appendWrongWords: wrongWordsPracticeConfig.isOpen },
+          payload: {
+            letterMistake,
+            appendWrongWords: shouldAppendRetryCopy({
+              isOpen: wrongWordsPracticeConfig.isOpen,
+              isRetryWord,
+              blockRetryFromRetry: retryPracticeSettings.blockRetryFromRetry,
+            }),
+          },
         })
         if (currentChapter === 0 && state.chapterData.index === 0 && wordState.wrongCount >= 3) {
           setShowTipAlert(true)
         }
       }
     },
-    [currentChapter, dispatch, state.chapterData.index, wordState.wrongCount, wrongWordsPracticeConfig.isOpen],
+    [
+      currentChapter,
+      dispatch,
+      isRetryWord,
+      retryPracticeSettings.blockRetryFromRetry,
+      state.chapterData.index,
+      wordState.wrongCount,
+      wrongWordsPracticeConfig.isOpen,
+    ],
   )
   const handleHoverWord = useCallback((checked: boolean) => {
     window.clearTimeout(hoverRevealTimerRef.current)
@@ -728,8 +759,10 @@ export default function WordComponent({
     if (wordState.hasWrong) {
       const timer = setTimeout(() => {
         setWordState((state) => {
-          state.inputWord = ''
-          state.letterStates = new Array(state.letterStates.length).fill('normal')
+          // 只回滚到当前空格边界，保留前面已完成的单词缓冲区。
+          const rollback = rollbackInputToWordBoundary(state.inputWord.slice(0, -1))
+          state.inputWord = rollback.input
+          state.letterStates = state.letterStates.map((value, index) => (index < rollback.start ? value : 'normal'))
           state.hasWrong = false
           hasWrongRef.current = false
         })
@@ -854,43 +887,10 @@ export default function WordComponent({
     const entryId = (word as { entryId?: number }).entryId
     if ((listPractice || isMarkdownPractice) && entryId !== undefined) {
       const now = getUTCUnixTimestamp()
-      const entryStats = (
-        word as {
-          entryStats?: {
-            level: number
-            streak: number
-            correctCount: number
-            rusty: boolean
-            mastered?: boolean
-            autoLevelDisabled?: boolean
-          }
-        }
-      ).entryStats
-      const autoLevelDisabled = entryStats?.autoLevelDisabled ?? false
-      if (!autoLevelDisabled) {
-        const base = normalizeWordStats(entryStats)
-        const next = wordState.wrongCount === 0 ? applyCleanCompletion(base, now) : applyError(base, now)
-        const isDictationMode = writeDictationStats
-        void db.wordListItems.update(
-          entryId,
-          isDictationMode
-            ? {
-                dictationLevel: next.level,
-                dictationStreak: next.streak,
-                dictationCorrectCount: next.correctCount,
-                dictationRusty: next.rusty,
-                dictationMastered: next.mastered,
-                dictationLastPracticedAt: now,
-              }
-            : {
-                level: next.level,
-                streak: next.streak,
-                correctCount: next.correctCount,
-                rusty: next.rusty,
-                mastered: next.mastered,
-                lastPracticedAt: now,
-              },
-        )
+      const entryStats = (word as { entryStats?: WordPracticeStats }).entryStats
+      const auto = resolveAutoEntryStats(entryStats, wordState.wrongCount, now)
+      if (auto.shouldWrite) {
+        void db.wordListItems.update(entryId, entryStatsToDbPatch(auto.stats, writeDictationStats ? 'dictation' : 'typing', now))
       }
     }
 
@@ -921,13 +921,8 @@ export default function WordComponent({
     // 等整句读完再继续；验证分支已提前 return，不等待
     if (isMarkdownPractice && mdWaitSentence && pronunciationIsOpen && isSpeechSupported) {
       const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
-      const unitReadMode = markdown?.readMode ?? (markdown?.unitSource.includes('```@phrase') ? 'first' : undefined)
       const sentence = markdown
-        ? buildTargetSentenceSpeech(
-            markdown.unitSource,
-            markdown.boldIndex,
-            resolveMdReadMode(markdown.unitSource, mdReadMode, unitReadMode),
-          )
+        ? buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
         : null
       if (sentence) {
         if (sentenceDoneRef.current) {
@@ -968,11 +963,7 @@ export default function WordComponent({
     return (
       <>
         <InputHandler updateInput={handleUpdateInput} onImeText={showImeTipForAWhile} force={inlineInputMode} />
-        {inputErrorNotice && (
-          <div className="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900/90 px-3 py-1.5 text-xs text-white shadow-lg dark:bg-gray-100/90 dark:text-gray-900">
-            输入错误未录入错题本，可继续输入
-          </div>
-        )}
+        <InputErrorToast visible={inputErrorNotice} />
 
         <span
           className={`inline-flex flex-wrap items-baseline font-mono ${wordState.hasWrong ? style.wrong : ''}`}
@@ -1018,11 +1009,7 @@ export default function WordComponent({
   return (
     <>
       <InputHandler updateInput={handleUpdateInput} onImeText={showImeTipForAWhile} force={inlineInputMode} />
-      {inputErrorNotice && (
-        <div className="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900/90 px-3 py-1.5 text-xs text-white shadow-lg dark:bg-gray-100/90 dark:text-gray-900">
-          输入错误未录入错题本，可继续输入
-        </div>
-      )}
+      <InputErrorToast visible={inputErrorNotice} />
       <div
         lang={currentLanguageCategory !== 'code' ? currentLanguageCategory : 'en'}
         className="flex flex-col items-center justify-center pb-0 pt-1"

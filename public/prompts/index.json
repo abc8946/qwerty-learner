@@ -1,5 +1,6 @@
 {
   "prompts": [
+    "md-contract.txt",
     "word-list-md.txt",
     "article-md.txt",
     "mistakes-projection.txt",

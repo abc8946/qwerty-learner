@@ -1,3 +1,4 @@
+import { lookupGlobalTrans } from './global-dictionary'
 import { normalizeWordTrans } from '@/utils/word-trans'
 
 export type TranslationSource = 'local' | 'free-dictionary' | 'mymemory' | 'browser'
@@ -172,6 +173,12 @@ export async function lookupTranslation(
       const urls = [options.dictionaryUrl, '/dicts/common5000.json'].filter((url): url is string => Boolean(url))
       const map = await loadLocalDictionary(urls)
       result = map.get(normalized(cleanTerm)) ?? { source: 'local', term: cleanTerm, senses: [] }
+      if (result.senses.length === 0) {
+        const definitions = await lookupGlobalTrans(cleanTerm)
+        if (definitions.length > 0) {
+          result = { source: 'local', term: cleanTerm, senses: [{ definitions }] }
+        }
+      }
       break
     }
     case 'free-dictionary':

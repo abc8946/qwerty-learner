@@ -3,6 +3,7 @@ import { getUTCUnixTimestamp } from '../index'
 import type { ICapturedWordMeta, IMarkdownList, IMarkdownUnit } from './markdown-list'
 import { markRange } from '@/core/practice'
 import type { PracticeStatsMode } from '@/core/practice/level'
+import { lookupGlobalTrans } from '@/core/translation/global-dictionary'
 import type { Word } from '@/typings'
 import type { MdReadMode, ParsedMarkdownUnit } from '@/utils/markdown/parser'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
@@ -157,6 +158,9 @@ export async function addWordToWordList(listId: number, word: Word, dict: string
   const duplicated = await db.wordListItems.where('[listId+word]').equals([listId, word.name]).count()
   if (duplicated > 0) return false
 
+  const data = snapshotWord(word)
+  if (data.trans.length === 0) data.trans = await lookupGlobalTrans(word.name)
+
   await db.wordListItems.add({
     listId,
     word: word.name,
@@ -164,7 +168,7 @@ export async function addWordToWordList(listId: number, word: Word, dict: string
     order: await nextOrder(listId),
     content: `**${word.name}**`,
     kind: 'word',
-    data: snapshotWord(word),
+    data,
     dict,
     createTime: getUTCUnixTimestamp(),
   })
@@ -277,6 +281,7 @@ export async function captureMistake(input: MistakeCaptureInput): Promise<Mistak
     order: await nextOrder(input.listId),
     content,
     kind: 'text',
+    data: { name: input.word, trans: await lookupGlobalTrans(input.word), usphone: '', ukphone: '' },
     dict: '',
     mistake: { source: input.source, documentId: input.documentId, count: 1 },
     createTime: now,
@@ -353,6 +358,7 @@ export async function captureMistakeContent(input: MistakeContentInput): Promise
     order: await nextOrder(input.listId),
     content: input.content,
     kind: 'text',
+    data: { name: input.word, trans: await lookupGlobalTrans(input.word), usphone: '', ukphone: '' },
     dict: '',
     mistake: { source: input.source, documentId: input.documentId, count: 1 },
     createTime: now,
@@ -398,6 +404,7 @@ export async function addWordNameToWordList(listId: number, wordName: string, tr
   if (duplicated > 0) return false
 
   const now = getUTCUnixTimestamp()
+  const resolvedTrans = trans.length > 0 ? trans : await lookupGlobalTrans(name)
   await db.wordListItems.add({
     listId,
     word: name,
@@ -405,7 +412,7 @@ export async function addWordNameToWordList(listId: number, wordName: string, tr
     order: await nextOrder(listId),
     content: `**${name}**`,
     kind: 'word',
-    data: { name, trans, usphone: '', ukphone: '' },
+    data: { name, trans: resolvedTrans, usphone: '', ukphone: '' },
     dict: '',
     createTime: now,
   })

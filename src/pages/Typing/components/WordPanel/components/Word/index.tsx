@@ -1,5 +1,6 @@
 import type { WordUpdateAction } from '../InputHandler'
 import InputHandler from '../InputHandler'
+import InputErrorToast from './InputErrorToast'
 import Letter from './Letter'
 import Notation from './Notation'
 import { TipAlert } from './TipAlert'
@@ -72,6 +73,11 @@ type PendingTransposition = {
   timestamp: number
   letterMistake: WordState['letterMistake']
 }
+/** 统一朗读模式：单元自身 readMode 优先，全局 auto 时回退解析器默认值。 */
+function resolveSpeechMode(markdown: MarkdownWordMeta, setting: 'auto' | 'all' | 'first' | 'current') {
+  return resolveMdReadMode(markdown.unitSource, setting, markdown.readMode)
+}
+
 export default function WordComponent({
   word,
   onFinish,
@@ -192,12 +198,7 @@ export default function WordComponent({
         onEnd?.()
         return
       }
-      const unitReadMode = markdown.readMode
-      const sentence = buildTargetSentenceSpeech(
-        markdown.unitSource,
-        markdown.boldIndex,
-        resolveMdReadMode(markdown.unitSource, mdReadMode, unitReadMode),
-      )
+      const sentence = buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
       if (!sentence) {
         onEnd?.()
         return
@@ -892,13 +893,8 @@ export default function WordComponent({
     // 等整句读完再继续；验证分支已提前 return，不等待
     if (isMarkdownPractice && mdWaitSentence && pronunciationIsOpen && isSpeechSupported) {
       const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
-      const unitReadMode = markdown?.readMode
       const sentence = markdown
-        ? buildTargetSentenceSpeech(
-            markdown.unitSource,
-            markdown.boldIndex,
-            resolveMdReadMode(markdown.unitSource, mdReadMode, unitReadMode),
-          )
+        ? buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex, resolveSpeechMode(markdown, mdReadMode))
         : null
       if (sentence) {
         if (sentenceDoneRef.current) {
@@ -939,11 +935,7 @@ export default function WordComponent({
     return (
       <>
         <InputHandler updateInput={handleUpdateInput} onImeText={showImeTipForAWhile} force={inlineInputMode} />
-        {inputErrorNotice && (
-          <div className="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900/90 px-3 py-1.5 text-xs text-white shadow-lg dark:bg-gray-100/90 dark:text-gray-900">
-            输入错误未录入错题本，可继续输入
-          </div>
-        )}
+        <InputErrorToast visible={inputErrorNotice} />
 
         <span
           className={`inline-flex flex-wrap items-baseline font-mono ${wordState.hasWrong ? style.wrong : ''}`}
@@ -989,11 +981,7 @@ export default function WordComponent({
   return (
     <>
       <InputHandler updateInput={handleUpdateInput} onImeText={showImeTipForAWhile} force={inlineInputMode} />
-      {inputErrorNotice && (
-        <div className="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-gray-900/90 px-3 py-1.5 text-xs text-white shadow-lg dark:bg-gray-100/90 dark:text-gray-900">
-          输入错误未录入错题本，可继续输入
-        </div>
-      )}
+      <InputErrorToast visible={inputErrorNotice} />
       <div
         lang={currentLanguageCategory !== 'code' ? currentLanguageCategory : 'en'}
         className="flex flex-col items-center justify-center pb-0 pt-1"

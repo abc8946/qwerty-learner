@@ -1,3 +1,4 @@
+import ReadingCodeBlock from './ReadingCodeBlock'
 import { codeParagraphIndexes } from '@/core/markdown/fences'
 import { buildReadingContext, findTextMatches, locateWord, splitParagraphs } from '@/core/reading'
 import { snapSelectionToWordBoundary } from '@/core/reading/selection'
@@ -681,14 +682,7 @@ export default function ReadingPanel({ onStartTextPractice }: { onStartTextPract
                 >
                   {paragraphs.map((paragraph, paragraphIndex) =>
                     codeParagraphs.has(paragraphIndex) ? (
-                      <pre
-                        key={paragraphIndex}
-                        aria-label={`代码块 ${paragraphIndex + 1}`}
-                        className="mb-4 select-none overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-gray-100 p-3 font-mono text-[0.9em] leading-6 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-                        style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
-                      >
-                        {paragraph}
-                      </pre>
+                      <ReadingCodeBlock key={paragraphIndex} paragraph={paragraph} index={paragraphIndex} />
                     ) : (
                       <p key={paragraphIndex} data-paragraph-index={paragraphIndex} className="mb-4 whitespace-pre-wrap">
                         {tokensByParagraph[paragraphIndex].map((token, tokenIndex) => renderToken(token, paragraphIndex, tokenIndex))}

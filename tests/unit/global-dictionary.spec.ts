@@ -8,4 +8,5 @@ test('全局词典覆盖用户常见词并提供中文释义', () => {
   expect(Object.keys(dictionary).length).toBeGreaterThan(50000)
   expect(dictionary.africa).toContain('n. 非洲')
   expect(dictionary.abandon.some((item) => /放弃|抛弃/.test(item))).toBe(true)
+  expect(dictionary['a piece of cake']).toEqual(['小菜一碟（习语）'])
 })

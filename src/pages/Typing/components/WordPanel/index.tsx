@@ -11,6 +11,7 @@ import PreviousSentence from './components/PreviousSentence'
 import Translation from './components/Translation'
 import WordComponent from './components/Word'
 import WordWall from './components/WordWall'
+import { lookupGlobalTrans } from '@/core/translation/global-dictionary'
 import { usePrefetchPronunciationSound } from '@/hooks/usePronunciation'
 import {
   fontSizeConfigAtom,
@@ -51,7 +52,23 @@ export default function WordPanel() {
     () => (currentWord?.markdown?.unitSource ? parseUnitTranslation(currentWord.markdown.unitSource) : null),
     [currentWord?.markdown?.unitSource],
   )
-  const mdTranslationText = currentWord ? mdTranslation?.redirects[currentWord.name.toLowerCase()] || currentWord.trans[0] || '' : ''
+  const [globalTranslation, setGlobalTranslation] = useState<string[]>([])
+  const currentWordName = currentWord?.name
+  const currentWordTrans = currentWord?.trans
+  useEffect(() => {
+    let cancelled = false
+    setGlobalTranslation([])
+    if (!currentWordName || (currentWordTrans?.length ?? 0) > 0) return
+    void lookupGlobalTrans(currentWordName).then((translation) => {
+      if (!cancelled) setGlobalTranslation(translation)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [currentWordName, currentWordTrans])
+  const mdTranslationText = currentWord
+    ? mdTranslation?.redirects[currentWord.name.toLowerCase()] || currentWord.trans[0] || globalTranslation[0] || ''
+    : ''
 
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
   const isReviewMode = useAtomValue(isReviewModeAtom)
@@ -277,7 +294,7 @@ export default function WordPanel() {
               <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey}`} />
               {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
               <Translation
-                trans={currentWord.trans.join('；')}
+                trans={currentWord.trans.length > 0 ? currentWord.trans.join('；') : globalTranslation.join('；')}
                 showTrans={shouldShowTranslation}
                 onMouseEnter={() => handleShowTranslation(true)}
                 onMouseLeave={() => handleShowTranslation(false)}

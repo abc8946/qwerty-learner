@@ -10,6 +10,7 @@ import Tooltip from '@/components/Tooltip'
 import type { WordPronunciationIconRef } from '@/components/WordPronunciationIcon'
 import { WordPronunciationIcon } from '@/components/WordPronunciationIcon'
 import { EXPLICIT_SPACE } from '@/constants'
+import { entryStatsToDbPatch } from '@/core/practice/entry-stats'
 import { applyCleanCompletion, applyError, normalizeWordStats } from '@/core/practice/level'
 import type { WordPracticeStats } from '@/core/practice/level'
 import { isHandTransposition, isInputTypingError } from '@/core/practice/typing-error'
@@ -860,27 +861,7 @@ export default function WordComponent({
       if (!autoLevelDisabled) {
         const base = normalizeWordStats(entryStats)
         const next = wordState.wrongCount === 0 ? applyCleanCompletion(base, now) : applyError(base, now)
-        const isDictationMode = writeDictationStats
-        void db.wordListItems.update(
-          entryId,
-          isDictationMode
-            ? {
-                dictationLevel: next.level,
-                dictationStreak: next.streak,
-                dictationCorrectCount: next.correctCount,
-                dictationRusty: next.rusty,
-                dictationMastered: next.mastered,
-                dictationLastPracticedAt: now,
-              }
-            : {
-                level: next.level,
-                streak: next.streak,
-                correctCount: next.correctCount,
-                rusty: next.rusty,
-                mastered: next.mastered,
-                lastPracticedAt: now,
-              },
-        )
+        void db.wordListItems.update(entryId, entryStatsToDbPatch(next, writeDictationStats ? 'dictation' : 'typing', now))
       }
     }
 

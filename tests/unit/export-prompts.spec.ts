@@ -25,7 +25,7 @@ const items: IWordListItem[] = [
   },
 ]
 
-const fixedNow = new Date('日期已脱敏T00:00:00Z')
+const fixedNow = new Date('2024-01-01T00:00:00Z')
 
 function loadPrompts() {
   const promptsDir = resolve(process.cwd(), 'public/prompts')
@@ -44,7 +44,7 @@ function loadPrompts() {
 test.describe('buildListExport', () => {
   test('Markdown：每词一个单元，句子原样保留', () => {
     const file = buildListExport('markdown', '测试列表', items, fixedNow)
-    expect(file.filename).toBe('测试列表-日期已脱敏.md')
+    expect(file.filename).toBe('测试列表-2024-01-01.md')
     expect(file.content).toContain('**alpha** — 阿尔法')
     expect(file.content).toContain('A **beta** sentence.')
     expect(file.content).toContain('\n\n---\n\n')
@@ -72,7 +72,7 @@ test.describe('buildListExport', () => {
       ],
       fixedNow,
     )
-    expect(file.filename).toBe('测试列表-无例句-日期已脱敏.txt')
+    expect(file.filename).toBe('测试列表-无例句-2024-01-01.txt')
     expect(file.content).toBe('alpha\n')
   })
 

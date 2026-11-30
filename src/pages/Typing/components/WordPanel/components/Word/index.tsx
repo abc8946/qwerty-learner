@@ -40,6 +40,7 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
 
   const wordDictationConfig = useAtomValue(wordDictationConfigAtom)
   const wrongWordsPracticeConfig = useAtomValue(wrongWordsPracticeConfigAtom)
+  const isRetryWord = (word as { retry?: boolean }).retry === true
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
   const isIgnoreCase = useAtomValue(isIgnoreCaseAtom)
   const isShowAnswerOnHover = useAtomValue(isShowAnswerOnHoverAtom)
@@ -236,7 +237,7 @@ export default function WordComponent({ word, onFinish }: { word: Word; onFinish
     (index: number) => {
       if (wordState.letterStates[index] === 'correct' || (isShowAnswerOnHover && isHoveringWord)) return true
 
-      if (wordDictationConfig.isOpen) {
+      if (wordDictationConfig.isOpen && !isRetryWord) {
         if (wordDictationConfig.type === 'hideAll') return false
 
         const letter = wordState.displayWord[index]

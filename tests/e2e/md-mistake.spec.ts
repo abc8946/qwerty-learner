@@ -56,6 +56,8 @@ test.describe('MD 错题列表化', () => {
 
     await page.getByRole('button', { name: '删除错题 quick' }).click()
     await expect(page.getByText(/验证中/)).toBeVisible()
+    // 等跳转后的单元真正激活 quick 再输入，避免输入落在切换前的词上
+    await page.waitForTimeout(400)
     await page.keyboard.type('quick')
     await expect(page.getByText('已删除「quick」')).toBeVisible()
 
@@ -69,6 +71,7 @@ test.describe('MD 错题列表化', () => {
 
     await page.getByRole('button', { name: '删除错题 quick' }).click()
     await expect(page.getByText(/验证中/)).toBeVisible()
+    await page.waitForTimeout(400)
 
     // 故意打错再打对：wrongCount > 0，验证不通过
     await page.keyboard.press('z')

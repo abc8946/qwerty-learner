@@ -29,6 +29,8 @@ test.describe('typing 撤销错题', () => {
     // 撤销 → 跳回验证 → 答对 → 删除
     await page.getByRole('button', { name: '撤销错题 abandon' }).click()
     await expect(page.getByText(/验证中/)).toBeVisible()
+    // 等跳转后的单词卡真正换成 abandon（释义为「放弃」）再输入
+    await expect(page.getByText('放弃', { exact: true })).toBeVisible()
     await page.keyboard.type('abandon')
     await expect(page.getByText('已撤销「abandon」')).toBeVisible()
     await expect(page.getByRole('button', { name: '撤销错题 abandon' })).toHaveCount(0)

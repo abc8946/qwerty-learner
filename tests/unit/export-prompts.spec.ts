@@ -39,6 +39,27 @@ test.describe('buildListExport', () => {
     expect(file.content).toBe('alpha\nA beta sentence.\n')
   })
 
+  test('无例句单词：只导出纯单词并去重', () => {
+    const file = buildListExport(
+      'no-example',
+      '测试列表',
+      [
+        ...items,
+        {
+          listId: 1,
+          word: 'alpha',
+          content: '**alpha**',
+          kind: 'word',
+          dict: '',
+          createTime: 0,
+        },
+      ],
+      fixedNow,
+    )
+    expect(file.filename).toBe('测试列表-无例句-2026-11-29.txt')
+    expect(file.content).toBe('alpha\n')
+  })
+
   test('JSON：完整条目备份', () => {
     const file = buildListExport('json', 'list', items, fixedNow)
     const parsed = JSON.parse(file.content)
@@ -67,5 +88,10 @@ test.describe('PROMPTS', () => {
 
     const projection = PROMPTS.find((prompt) => prompt.id === 'mistakes-projection')
     expect(projection?.prompt).toContain('覆盖检查')
+
+    const noExample = PROMPTS.find((prompt) => prompt.id === 'no-example-sentences')
+    expect(noExample?.prompt).toContain('**')
+    expect(noExample?.prompt).toContain('//')
+    expect(noExample?.prompt).toContain('---')
   })
 })

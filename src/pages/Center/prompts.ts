@@ -68,6 +68,24 @@ const TEXT_WITH_TRANSLATION = `请把下面这段英文按句拆开，输出格�
 原文：
 【粘贴要练习的英文文本】`
 
+const NO_EXAMPLE_SENTENCES = `你是英语学习助手。我会给你一份「没有例句的单词表」（每行一个单词）。请为每个单词写一个 8-15 词的英文例句，并严格按下面的格式输出（可直接导入 Markdown 单元练习）：
+
+---
+The **word** is used naturally in this sentence.
+// 对应的中文译文
+---
+
+要求：
+1. 每个单词一个单元，单元之间用单独一行 --- 分隔；
+2. 每句只把目标词用 ** 包裹，只包单词本身，不要包整句；
+3. 例句下面一行以 // 开头写中文译文；
+4. 例句难度接近四六级，长度 8-15 词，尽量体现常见搭配；
+5. 每个单词只写一句，保持我提供的顺序，不要增删单词；
+6. 不要输出标题、解释或代码块。
+
+单词表：
+【粘贴从「列表管理 → 导出 → 无例句单词」得到的单词，每行一个】`
+
 const MISTAKES_SENTENCES = `你是英语学习助手。请用下面这些单词，每个词写一个 10-15 词的英文例句，并附中文翻译：
 
 - 单词用 ** 包裹；
@@ -113,5 +131,12 @@ export const PROMPTS: PromptItem[] = [
     description: '每个错词写一个例句并附译文，适合做句子级练习。',
     tags: ['错题本', '例句'],
     prompt: MISTAKES_SENTENCES,
+  },
+  {
+    id: 'no-example-sentences',
+    title: '无例句单词 → 例句 + 译文',
+    description: '给列表里没有例句的纯单词补一个例句，按 Markdown 单元格式输出。',
+    tags: ['Markdown', '例句', '单词表'],
+    prompt: NO_EXAMPLE_SENTENCES,
   },
 ]

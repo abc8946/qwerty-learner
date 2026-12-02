@@ -24,6 +24,7 @@ test.describe('提示词库与列表导出', () => {
     await page.goto('/center')
     await page.getByRole('button', { name: '常用提示词' }).click()
     await expect(page.getByText('单词表 → Markdown 单元练习')).toBeVisible()
+    await expect(page.getByText('无例句单词 → 例句 + 译文')).toBeVisible()
 
     await page.getByRole('button', { name: '复制', exact: true }).first().click()
     await expect(page.getByRole('button', { name: '已复制', exact: true }).first()).toBeVisible()
@@ -54,5 +55,28 @@ test.describe('提示词库与列表导出', () => {
     expect(path).toBeTruthy()
     const content = readFileSync(path as string, 'utf8')
     expect(content).toContain('**Alpha**')
+  })
+  test('列表导出：无例句单词', async ({ page }) => {
+    await page.goto('/center')
+    await page.getByRole('button', { name: '列表管理' }).click()
+
+    await page.getByRole('button', { name: '导入 CSV' }).click()
+    await page.getByPlaceholder('列表名称（默认 CSV 导入）').fill('无例句测试')
+    await page.locator('textarea').fill('abandon,放弃\napple,苹果')
+    await page.getByRole('button', { name: '导入', exact: true }).click()
+
+    await page.getByRole('button', { name: '导出列表' }).click()
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /无例句单词/ }).click()])
+
+    expect(download.suggestedFilename()).toContain('无例句')
+    expect(download.suggestedFilename()).toMatch(/\.txt$/)
+
+    const path = await download.path()
+    expect(path).toBeTruthy()
+    const lines = readFileSync(path as string, 'utf8')
+      .trim()
+      .split('\n')
+      .sort()
+    expect(lines).toEqual(['abandon', 'apple'])
   })
 })

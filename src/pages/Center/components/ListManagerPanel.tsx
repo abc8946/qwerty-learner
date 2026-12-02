@@ -37,6 +37,7 @@ function entrySubtitle(item: IWordListItem): string {
 const EXPORT_OPTIONS: Array<{ format: ListExportFormat; label: string; hint: string }> = [
   { format: 'markdown', label: 'Markdown 练习', hint: '可直接导入 Markdown 单元练习' },
   { format: 'text', label: '纯文本', hint: '每行一个词 / 一句，适合喂给 AI' },
+  { format: 'no-example', label: '无例句单词', hint: '只导出没有例句的纯单词，喂给 AI 补例句' },
   { format: 'json', label: 'JSON 备份', hint: '完整条目数据' },
 ]
 

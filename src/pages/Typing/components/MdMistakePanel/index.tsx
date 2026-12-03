@@ -244,34 +244,40 @@ export default function MdMistakePanel() {
         )}
       </div>
 
-      <div className="mt-2 flex items-center gap-1 border-t border-gray-100 pt-2 dark:border-gray-700">
-        <select
-          aria-label="选择加入列表"
-          value={correctTargetListId === null ? 'default' : String(correctTargetListId)}
-          onChange={(event) => handleAddTarget(event.target.value === 'default' ? null : Number(event.target.value))}
-          className="min-w-0 flex-1 rounded border border-indigo-500 bg-transparent px-1 py-0 text-[10px] leading-none text-gray-600 dark:border-indigo-400 dark:text-gray-300"
-        >
-          <option value="default">默认（同错题本）</option>
-          <option value={0}>错题本</option>
-          {lists.map((list) => (
-            <option key={list.id} value={list.id}>
-              {list.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="选择错题本列表"
-          value={targetListId}
-          onChange={(event) => handleRmTarget(Number(event.target.value))}
-          className="min-w-0 flex-1 rounded border border-red-500 bg-transparent px-1 py-0 text-[10px] leading-none text-gray-600 dark:border-red-400 dark:text-gray-300"
-        >
-          <option value={0}>错题本</option>
-          {lists.map((list) => (
-            <option key={list.id} value={list.id}>
-              {list.name}
-            </option>
-          ))}
-        </select>
+      <div className="mt-2 flex items-center justify-center gap-3 border-t border-gray-100 pt-2 dark:border-gray-700">
+        <label className="flex min-w-0 max-w-[108px] flex-1 cursor-pointer items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 dark:border-gray-600">
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px] bg-indigo-500 dark:bg-indigo-400" />
+          <select
+            aria-label="选择加入列表"
+            value={correctTargetListId === null ? 'default' : String(correctTargetListId)}
+            onChange={(event) => handleAddTarget(event.target.value === 'default' ? null : Number(event.target.value))}
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[10px] leading-4 text-gray-600 outline-none dark:text-gray-300"
+          >
+            <option value="default">默认（同错题本）</option>
+            <option value={0}>错题本</option>
+            {lists.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex min-w-0 max-w-[108px] flex-1 cursor-pointer items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 dark:border-gray-600">
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px] bg-red-500 dark:bg-red-400" />
+          <select
+            aria-label="选择错题本列表"
+            value={targetListId}
+            onChange={(event) => handleRmTarget(Number(event.target.value))}
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[10px] leading-4 text-gray-600 outline-none dark:text-gray-300"
+          >
+            <option value={0}>错题本</option>
+            {lists.map((list) => (
+              <option key={list.id} value={list.id}>
+                {list.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {notice && <p className="mt-2 text-[11px] text-indigo-500">{notice}</p>}

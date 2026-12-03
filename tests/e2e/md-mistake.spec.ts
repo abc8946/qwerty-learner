@@ -82,4 +82,19 @@ test.describe('MD 错题列表化', () => {
     await openMistakeList(page)
     await expect(page.getByText('quick', { exact: true })).toBeVisible()
   })
+  test('打错后立即出现在面板，可直接验证删除', async ({ page }) => {
+    await importAndStart(page)
+
+    // 第一个字符就按空格：不等整词完成，面板应立即出现该错题
+    await page.keyboard.press(' ')
+    await expect(page.getByRole('button', { name: '删除错题 quick' })).toBeVisible({ timeout: 5000 })
+
+    // 当前词还没完成也能直接验证：点击删除会重置该词
+    await page.getByRole('button', { name: '删除错题 quick' }).click()
+    await expect(page.getByText(/验证中/)).toBeVisible()
+    await page.waitForTimeout(400)
+    await page.keyboard.type('quick')
+    await expect(page.getByText('已删除「quick」')).toBeVisible()
+    await expect(page.getByRole('button', { name: '删除错题 quick' })).toHaveCount(0)
+  })
 })

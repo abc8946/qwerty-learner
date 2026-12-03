@@ -1,8 +1,15 @@
 import { TypingContext, TypingStateActionType } from '../../store'
 import type { MdMistakeItem } from '@/store'
-import { isMarkdownPracticeAtom, mdMistakeNoticeAtom, mdMistakeTargetListAtom, mdRecentMistakesAtom, mdVerifyAtom } from '@/store'
+import {
+  isMarkdownPracticeAtom,
+  mdMistakeNoticeAtom,
+  mdMistakeTargetListAtom,
+  mdRecentMistakesAtom,
+  mdVerifyAtom,
+  mdVerifyNonceAtom,
+} from '@/store'
 import { useWordLists } from '@/utils/db/word-list'
-import { useAtom, useAtomValue } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useContext, useEffect } from 'react'
 
 /**
@@ -15,6 +22,7 @@ export default function MdMistakePanel() {
   const [targetListId, setTargetListId] = useAtom(mdMistakeTargetListAtom)
   const [verify, setVerify] = useAtom(mdVerifyAtom)
   const [notice, setNotice] = useAtom(mdMistakeNoticeAtom)
+  const setMdVerifyNonce = useSetAtom(mdVerifyNonceAtom)
   const recent = useAtomValue(mdRecentMistakesAtom)
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
 
@@ -28,6 +36,8 @@ export default function MdMistakePanel() {
 
   const startVerify = (item: MdMistakeItem) => {
     if (verify || state.isFinished) return
+    // 强制重置当前词（包括仍在输入中的词），保证验证时是干净的输入
+    setMdVerifyNonce((old) => old + 1)
     setVerify({ ...item, previousIndex: state.chapterData.index })
     dispatch({ type: TypingStateActionType.GO_TO_WORD, payload: { index: item.index } })
   }

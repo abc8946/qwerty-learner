@@ -12,6 +12,7 @@ import {
   isShowPrevAndNextWordAtom,
   isWordListCenterOpenAtom,
   loopWordConfigAtom,
+  mdVerifyNonceAtom,
   phoneticConfigAtom,
   reviewModeInfoAtom,
 } from '@/store'
@@ -38,6 +39,7 @@ export default function WordPanel() {
 
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
   const isReviewMode = useAtomValue(isReviewModeAtom)
+  const mdVerifyNonce = useAtomValue(mdVerifyNonceAtom)
 
   usePrefetchPronunciationSound(currentWord?.markdown ? undefined : nextWord?.name)
 
@@ -172,7 +174,7 @@ export default function WordPanel() {
             )}
             <div className={currentWord.markdown ? 'relative w-full' : 'relative'}>
               {currentWord.markdown ? (
-                <MarkdownUnit word={currentWord} onFinish={onFinish} wordComponentKey={wordComponentKey} />
+                <MarkdownUnit word={currentWord} onFinish={onFinish} wordComponentKey={wordComponentKey + mdVerifyNonce} />
               ) : (
                 <>
                   <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey}`} />

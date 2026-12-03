@@ -104,6 +104,50 @@ export default function WordComponent({
   const currentChapter = useAtomValue(currentChapterAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
 
+  // 首次打错就记入错题列表（不等整词完成）
+  const mdCapturedRef = useRef(false)
+  const captureMdMistake = useCallback(() => {
+    const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
+    if (!isMarkdownPractice || !markdown) return
+
+    const wordName = word.name
+    const wordIndex = state.chapterData.index
+    const targetListId = mdMistakeTargetListId
+    const sourceName = markdownPractice?.name ?? 'Markdown 练习'
+    const documentId = String(markdownPractice?.listId ?? '')
+
+    void (async () => {
+      try {
+        const listId = targetListId > 0 ? targetListId : await getOrCreateWordListByName('错题本')
+        const content = buildSinglePracticeWordSource(markdown.unitSource, markdown.boldIndex)
+        if (!content) return
+        await captureMistakeContent({ listId, word: wordName, content, source: sourceName, documentId })
+        setMdRecentMistakes((old) => [{ word: wordName, listId, index: wordIndex, time: Date.now() }, ...old].slice(0, 5))
+      } catch (error) {
+        console.error(error)
+      }
+    })()
+  }, [
+    isMarkdownPractice,
+    markdownPractice?.listId,
+    markdownPractice?.name,
+    mdMistakeTargetListId,
+    setMdRecentMistakes,
+    state.chapterData.index,
+    word,
+  ])
+
+  useEffect(() => {
+    if (!isMarkdownPractice) return
+    if (wordState.wrongCount === 0) {
+      mdCapturedRef.current = false
+      return
+    }
+    if (mdCapturedRef.current) return
+    mdCapturedRef.current = true
+    captureMdMistake()
+  }, [captureMdMistake, isMarkdownPractice, wordState.wrongCount])
+
   const [showTipAlert, setShowTipAlert] = useState(false)
   const [showImeTip, setShowImeTip] = useState(false)
   const imeTipTimerRef = useRef<number>()
@@ -465,28 +509,6 @@ export default function WordComponent({
           setTypingRecentMistakes((old) => [{ word: wordName, recordId, index: wordIndex, time: Date.now() }, ...old].slice(0, 5))
         }
       })
-    }
-
-    // MD 错题：写入列表（单元上下文，只高亮该词），不写 wordRecords
-    const markdownMeta = (word as { markdown?: MarkdownWordMeta }).markdown
-    if (isMarkdownPractice && wordState.wrongCount > 0 && markdownMeta) {
-      const markdown = markdownMeta
-      const wordName = word.name
-      const wordIndex = state.chapterData.index
-      const targetListId = mdMistakeTargetListId
-      const sourceName = markdownPractice?.name ?? 'Markdown 练习'
-      const documentId = String(markdownPractice?.listId ?? '')
-      void (async () => {
-        try {
-          const listId = targetListId > 0 ? targetListId : await getOrCreateWordListByName('错题本')
-          const content = buildSinglePracticeWordSource(markdown.unitSource, markdown.boldIndex)
-          if (!content) return
-          await captureMistakeContent({ listId, word: wordName, content, source: sourceName, documentId })
-          setMdRecentMistakes((old) => [{ word: wordName, listId, index: wordIndex, time: Date.now() }, ...old].slice(0, 5))
-        } catch (error) {
-          console.error(error)
-        }
-      })()
     }
 
     // 词单练习：按本次是否零错误更新条目的活跃等级

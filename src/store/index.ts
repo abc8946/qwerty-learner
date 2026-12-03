@@ -112,6 +112,9 @@ export const mdVerifyAtom = atom<MdVerifyState | null>(null)
 /** 验证结果提示（自动清除） */
 export const mdMistakeNoticeAtom = atom('')
 
+/** 每次从「最近错题」发起验证时自增，用于强制重置当前词的输入状态 */
+export const mdVerifyNonceAtom = atom(0)
+
 /** 长文本朗读配置（持久化到 localStorage 的 readingConfig） */
 export type ReadingConfig = {
   /** 进入句子时是否自动开始朗读第一块 */

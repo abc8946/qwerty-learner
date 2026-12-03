@@ -15,6 +15,7 @@ import {
 } from '@/store'
 import { captureMistakeContent, getOrCreateWordListByName, useWordLists } from '@/utils/db/word-list'
 import { buildSinglePracticeWordSource } from '@/utils/markdown/parser'
+import { dedupeRecent } from '@/utils/recent'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useState } from 'react'
 
@@ -41,8 +42,8 @@ export default function MdMistakePanel() {
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
   const [selection, setSelection] = useState<PanelSelection>(null)
 
-  const addDisplay = [...recentCorrect].reverse()
-  const rmDisplay = recentMistakes
+  const addDisplay = dedupeRecent(recentCorrect, (item) => item.word).reverse()
+  const rmDisplay = dedupeRecent(recentMistakes, (item) => item.word)
   const addTarget = correctTargetListId ?? targetListId
 
   useEffect(() => {
@@ -64,7 +65,10 @@ export default function MdMistakePanel() {
       setSelection(null)
       setMdVerifyNonce((old) => old + 1)
       setVerify({ ...item, previousIndex: state.chapterData.index })
-      dispatch({ type: TypingStateActionType.GO_TO_WORD, payload: { index: item.index } })
+      // 当前词撤销：留在当前词，靠 nonce 重置输入；验证结束后再决定推进/重置
+      if (item.index !== state.chapterData.index) {
+        dispatch({ type: TypingStateActionType.GO_TO_WORD, payload: { index: item.index } })
+      }
     },
     [dispatch, setMdVerifyNonce, setVerify, state, verify],
   )

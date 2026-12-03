@@ -32,6 +32,7 @@ import {
   mdRecentCorrectAtom,
   mdRecentMistakesAtom,
   mdVerifyAtom,
+  mdVerifyNonceAtom,
   mdWaitSentenceAtom,
   pronunciationIsOpenAtom,
   readingConfigAtom,
@@ -46,6 +47,7 @@ import { CTRL, getUTCUnixTimestamp, getUtcStringForMixpanel, isImeText, straight
 import { db, useSaveWordRecord } from '@/utils/db'
 import { captureMistakeContent, getOrCreateWordListByName, removeWordFromWordList } from '@/utils/db/word-list'
 import { buildSinglePracticeWordSource, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
+import { dedupeRecent } from '@/utils/recent'
 import { computeSentenceStartDelay } from '@/utils/speech'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
@@ -84,6 +86,7 @@ export default function WordComponent({
   const setMdRecentMistakes = useSetAtom(mdRecentMistakesAtom)
   const setMdRecentCorrect = useSetAtom(mdRecentCorrectAtom)
   const setMdVerify = useSetAtom(mdVerifyAtom)
+  const setMdVerifyNonce = useSetAtom(mdVerifyNonceAtom)
   const setMdMistakeNotice = useSetAtom(mdMistakeNoticeAtom)
   const setTypingRecentMistakes = useSetAtom(typingRecentMistakesAtom)
   const setTypingVerify = useSetAtom(typingVerifyAtom)
@@ -256,7 +259,9 @@ export default function WordComponent({
         const content = buildSinglePracticeWordSource(markdown.unitSource, markdown.boldIndex)
         if (!content) return
         await captureMistakeContent({ listId, word: wordName, content, source: sourceName, documentId })
-        setMdRecentMistakes((old) => [{ word: wordName, listId, index: wordIndex, time: Date.now() }, ...old].slice(0, 5))
+        setMdRecentMistakes((old) =>
+          dedupeRecent([{ word: wordName, listId, index: wordIndex, time: Date.now() }, ...old], (item) => item.word),
+        )
       } catch (error) {
         console.error(error)
       }
@@ -273,6 +278,8 @@ export default function WordComponent({
 
   useEffect(() => {
     if (!isMarkdownPractice) return
+    // 验证期间不再往列表/最近队列追加
+    if (mdVerify) return
     if (wordState.wrongCount === 0) {
       mdCapturedRef.current = false
       return
@@ -280,7 +287,7 @@ export default function WordComponent({
     if (mdCapturedRef.current) return
     mdCapturedRef.current = true
     captureMdMistake()
-  }, [captureMdMistake, isMarkdownPractice, wordState.wrongCount])
+  }, [captureMdMistake, isMarkdownPractice, mdVerify, wordState.wrongCount])
 
   const [showTipAlert, setShowTipAlert] = useState(false)
   const [showImeTip, setShowImeTip] = useState(false)
@@ -601,9 +608,20 @@ export default function WordComponent({
         } else {
           setMdMistakeNotice('验证未通过，未删除')
         }
+        const isCurrentWord = verify.previousIndex === verify.index
         setMdVerify(null)
-        dispatch({ type: TypingStateActionType.GO_TO_WORD, payload: { index: verify.previousIndex } })
         dispatch({ type: TypingStateActionType.SET_IS_SAVING_RECORD, payload: false })
+        if (isCurrentWord) {
+          if (clean) {
+            // 当前词撤销成功：当前词已完成，正常推进到下一词
+            finishWord()
+          } else {
+            // 当前词撤销失败：重置当前词，保留条目，用户可继续或再次撤销
+            setMdVerifyNonce((old) => old + 1)
+          }
+        } else {
+          dispatch({ type: TypingStateActionType.GO_TO_WORD, payload: { index: verify.previousIndex } })
+        }
       })()
       return
     }
@@ -666,16 +684,19 @@ export default function WordComponent({
       const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
       if (wordState.wrongCount === 0 && markdown) {
         setMdRecentCorrect((old) =>
-          [
-            {
-              word: word.name,
-              index: state.chapterData.index,
-              unitSource: markdown.unitSource,
-              boldIndex: markdown.boldIndex,
-              time: Date.now(),
-            },
-            ...old,
-          ].slice(0, 5),
+          dedupeRecent(
+            [
+              {
+                word: word.name,
+                index: state.chapterData.index,
+                unitSource: markdown.unitSource,
+                boldIndex: markdown.boldIndex,
+                time: Date.now(),
+              },
+              ...old,
+            ],
+            (item) => item.word,
+          ),
         )
       }
     }

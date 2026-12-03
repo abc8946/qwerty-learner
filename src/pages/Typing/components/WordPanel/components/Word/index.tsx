@@ -26,6 +26,7 @@ import {
   isWordListCenterOpenAtom,
   listPracticeAtom,
   markdownPracticeAtom,
+  mdActiveWordStateAtom,
   mdLeadMsAtom,
   mdMistakeNoticeAtom,
   mdMistakeTargetListAtom,
@@ -46,6 +47,7 @@ import type { MarkdownWordMeta, Word } from '@/typings'
 import { CTRL, getUTCUnixTimestamp, getUtcStringForMixpanel, isImeText, straightenQuotes } from '@/utils'
 import { db, useSaveWordRecord } from '@/utils/db'
 import { captureMistakeContent, getOrCreateWordListByName, removeWordFromWordList } from '@/utils/db/word-list'
+import { isDictationLetterVisible } from '@/utils/dictation'
 import { buildSinglePracticeWordSource, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
 import { dedupeRecent } from '@/utils/recent'
 import { computeSentenceStartDelay } from '@/utils/speech'
@@ -53,8 +55,6 @@ import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { useImmer } from 'use-immer'
-
-const vowelLetters = ['A', 'E', 'I', 'O', 'U']
 
 export default function WordComponent({
   word,
@@ -85,6 +85,7 @@ export default function WordComponent({
   const listPractice = useAtomValue(listPracticeAtom)
   const setMdRecentMistakes = useSetAtom(mdRecentMistakesAtom)
   const setMdRecentCorrect = useSetAtom(mdRecentCorrectAtom)
+  const setMdActiveWordState = useSetAtom(mdActiveWordStateAtom)
   const setMdVerify = useSetAtom(mdVerifyAtom)
   const setMdVerifyNonce = useSetAtom(mdVerifyNonceAtom)
   const setMdMistakeNotice = useSetAtom(mdMistakeNoticeAtom)
@@ -240,6 +241,29 @@ export default function WordComponent({
   }, [skipSpeech, waitingForSpeech])
   const currentChapter = useAtomValue(currentChapterAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
+
+  // 把当前大词的输入状态同步给 MD 卡片里的当前 token（只读镜像，用于默写遮罩）
+  useEffect(() => {
+    if (!isMarkdownPractice) return
+
+    setMdActiveWordState({
+      word: word.name,
+      displayWord: wordState.displayWord,
+      letterStates: wordState.letterStates.slice(),
+      randomLetterVisible: wordState.randomLetterVisible.slice(),
+      wrongCount: wordState.wrongCount,
+    })
+
+    return () => setMdActiveWordState(null)
+  }, [
+    isMarkdownPractice,
+    setMdActiveWordState,
+    word.name,
+    wordState.displayWord,
+    wordState.letterStates,
+    wordState.randomLetterVisible,
+    wordState.wrongCount,
+  ])
 
   // 首次打错就记入错题列表（不等整词完成）
   const mdCapturedRef = useRef(false)
@@ -470,30 +494,19 @@ export default function WordComponent({
   )
 
   const getLetterVisible = useCallback(
-    (index: number) => {
-      if (wordState.letterStates[index] === 'correct' || (isShowAnswerOnHover && isHoveringWord)) return true
-
-      if (wordDictationConfig.isOpen) {
-        if (wordDictationConfig.type === 'hideAll') return false
-
-        const letter = wordState.displayWord[index]
-        if (wordDictationConfig.type === 'hideVowel') {
-          return vowelLetters.includes(letter.toUpperCase()) ? false : true
-        }
-        if (wordDictationConfig.type === 'hideConsonant') {
-          return vowelLetters.includes(letter.toUpperCase()) ? true : false
-        }
-        if (wordDictationConfig.type === 'randomHide') {
-          return wordState.randomLetterVisible[index]
-        }
-      }
-      return true
-    },
+    (index: number) =>
+      isDictationLetterVisible(
+        index,
+        wordState.letterStates,
+        wordState.displayWord,
+        wordState.randomLetterVisible,
+        wordDictationConfig,
+        isShowAnswerOnHover && isHoveringWord,
+      ),
     [
       isHoveringWord,
       isShowAnswerOnHover,
-      wordDictationConfig.isOpen,
-      wordDictationConfig.type,
+      wordDictationConfig,
       wordState.displayWord,
       wordState.letterStates,
       wordState.randomLetterVisible,

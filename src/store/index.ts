@@ -131,6 +131,17 @@ export const mdRecentCorrectAtom = atom<MdCorrectItem[]>([])
 /** 正确词「加入」的目标列表；null 表示跟随错题本（list rm） */
 export const mdCorrectTargetListAtom = atomWithStorage<number | null>('mdCorrectTargetList', null)
 
+export type MdActiveWordState = {
+  word: string
+  displayWord: string
+  letterStates: Array<'normal' | 'correct' | 'wrong'>
+  randomLetterVisible: boolean[]
+  wrongCount: number
+}
+
+/** MD 大词当前输入状态，供句子里的当前 token 做遮罩/逐字母揭示 */
+export const mdActiveWordStateAtom = atom<MdActiveWordState | null>(null)
+
 /** 长文本朗读配置（持久化到 localStorage 的 readingConfig） */
 export type ReadingConfig = {
   /** 进入句子时是否自动开始朗读第一块 */

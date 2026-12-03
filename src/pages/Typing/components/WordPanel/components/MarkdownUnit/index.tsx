@@ -1,10 +1,12 @@
+import MaskedLetter from './MaskedLetter'
 import MarkdownRenderer from '@/components/MarkdownRenderer'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import { TypingContext, TypingStateActionType } from '@/pages/Typing/store'
-import { markdownPracticeAtom, mdMistakeNoticeAtom, mdMistakeTargetListAtom } from '@/store'
+import { markdownPracticeAtom, mdActiveWordStateAtom, mdMistakeNoticeAtom, mdMistakeTargetListAtom, wordDictationConfigAtom } from '@/store'
 import type { WordWithIndex } from '@/typings'
 import { clearTextSelection } from '@/utils'
 import { captureMistake, getOrCreateWordListByName, useWordLists } from '@/utils/db/word-list'
+import { isDictationLetterVisible, isFutureDictationLetterVisible } from '@/utils/dictation'
 import { splitUnitTranslation } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useRef } from 'react'
@@ -23,6 +25,8 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
   const dictLookup = useDictLookup()
   const targetListId = useAtomValue(mdMistakeTargetListAtom)
   const markdownPractice = useAtomValue(markdownPracticeAtom)
+  const wordDictationConfig = useAtomValue(wordDictationConfigAtom)
+  const activeWordState = useAtomValue(mdActiveWordStateAtom)
   const setMdMistakeNotice = useSetAtom(mdMistakeNoticeAtom)
   const wordLists = useWordLists()
   const contentRef = useRef<HTMLDivElement>(null)
@@ -100,24 +104,49 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
             source={body}
             onWordClick={(word, event) => dictLookup.handleClick(word, event)}
             onWordMouseDown={dictLookup.onMouseDown}
-            renderKey={`${markdown?.unitIndex ?? 0}-${activeIndex}`}
+            renderKey={`${markdown?.unitIndex ?? 0}-${activeIndex}-${wordDictationConfig.isOpen ? '1' : '0'}:${wordDictationConfig.type}-${
+              activeWordState?.displayWord ?? ''
+            }:${activeWordState?.letterStates.join('') ?? ''}:${
+              activeWordState?.randomLetterVisible.map((v) => (v ? '1' : '0')).join('') ?? ''
+            }`}
             renderToken={(index) => {
               const isDone = index < activeIndex
               const token = unitWords[index] ?? ''
 
-              if (index === activeIndex) {
+              if (isDone) {
                 return (
                   <strong
-                    key={`active-${index}`}
+                    key={`token-${index}`}
                     title={`查词：${token}`}
                     onMouseDown={dictLookup.onMouseDown}
-                    onClick={(event) => dictLookup.handleClick(token, event)}
-                    className="cursor-pointer rounded bg-indigo-100 px-1 font-semibold text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300"
+                    onClick={(e) => dictLookup.handleClick(token, e)}
+                    className={
+                      (isTypedBefore(index) ? 'text-green-600 dark:text-green-400' : 'text-gray-400 line-through dark:text-gray-500') +
+                      ' cursor-pointer hover:text-indigo-500'
+                    }
                   >
                     {token}
                   </strong>
                 )
               }
+
+              const isActive = index === activeIndex
+              const shared = isActive && activeWordState?.word === token ? activeWordState : null
+              const letters = token.split('').map((letter, letterIndex) => {
+                const visible = shared
+                  ? isDictationLetterVisible(
+                      letterIndex,
+                      shared.letterStates,
+                      shared.displayWord,
+                      shared.randomLetterVisible,
+                      wordDictationConfig,
+                      false,
+                    )
+                  : isFutureDictationLetterVisible(letter, wordDictationConfig)
+                const state = shared ? shared.letterStates[letterIndex] ?? 'normal' : 'normal'
+
+                return <MaskedLetter key={`${index}-${letterIndex}`} letter={letter} visible={visible} state={state} />
+              })
 
               return (
                 <strong
@@ -126,14 +155,12 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
                   onMouseDown={dictLookup.onMouseDown}
                   onClick={(e) => dictLookup.handleClick(token, e)}
                   className={
-                    (isDone
-                      ? isTypedBefore(index)
-                        ? 'text-green-600 dark:text-green-400'
-                        : 'text-gray-400 line-through dark:text-gray-500'
+                    (isActive
+                      ? 'rounded bg-indigo-100 px-1 font-semibold text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300'
                       : 'text-gray-700 dark:text-gray-200') + ' cursor-pointer hover:text-indigo-500'
                   }
                 >
-                  {token}
+                  {letters}
                 </strong>
               )
             }}

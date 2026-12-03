@@ -249,7 +249,7 @@ export default function MdMistakePanel() {
           aria-label="选择加入列表"
           value={correctTargetListId === null ? 'default' : String(correctTargetListId)}
           onChange={(event) => handleAddTarget(event.target.value === 'default' ? null : Number(event.target.value))}
-          className="min-w-0 flex-1 rounded border-2 border-indigo-500 bg-transparent px-1 py-0.5 text-[10px] text-indigo-600 dark:border-indigo-400 dark:text-indigo-300"
+          className="min-w-0 flex-1 rounded border border-indigo-500 bg-transparent px-1 py-0 text-[10px] leading-none text-gray-600 dark:border-indigo-400 dark:text-gray-300"
         >
           <option value="default">默认（同错题本）</option>
           <option value={0}>错题本</option>
@@ -263,7 +263,7 @@ export default function MdMistakePanel() {
           aria-label="选择错题本列表"
           value={targetListId}
           onChange={(event) => handleRmTarget(Number(event.target.value))}
-          className="min-w-0 flex-1 rounded border-2 border-red-500 bg-transparent px-1 py-0.5 text-[10px] text-red-600 dark:border-red-400 dark:text-red-300"
+          className="min-w-0 flex-1 rounded border border-red-500 bg-transparent px-1 py-0 text-[10px] leading-none text-gray-600 dark:border-red-400 dark:text-gray-300"
         >
           <option value={0}>错题本</option>
           {lists.map((list) => (

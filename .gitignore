@@ -39,3 +39,6 @@ playwright-report
 
 # temp patch scripts
 .dsh-*
+
+# generated validation artifacts
+/tmp/

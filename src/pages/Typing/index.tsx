@@ -205,9 +205,9 @@ const App: React.FC = () => {
             </button>
           </Tooltip>
         </Header>
-        <div className="container mx-auto flex h-full flex-1 flex-col items-center justify-center overflow-hidden pb-5">
-          <div className="container relative mx-auto flex h-full min-h-0 flex-col items-center overflow-hidden">
-            <div className="container flex min-h-0 flex-grow items-center justify-center overflow-hidden">
+        <div className="mx-auto flex h-full w-full max-w-[1536px] flex-1 flex-col items-center justify-center overflow-hidden pb-5">
+          <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1536px] flex-col items-center overflow-hidden">
+            <div className="flex min-h-0 w-full flex-grow items-center justify-center overflow-hidden">
               {isLoading ? (
                 <div className="flex flex-col items-center justify-center ">
                   <div
@@ -219,7 +219,9 @@ const App: React.FC = () => {
                 !state.isFinished && <WordPanel />
               )}
             </div>
-            <Speed />
+            <div className="typing-speed flex w-full justify-center">
+              <Speed />
+            </div>
           </div>
         </div>
         <MdMistakePanel />

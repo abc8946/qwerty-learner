@@ -152,7 +152,7 @@ export default function WordPanel() {
 
   if (currentWord?.markdown) {
     return (
-      <div className="container relative flex h-full w-full flex-col overflow-hidden">
+      <div className="relative flex h-full w-full flex-col overflow-hidden">
         <div className="container absolute inset-x-0 top-0 z-10 flex h-24 justify-between px-12 pt-6">
           {isShowPrevAndNextWord && state.isTyping && (
             <>
@@ -173,7 +173,7 @@ export default function WordPanel() {
           <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`} />
         </div>
 
-        <div className="flex min-h-0 w-full flex-1 flex-col">
+        <div className="flex min-h-0 w-full flex-1 flex-col items-center">
           <MarkdownUnit word={currentWord} />
           <Progress className={`mb-2 mt-2 shrink-0 ${state.isTyping ? 'opacity-100' : 'opacity-0'}`} />
         </div>
@@ -182,7 +182,7 @@ export default function WordPanel() {
   }
 
   return (
-    <div className="container flex h-full w-full flex-col items-center justify-center">
+    <div className="flex h-full w-full flex-col items-center justify-center">
       <div className="container flex h-24 w-full shrink-0 grow-0 justify-between px-12 pt-10">
         {isShowPrevAndNextWord && state.isTyping && (
           <>

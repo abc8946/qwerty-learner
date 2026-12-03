@@ -294,3 +294,9 @@ body,
   -webkit-user-select: text;
   user-select: text;
 }
+/* 矮屏（如高缩放的 12 寸平板/小笔记本）优先保证 MD 内容，统计面板让位 */
+@media (max-height: 700px) {
+  .typing-speed {
+    display: none;
+  }
+}

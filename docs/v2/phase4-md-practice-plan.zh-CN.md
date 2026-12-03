@@ -24,55 +24,69 @@
 
 ## 2. 已确认决策
 
-| 项         | 决策                                                                |
-| ---------- | ------------------------------------------------------------------- |
-| 分页单位   | unit（一屏一个单元），默认 **20 units/页**                          |
-| 分页进度   | **按 MD 列表记住当前页（章）**，不记页内词；可跳章                  |
-| 跳章入口   | 练习页顶栏 + 结果页                                                 |
-| 点击查词   | 只给**普通正文单词**加；当前加粗词已有，不破坏                      |
-| 拖选目标   | MD 面板当前选中的列表（默认 0 → 错题本）                            |
-| 拖选附加   | **自动追加一个练习副本到本次队列末尾**；只练，不写 wordRecords/统计 |
-| 预启动     | 用户可调 lead，**默认 300ms**，范围 0–2000ms，步进 50ms             |
-| 预启动位置 | MD「朗读设置」                                                      |
-| 等句模式   | 正常练习完成词后等目标句读完；**默认开启**（设置可关）              |
-| 验证       | **不等待**（验证前已听过）                                          |
-| `\`        | 仅在等待推进时生效；取消朗读并立即 `onFinish`                       |
-| 版式       | 大词中心从 **3/8** 起；MD 框顶 **50%**（可微调 47–48%）             |
-| 大词内容   | 只显示单词 + 发音图标；**无词典释义、无音标**                       |
-| 全局滚动   | **不要**；MD 框内部滚动，Speed 可出屏                               |
-| 译文       | **sticky footer**，始终可见，不随内容滚走                           |
-| 音标       | 后续考虑放右侧，不在本轮                                            |
+| 项         | 决策                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| 分页单位   | unit（一屏一个单元），默认 **20 units/页**                                                    |
+| 分页进度   | **融入原版章节功能**：MD 每页 = 一章，`currentChapter` = 当前页；按列表记住当前章，不记页内词 |
+| 跳章入口   | 原版 `DictChapterButton`（顶栏章节切换）；结果页复用同一章切换，不新增 MD 专用跳页器          |
+| 点击查词   | 只给**普通正文单词**加；当前加粗词已有，不破坏                                                |
+| 拖选目标   | MD 面板当前选中的列表（默认 0 → 错题本）                                                      |
+| 拖选附加   | **自动追加一个练习副本到本次队列末尾**；只练，不写 wordRecords/统计                           |
+| 预启动     | 用户可调 lead，**默认 300ms**，范围 0–2000ms，步进 50ms                                       |
+| 预启动位置 | MD「朗读设置」                                                                                |
+| 等句模式   | 正常练习完成词后等目标句读完；**默认开启，atomWithStorage 本地持久化**（设置可关）            |
+| 验证       | **不等待**（验证前已听过）                                                                    |
+| `\`        | 仅在等待推进时生效；取消朗读并立即 `onFinish`                                                 |
+| 版式       | 大词中心从 **3/8** 起；MD 框顶 **50%**（可微调 47–48%）                                       |
+| 大词内容   | 只显示单词 + 发音图标；**无词典释义、无音标**                                                 |
+| 全局滚动   | **不要**；MD 框内部滚动，Speed 可出屏                                                         |
+| 译文       | **sticky footer**，始终可见，不随内容滚走                                                     |
+| 音标       | 后续考虑放右侧，不在本轮                                                                      |
 
 ---
 
 ## 3. Phase A 详细设计
 
-### 3.1 分页
+### 3.1 分页（复用原版章节功能）
 
-- 状态：
-  - `markdownPracticeAtom` 增加 `pageIndex: number`；
-  - 列表页记忆：`mdPageIndex`（按 listId 存储，例如 `atomWithStorage<Record<number, number>>` 或 localStorage key `mdPageIndex:<listId>`）。
-- 数据：
-  - `useWordList` 在 `isMarkdownPractice` 时：
+**目标**：MD 不引入独立的「分页/跳页」组件；MD 的每一页就是一章，直接复用原版的
+`DictChapterButton`、`currentChapterAtom`、章节切换与章节记忆。
+
+- 状态/数据：
+  - `currentChapterAtom` 在 MD 下表示**页索引**（0-based），不再固定为 -1；
+  - `isMarkdownPracticeAtom` 改为 `markdownPractice !== null && !isReviewMode`（不再要求 `currentChapter < 0`）；
+  - `useWordList` MD 分支：
     ```ts
     const pageSize = 20
-    const pageUnits = markdownUnits.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize)
+    const pageUnits = markdownUnits.slice(currentChapter * pageSize, (currentChapter + 1) * pageSize)
     return buildMarkdownWords(pageUnits)
     ```
-  - `unitIndex` 保留原始 index（错题详情/列表引用不受影响）。
+  - `unitIndex` 保留原始 index（错题详情/列表引用不受影响）；
+  - 新增 `markdownChapterCountAtom`（由 `markdownUnits.length` 派生），供 `DictChapterButton` 显示 MD 页数。
+- 章节按钮（`DictChapterButton`）：
+  - `isMarkdownPractice` 时：
+    - 章节数 = `Math.ceil(units.length / 20)`；
+    - 章节选项 = MD 的页，标签沿用「第 N 章」；
+    - 复用原 Listbox/键盘行为，不新增组件；
+    - 词典位置建议显示 MD 列表名（返回 `/markdown`），而不是当前词典名——待确认；
+  - 非 MD 时完全保持现状。
+- 进度记忆：
+  - 原版 `currentChapterAtom` 已持久化；
+  - MD 额外用 `mdPageMemoryAtom`（`atomWithStorage<Record<listId, chapter>>`）按列表记住当前章；
+  - 启动 MD 列表时用记忆值初始化 `currentChapter`；切章时更新记忆；
+  - 不记页内词，下次从该页开头。
 - 结果页：
-  - 显示「第 x / n 页」；
-  - **下一页**：`pageIndex + 1`，`SETUP_CHAPTER` 重新开始；
-  - **跳章**：选择页码直接进入；
-  - 最后一页显示完成；
-  - 每页结束后的错题已实时进错题本，最近错题面板跨页保留。
+  - 「下一页」= `setCurrentChapter(currentChapter + 1)`；
+  - 跳章直接使用顶栏章节按钮；
+  - 不再新增 MD 专用页码选择器。
+- 章节记录/统计：
+  - MD 页不是词典章节；`saveChapterRecord` / `chapterLogUploader` 在 MD 下跳过，或写入独立 key，避免污染原版词典章节统计与历史（是否保留 MD 页统计待确认）。
 - 边界：
-  - unit 是原子，不跨页拆分；
   - 空列表/页码越界回到 0；
-  - 中途退出：记住当前页（不记页内词），下次从该页开头。
+  - 重新导入导致页数变化时，当前章 clamp 到有效范围；
+  - 章节按钮在 `isReviewMode` 下的现有隐藏逻辑不变。
 - 测试：
-  - 单测：slice 边界、页码归一；
-  - e2e：第 1 页完成 → 下一页；跳章；离开再进入从记录页开始。
+  - e2e：MD 顶栏章节按钮显示 MD 页数；选择第 2 章 → 该页 unit；下一页；离开再进入记住该列表的章；非 MD 章节不受影响。
 
 ### 3.2 普通正文点击查词
 
@@ -120,7 +134,8 @@
 
 ### 3.5 等句 + `\`
 
-- 设置：`mdWaitSentenceAtom`（默认开启，持久化；MD 朗读设置里可关）；
+- 设置：`mdWaitSentenceAtom = atomWithStorage('mdWaitSentence', true)`（默认开启，本地持久化；MD 朗读设置里可关）；
+- 预启动设置：`mdLeadMsAtom = atomWithStorage('mdLeadMs', 300)`（本地持久化）；
 - 完成词时：
   - 若 `mdWaitSentence && pronunciationIsOpen && 目标句存在`：
     - 记录 `pendingFinish`；
@@ -206,21 +221,23 @@
 
 ## 5. 文件清单（预计）
 
-| 文件                                                                      | 改动                                                                 |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `src/store/index.ts`                                                      | `mdPageIndex`、`mdWaitSentenceAtom`、`mdLeadMsAtom`、`mdWordSource`? |
-| `src/pages/Typing/hooks/useWordList.ts`                                   | MD 分页 slice                                                        |
-| `src/pages/Typing/components/ResultScreen/index.tsx`                      | MD 页码/下一页/跳章                                                  |
-| `src/pages/markdown`（列表页）                                            | 跳章/页码入口                                                        |
-| `src/pages/Typing/components/WordPanel/index.tsx`                         | 大词 + MD 卡片 + 布局                                                |
-| `src/pages/Typing/components/WordPanel/components/MarkdownUnit/index.tsx` | 高亮 token、sticky 译文、选区                                        |
-| `src/components/MarkdownRenderer/index.tsx`                               | 普通词包裹/onWordClick                                               |
-| `src/pages/Typing/components/WordPanel/components/Word/index.tsx`         | 预启动、等句、`\`、pendingFinish                                     |
-| `src/hooks/usePronunciation.ts`                                           | onStart 带时长                                                       |
-| `src/pages/Center/hooks/useChunkedSpeech.ts`                              | onEnd/预启动支持                                                     |
-| `src/pages/Center/components/ReadingSettings.tsx`                         | MD 提前量、等句开关                                                  |
-| `src/pages/Typing/store/index.ts`                                         | `APPEND_PRACTICE_WORD`、分页相关                                     |
-| tests                                                                     | 单测 + e2e                                                           |
+| 文件                                                                      | 改动                                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `src/store/index.ts`                                                      | `mdPageMemoryAtom`、`mdWaitSentenceAtom`、`mdLeadMsAtom`、`markdownChapterCountAtom` |
+| `src/pages/Typing/hooks/useWordList.ts`                                   | MD 按 `currentChapter` 分页 slice                                                    |
+| `src/pages/Typing/components/DictChapterButton/index.tsx`                 | MD 时章节数/列表名/页切换（复用原章节组件）                                          |
+| `src/pages/Typing/components/ResultScreen/index.tsx`                      | MD 下一页 = 下一章                                                                   |
+| `src/pages/markdown`（列表页）                                            | 启动时恢复该列表的当前章                                                             |
+| `src/pages/Typing/index.tsx`                                              | MD 章节记录跳过/独立、章节数同步                                                     |
+| `src/pages/Typing/components/WordPanel/index.tsx`                         | 大词 + MD 卡片 + 布局                                                                |
+| `src/pages/Typing/components/WordPanel/components/MarkdownUnit/index.tsx` | 高亮 token、sticky 译文、选区                                                        |
+| `src/components/MarkdownRenderer/index.tsx`                               | 普通词包裹/onWordClick                                                               |
+| `src/pages/Typing/components/WordPanel/components/Word/index.tsx`         | 预启动、等句、`\`、pendingFinish                                                     |
+| `src/hooks/usePronunciation.ts`                                           | onStart 带时长                                                                       |
+| `src/pages/Center/hooks/useChunkedSpeech.ts`                              | onEnd/预启动支持                                                                     |
+| `src/pages/Center/components/ReadingSettings.tsx`                         | MD 提前量、等句开关                                                                  |
+| `src/pages/Typing/store/index.ts`                                         | `APPEND_PRACTICE_WORD`、分页相关                                                     |
+| tests                                                                     | 单测 + e2e                                                                           |
 
 ---
 
@@ -253,21 +270,25 @@
 
 ## 7. 风险
 
-| 风险                           | 处理                         |
-| ------------------------------ | ---------------------------- |
-| `speechSynthesis.pause` 不可靠 | 本方案不用暂停，用提前量     |
-| TTS 延迟波动大                 | 用户可调 lead；0 可关闭      |
-| 等句卡住                       | 10s 超时 + `\`               |
-| 普通词包裹破坏 Markdown        | 跳过 code/pre/mark；截图回归 |
-| 选区偏移受 Markdown 语法影响   | 用容器可见文本偏移；e2e 覆盖 |
-| Speed 被挤出屏幕               | 接受；Progress/译文保持可见  |
-| 分页后错题/统计                | 每页独立结算；错题实时进列表 |
+| 风险                           | 处理                                                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `speechSynthesis.pause` 不可靠 | 本方案不用暂停，用提前量                                                                    |
+| TTS 延迟波动大                 | 用户可调 lead；0 可关闭                                                                     |
+| 等句卡住                       | 10s 超时 + `\`                                                                              |
+| 普通词包裹破坏 Markdown        | 跳过 code/pre/mark；截图回归                                                                |
+| 选区偏移受 Markdown 语法影响   | 用容器可见文本偏移；e2e 覆盖                                                                |
+| Speed 被挤出屏幕               | 接受；Progress/译文保持可见                                                                 |
+| 分页后错题/统计                | 每页独立结算；错题实时进列表                                                                |
+| MD 章节与词典章节冲突          | MD 跳过 `saveChapterRecord`/`chapterLogUploader`，或用独立 key 存储；避免污染词典章节历史   |
+| `isMarkdownPracticeAtom` 改动  | 原来依赖 `currentChapter < 0`；改为只判断 `markdownPractice && !review`，需回归所有 MD 分支 |
+| MD 章节数动态变化              | 重新导入后页数变化，`currentChapter` clamp 到有效范围                                       |
+| 章节按钮的词典位置             | MD 时显示列表名（返回 `/markdown`）还是保持词典名，待确认                                   |
 
 ---
 
 ## 8. 实施顺序
 
-1. 分页（数据/状态/结果页/跳章）；
+1. 分页（章节复用：`currentChapter` = 页、DictChapterButton、记忆、结果页）；
 2. 点击查词（MarkdownRenderer）；
 3. 拖选 + 队尾副本（MarkdownUnit + store action）；
 4. 预启动（lead 设置 + 调度）；
@@ -283,4 +304,6 @@
 - 音标改右侧；
 - 是否给「大词/行内」切换（当前决定固定大词）；
 - 分页页大小是否可调（当前固定 20）；
-- 拖选短语是否也出现在「最近错题」面板（当前不出现，只进列表）。
+- 拖选短语是否也出现在「最近错题」面板（当前不出现，只进列表）；
+- MD 章节按钮的词典位置显示列表名还是保持词典名；
+- MD 页是否保留独立的章节统计/历史（当前建议跳过，避免污染）。

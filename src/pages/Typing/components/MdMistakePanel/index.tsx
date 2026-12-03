@@ -168,15 +168,9 @@ export default function MdMistakePanel() {
   const isActive = (section: 'add' | 'rm', index: number) => selection?.section === section && selection.index === index
 
   return (
-    <div className="fixed bottom-6 right-6 z-30 w-80 rounded-xl border border-gray-200 bg-white/95 p-3 text-xs shadow-xl backdrop-blur dark:border-gray-600 dark:bg-gray-800/95">
+    <div className="fixed bottom-6 right-6 z-30 w-64 rounded-xl border border-gray-200 bg-white/95 p-3 text-xs shadow-xl backdrop-blur dark:border-gray-600 dark:bg-gray-800/95">
       <div className="customized-scrollbar max-h-[60vh] overflow-y-auto">
-        <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-gray-400">
-          <span>最近正确</span>
-          <span>加入</span>
-        </div>
-        {addDisplay.length === 0 ? (
-          <p className="pb-1 text-[11px] text-gray-400">暂无最近正确</p>
-        ) : (
+        {addDisplay.length > 0 && (
           <ul className="space-y-1">
             {addDisplay.map((item, index) => (
               <li
@@ -206,11 +200,6 @@ export default function MdMistakePanel() {
 
         <div className="my-2 border-t border-dashed border-gray-200 dark:border-gray-600" />
 
-        <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-gray-400">
-          <span>最近错题</span>
-          <span>撤销</span>
-        </div>
-
         {verify ? (
           <div className="rounded-lg bg-indigo-50 p-2 dark:bg-indigo-900/40">
             <p className="mb-1 text-[11px] text-indigo-600 dark:text-indigo-300">验证中：{verify.word}（答对后删除）</p>
@@ -225,8 +214,6 @@ export default function MdMistakePanel() {
               取消验证
             </button>
           </div>
-        ) : rmDisplay.length === 0 ? (
-          <p className="pb-1 text-[11px] text-gray-400">本次练习暂无错题</p>
         ) : (
           <ul className="space-y-1">
             {rmDisplay.map((item, index) => (
@@ -257,13 +244,12 @@ export default function MdMistakePanel() {
         )}
       </div>
 
-      <div className="mt-2 flex items-center gap-1 border-t border-gray-100 pt-2 text-[11px] text-gray-400 dark:border-gray-700">
-        <span className="shrink-0">list add</span>
+      <div className="mt-2 flex items-center gap-1 border-t border-gray-100 pt-2 dark:border-gray-700">
         <select
           aria-label="选择加入列表"
           value={correctTargetListId === null ? 'default' : String(correctTargetListId)}
           onChange={(event) => handleAddTarget(event.target.value === 'default' ? null : Number(event.target.value))}
-          className="min-w-0 flex-1 rounded border border-gray-200 px-1 py-0.5 text-[11px] text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+          className="min-w-0 flex-1 rounded border border-indigo-300 bg-indigo-50 px-1 py-0.5 text-[10px] text-indigo-600 dark:border-indigo-500 dark:bg-indigo-900/40 dark:text-indigo-300"
         >
           <option value="default">默认（同错题本）</option>
           <option value={0}>错题本</option>
@@ -273,13 +259,11 @@ export default function MdMistakePanel() {
             </option>
           ))}
         </select>
-        <span className="shrink-0 text-gray-300">|</span>
-        <span className="shrink-0">list rm</span>
         <select
           aria-label="选择错题本列表"
           value={targetListId}
           onChange={(event) => handleRmTarget(Number(event.target.value))}
-          className="min-w-0 flex-1 rounded border border-gray-200 px-1 py-0.5 text-[11px] text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300"
+          className="min-w-0 flex-1 rounded border border-red-300 bg-red-50 px-1 py-0.5 text-[10px] text-red-600 dark:border-red-500 dark:bg-red-900/40 dark:text-red-300"
         >
           <option value={0}>错题本</option>
           {lists.map((list) => (

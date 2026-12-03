@@ -93,5 +93,12 @@ test.describe('PROMPTS', () => {
     expect(noExample?.prompt).toContain('**')
     expect(noExample?.prompt).toContain('//')
     expect(noExample?.prompt).toContain('---')
+
+    const wildcard = PROMPTS.find((prompt) => prompt.id === 'wildcard-patterns')
+    expect(wildcard?.prompt).toContain('as + adj/adv + as')
+    expect(wildcard?.prompt).toContain('as well as')
+    expect(wildcard?.prompt).toContain('第一轮')
+    expect(wildcard?.prompt).toContain('需要你确认')
+    expect(wildcard?.prompt).toContain('【')
   })
 })

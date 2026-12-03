@@ -150,6 +150,37 @@ export default function WordPanel() {
     return isShowTranslation || state.isTransVisible
   }, [isShowTranslation, state.isTransVisible])
 
+  if (currentWord?.markdown) {
+    return (
+      <div className="container relative flex h-full w-full flex-col overflow-hidden">
+        <div className="container absolute inset-x-0 top-0 z-10 flex h-24 justify-between px-12 pt-6">
+          {isShowPrevAndNextWord && state.isTyping && (
+            <>
+              <PrevAndNextWord type="prev" />
+              <PrevAndNextWord type="next" />
+            </>
+          )}
+        </div>
+
+        <div className="relative flex h-[50%] w-full shrink-0 items-end justify-center px-12 pb-[4%]">
+          {!state.isTyping && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-sm">
+              <p className="w-full select-none text-center text-xl text-gray-600 dark:text-gray-50">
+                按任意键{state.timerData.time ? '继续' : '开始'}
+              </p>
+            </div>
+          )}
+          <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`} />
+        </div>
+
+        <div className="flex min-h-0 w-full flex-1 flex-col">
+          <MarkdownUnit word={currentWord} />
+          <Progress className={`mb-2 mt-2 shrink-0 ${state.isTyping ? 'opacity-100' : 'opacity-0'}`} />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="container flex h-full w-full flex-col items-center justify-center">
       <div className="container flex h-24 w-full shrink-0 grow-0 justify-between px-12 pt-10">
@@ -172,21 +203,15 @@ export default function WordPanel() {
                 </div>
               </div>
             )}
-            <div className={currentWord.markdown ? 'relative w-full' : 'relative'}>
-              {currentWord.markdown ? (
-                <MarkdownUnit word={currentWord} onFinish={onFinish} wordComponentKey={wordComponentKey + mdVerifyNonce} />
-              ) : (
-                <>
-                  <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey}`} />
-                  {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
-                  <Translation
-                    trans={currentWord.trans.join('；')}
-                    showTrans={shouldShowTranslation}
-                    onMouseEnter={() => handleShowTranslation(true)}
-                    onMouseLeave={() => handleShowTranslation(false)}
-                  />
-                </>
-              )}
+            <div className="relative">
+              <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey}`} />
+              {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
+              <Translation
+                trans={currentWord.trans.join('；')}
+                showTrans={shouldShowTranslation}
+                onMouseEnter={() => handleShowTranslation(true)}
+                onMouseLeave={() => handleShowTranslation(false)}
+              />
             </div>
           </div>
         )}

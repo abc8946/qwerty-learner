@@ -1,4 +1,3 @@
-import WordComponent from '../Word'
 import MarkdownRenderer from '@/components/MarkdownRenderer'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import { TypingContext, TypingStateActionType } from '@/pages/Typing/store'
@@ -13,15 +12,13 @@ import { useCallback, useContext, useRef } from 'react'
 type MarkdownUnitProps = {
   /** 当前正在练习的加粗词，附带单元上下文 */
   word: WordWithIndex
-  onFinish: () => void
-  wordComponentKey: number
 }
 
 /**
  * 把当前单元渲染出来，只把「当前这个加粗词」换成打字组件。
  * 同单元里已完成的加粗词变绿，被跳过的划掉，未开始的保持加粗文本。
  */
-export default function MarkdownUnit({ word, onFinish, wordComponentKey }: MarkdownUnitProps) {
+export default function MarkdownUnit({ word }: MarkdownUnitProps) {
   const { state, dispatch } = useContext(TypingContext) ?? {}
   const dictLookup = useDictLookup()
   const targetListId = useAtomValue(mdMistakeTargetListAtom)
@@ -92,29 +89,35 @@ export default function MarkdownUnit({ word, onFinish, wordComponentKey }: Markd
   }
 
   return (
-    <div className="flex w-full justify-center">
-      <div className="customized-scrollbar max-h-[54vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-indigo-100 bg-white/80 px-6 py-5 text-left shadow-sm dark:border-gray-700 dark:bg-gray-800/70">
-        <div ref={contentRef} className="allow-select" onMouseUp={() => void handleMouseUp()}>
+    <div className="flex h-full min-h-0 w-full justify-center">
+      <div className="flex h-full min-h-0 w-full max-w-3xl flex-col rounded-xl border border-indigo-100 bg-white/80 px-6 py-4 text-left shadow-sm dark:border-gray-700 dark:bg-gray-800/70">
+        <div
+          ref={contentRef}
+          className="allow-select customized-scrollbar min-h-0 flex-1 overflow-y-auto"
+          onMouseUp={() => void handleMouseUp()}
+        >
           <MarkdownRenderer
             source={body}
             onWordClick={(word, event) => dictLookup.handleClick(word, event)}
             onWordMouseDown={dictLookup.onMouseDown}
             renderKey={`${markdown?.unitIndex ?? 0}-${activeIndex}`}
             renderToken={(index) => {
+              const isDone = index < activeIndex
+              const token = unitWords[index] ?? ''
+
               if (index === activeIndex) {
                 return (
-                  <span
+                  <strong
                     key={`active-${index}`}
-                    className="inline-flex items-baseline rounded bg-indigo-100 px-1 align-baseline dark:bg-indigo-900/60"
+                    title={`查词：${token}`}
+                    onMouseDown={dictLookup.onMouseDown}
+                    onClick={(event) => dictLookup.handleClick(token, event)}
+                    className="cursor-pointer rounded bg-indigo-100 px-1 font-semibold text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300"
                   >
-                    <WordComponent key={`${wordComponentKey}-${index}`} word={word} onFinish={onFinish} variant="inline" />
-                  </span>
+                    {token}
+                  </strong>
                 )
               }
-
-              const isDone = index < activeIndex
-
-              const token = unitWords[index] ?? ''
 
               return (
                 <strong
@@ -138,7 +141,7 @@ export default function MarkdownUnit({ word, onFinish, wordComponentKey }: Markd
         </div>
 
         {state?.isTransVisible !== false && translationLine && (
-          <p className="mt-3 border-t border-indigo-50 pt-2 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+          <p className="mt-2 shrink-0 border-t border-indigo-50 pt-2 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
             {translationLine.replace(/^\/\/\s?/, '')}
           </p>
         )}

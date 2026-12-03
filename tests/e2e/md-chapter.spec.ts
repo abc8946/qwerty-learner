@@ -28,7 +28,7 @@ test.describe('MD 章节分页', () => {
     await page.getByRole('button', { name: /第 1 章/ }).click()
     await page.getByRole('option', { name: /第 2 章/ }).click()
     await expect(page.getByRole('button', { name: /第 2 章/ })).toBeVisible()
-    await expect(page.getByText('word21')).toBeVisible()
+    await expect(page.getByTitle('查词：word21')).toBeVisible()
 
     await page.goto('/markdown')
     await page.locator('li').filter({ hasText: '章节分页测试' }).first().getByRole('button', { name: '开始练习' }).click()

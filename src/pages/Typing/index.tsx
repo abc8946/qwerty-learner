@@ -205,9 +205,9 @@ const App: React.FC = () => {
             </button>
           </Tooltip>
         </Header>
-        <div className="container mx-auto flex h-full flex-1 flex-col items-center justify-center pb-5">
-          <div className="container relative mx-auto flex h-full flex-col items-center">
-            <div className="container flex flex-grow items-center justify-center">
+        <div className="container mx-auto flex h-full flex-1 flex-col items-center justify-center overflow-hidden pb-5">
+          <div className="container relative mx-auto flex h-full min-h-0 flex-col items-center overflow-hidden">
+            <div className="container flex min-h-0 flex-grow items-center justify-center overflow-hidden">
               {isLoading ? (
                 <div className="flex flex-col items-center justify-center ">
                   <div

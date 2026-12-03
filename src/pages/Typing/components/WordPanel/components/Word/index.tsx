@@ -778,6 +778,9 @@ export default function WordComponent({
                   autoPlay={state.isTyping}
                   ref={wordPronunciationIconRef}
                   className="h-full w-full"
+                  onStart={handleWordAudioStart}
+                  onEnd={handleWordAudioEnd}
+                  onError={handleWordAudioError}
                 />
               </Tooltip>
             </div>
@@ -792,6 +795,11 @@ export default function WordComponent({
         title="请关闭输入法"
         description="这次输入已忽略，不计错，练习也不会暂停。"
       />
+      {waitingForSpeech && (
+        <span className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
+          朗读中… 按 \ 跳过
+        </span>
+      )}
     </>
   )
 }

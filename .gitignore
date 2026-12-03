@@ -42,3 +42,6 @@ playwright-report
 
 # generated validation artifacts
 /tmp/
+
+# local debug scripts
+.debug-*

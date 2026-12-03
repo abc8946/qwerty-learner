@@ -58,11 +58,14 @@ export default function WordComponent({
   word,
   onFinish,
   variant = 'default',
+  fontScale = 1,
 }: {
   word: Word
   onFinish: () => void
   /** inline 用于 Markdown 单元内的嵌入式练习 */
   variant?: 'default' | 'inline'
+  /** 在设置字号基础上的缩放，默认 1 */
+  fontScale?: number
 }) {
   const isInline = variant === 'inline'
   const inlineInputMode = isInline ? (isImeText(word.name) ? 'textarea' : 'keyboard') : undefined
@@ -713,6 +716,7 @@ export default function WordComponent({
         visible={getLetterVisible(index)}
         state={wordState.letterStates[index]}
         inheritFontSize={isInline}
+        fontScale={fontScale}
       />
     )
   })
@@ -771,7 +775,7 @@ export default function WordComponent({
       <InputHandler updateInput={handleUpdateInput} onImeText={showImeTipForAWhile} force={inlineInputMode} />
       <div
         lang={currentLanguageCategory !== 'code' ? currentLanguageCategory : 'en'}
-        className="flex flex-col items-center justify-center pb-1 pt-4"
+        className="flex flex-col items-center justify-center pb-0 pt-1"
       >
         {['romaji', 'hapin'].includes(currentLanguage) && word.notation && <Notation notation={word.notation} />}
         <div

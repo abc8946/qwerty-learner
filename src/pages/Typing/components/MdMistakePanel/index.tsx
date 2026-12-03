@@ -168,7 +168,7 @@ export default function MdMistakePanel() {
   const isActive = (section: 'add' | 'rm', index: number) => selection?.section === section && selection.index === index
 
   return (
-    <div className="fixed bottom-6 right-6 z-30 w-64 rounded-xl border border-gray-200 bg-white/95 p-3 text-xs shadow-xl backdrop-blur dark:border-gray-600 dark:bg-gray-800/95">
+    <div className="fixed bottom-[76px] right-6 z-30 w-64 rounded-xl border border-gray-200 bg-white/95 p-3 text-xs shadow-xl backdrop-blur dark:border-gray-600 dark:bg-gray-800/95">
       <div className="customized-scrollbar max-h-[60vh] overflow-y-auto">
         {addDisplay.length > 0 && (
           <ul className="space-y-1">
@@ -244,40 +244,46 @@ export default function MdMistakePanel() {
         )}
       </div>
 
-      <div className="mt-2 flex items-center justify-center gap-3 border-t border-gray-100 pt-2 dark:border-gray-700">
-        <label className="flex min-w-0 max-w-[108px] flex-1 cursor-pointer items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 dark:border-gray-600">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px] bg-indigo-500 dark:bg-indigo-400" />
-          <select
-            aria-label="选择加入列表"
-            value={correctTargetListId === null ? 'default' : String(correctTargetListId)}
-            onChange={(event) => handleAddTarget(event.target.value === 'default' ? null : Number(event.target.value))}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[10px] leading-4 text-gray-600 outline-none dark:text-gray-300"
-          >
-            <option value="default">默认（同错题本）</option>
-            <option value={0}>错题本</option>
-            {lists.map((list) => (
-              <option key={list.id} value={list.id}>
-                {list.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-w-0 max-w-[108px] flex-1 cursor-pointer items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 dark:border-gray-600">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px] bg-red-500 dark:bg-red-400" />
-          <select
-            aria-label="选择错题本列表"
-            value={targetListId}
-            onChange={(event) => handleRmTarget(Number(event.target.value))}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[10px] leading-4 text-gray-600 outline-none dark:text-gray-300"
-          >
-            <option value={0}>错题本</option>
-            {lists.map((list) => (
-              <option key={list.id} value={list.id}>
-                {list.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="mt-2 grid grid-cols-2 gap-3 border-t border-gray-100 pt-2 dark:border-gray-700">
+        <div className="min-w-0">
+          <label className="flex w-full max-w-[108px] cursor-pointer items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 dark:border-gray-600">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px] bg-indigo-500 dark:bg-indigo-400" />
+            <select
+              aria-label="选择加入列表"
+              value={correctTargetListId === null ? 'default' : String(correctTargetListId)}
+              onChange={(event) => handleAddTarget(event.target.value === 'default' ? null : Number(event.target.value))}
+              className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[10px] leading-4 text-gray-600 outline-none dark:text-gray-300"
+            >
+              <option value="default">默认（同错题本）</option>
+              <option value={0}>错题本</option>
+              {lists.map((list) => (
+                <option key={list.id} value={list.id}>
+                  {list.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="mt-1 text-[10px] leading-3 text-gray-400">↑ 选正确词，↓/Enter 加入；默认同错题本</p>
+        </div>
+        <div className="min-w-0">
+          <label className="flex w-full max-w-[108px] cursor-pointer items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 dark:border-gray-600">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-[2px] bg-red-500 dark:bg-red-400" />
+            <select
+              aria-label="选择错题本列表"
+              value={targetListId}
+              onChange={(event) => handleRmTarget(Number(event.target.value))}
+              className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[10px] leading-4 text-gray-600 outline-none dark:text-gray-300"
+            >
+              <option value={0}>错题本</option>
+              {lists.map((list) => (
+                <option key={list.id} value={list.id}>
+                  {list.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="mt-1 text-[10px] leading-3 text-gray-400">↓ 选错题，↑/Enter 验证撤销；切换清空候选</p>
+        </div>
       </div>
 
       {notice && <p className="mt-2 text-[11px] text-indigo-500">{notice}</p>}

@@ -64,7 +64,8 @@ export function useWordList(): UseWordListResult {
   const words: WordWithIndex[] = useMemo(() => {
     if (isMarkdownPractice) {
       const pageUnits = (markdownUnits ?? []).slice(currentChapter * MD_CHAPTER_LENGTH, (currentChapter + 1) * MD_CHAPTER_LENGTH)
-      return buildMarkdownWords(pageUnits)
+      const dictByName = wordList ? new Map(wordList.map((word) => [word.name.toLowerCase(), word])) : undefined
+      return buildMarkdownWords(pageUnits, dictByName)
     }
 
     let newWords: Word[]
@@ -99,8 +100,8 @@ export function useWordList(): UseWordListResult {
   return { words, isLoading: isMarkdownPractice ? markdownUnits === undefined : isLoading, error }
 }
 
-/** 把 Markdown 单元里的加粗词拍平成现有的章节单词结构 */
-function buildMarkdownWords(units: IMarkdownUnit[]): WordWithIndex[] {
+/** 把 Markdown 单元里的加粗词拍平成现有的章节单词结构；音标从当前词典补齐，释义保持为空 */
+function buildMarkdownWords(units: IMarkdownUnit[], dictByName?: Map<string, Word>): WordWithIndex[] {
   const words: WordWithIndex[] = []
 
   for (const unit of units) {
@@ -115,7 +116,15 @@ function buildMarkdownWords(units: IMarkdownUnit[]): WordWithIndex[] {
         unitSource: unit.source,
         unitWords: practiceWords,
       }
-      words.push({ name: text, trans: [], usphone: '', ukphone: '', index: words.length, markdown })
+      const dictWord = dictByName?.get(text.toLowerCase())
+      words.push({
+        name: text,
+        trans: [],
+        usphone: dictWord?.usphone ?? '',
+        ukphone: dictWord?.ukphone ?? '',
+        index: words.length,
+        markdown,
+      })
     })
   }
 

@@ -162,7 +162,7 @@ export default function WordPanel() {
           )}
         </div>
 
-        <div className="relative flex h-[50%] w-full shrink-0 items-end justify-center px-12 pb-[4%]">
+        <div className="relative flex h-[50%] w-full shrink-0 flex-col items-center justify-end px-12 pb-[2%]">
           {!state.isTyping && (
             <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-sm">
               <p className="w-full select-none text-center text-xl text-gray-600 dark:text-gray-50">
@@ -170,7 +170,13 @@ export default function WordPanel() {
               </p>
             </div>
           )}
-          <WordComponent word={currentWord} onFinish={onFinish} key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`} />
+          <WordComponent
+            word={currentWord}
+            onFinish={onFinish}
+            fontScale={1.1}
+            key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
+          />
+          {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-col items-center">

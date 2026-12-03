@@ -8,6 +8,7 @@
  *
  * 这里只做纯字符串处理，不依赖任何 markdown 库，方便单独测试。
  */
+import { splitSentences } from '../../core/practice/sentence'
 
 /** 占位符包裹符：用私有区字符，避免与用户文本冲突 */
 export const PLACEHOLDER_START = '\uE000'
@@ -222,4 +223,57 @@ export function buildSinglePracticeWordSource(source: string, targetIndex: numbe
 
   result += renderSource.slice(lastIndex)
   return result
+}
+/** 单元最后一行如果是 // 开头的翻译行，返回去掉该行的 body 与翻译行 */
+export function splitUnitTranslation(source: string): { body: string; translationLine: string | null } {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  let lastIndex = -1
+  for (let index = lines.length - 1; index >= 0; index -= 1) {
+    if (lines[index].trim().length > 0) {
+      lastIndex = index
+      break
+    }
+  }
+
+  if (lastIndex < 0 || !lines[lastIndex].trimStart().startsWith('//')) {
+    return { body: source, translationLine: null }
+  }
+
+  const translationLine = lines[lastIndex]
+  const body = [...lines.slice(0, lastIndex), ...lines.slice(lastIndex + 1)].join('\n')
+  return { body, translationLine }
+}
+
+function stripMarkdownForSpeech(input: string): string {
+  return input
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*+>]\s+/gm, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * 取目标词所在的那一句（排除最后一行 // 翻译），用于朗读。
+ * 多句单元只读目标句；找不到目标占位符时退回第一句。
+ */
+export function buildTargetSentenceSpeech(source: string, targetIndex: number): string | null {
+  const { body } = splitUnitTranslation(source)
+  const { words, renderSource } = extractPracticeWords(body)
+  if (words.length === 0) return null
+
+  const targetPlaceholder = placeholderOf(targetIndex)
+  const sentences = splitSentences(renderSource)
+  const targetSentence = sentences.find((sentence) => sentence.includes(targetPlaceholder)) ?? sentences[0] ?? renderSource
+
+  let plain = targetSentence
+  words.forEach((word, index) => {
+    plain = plain.split(placeholderOf(index)).join(word)
+  })
+
+  const speech = stripMarkdownForSpeech(plain)
+  return speech.length > 0 ? speech : null
 }

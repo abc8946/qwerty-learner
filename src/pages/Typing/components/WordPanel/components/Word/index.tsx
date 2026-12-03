@@ -31,6 +31,7 @@ import {
   mdRecentMistakesAtom,
   mdVerifyAtom,
   pronunciationIsOpenAtom,
+  readingConfigAtom,
   typingRecentMistakesAtom,
   typingUndoNoticeAtom,
   typingVerifyAtom,
@@ -41,7 +42,7 @@ import type { MarkdownWordMeta, Word } from '@/typings'
 import { CTRL, getUTCUnixTimestamp, getUtcStringForMixpanel, isImeText, straightenQuotes } from '@/utils'
 import { db, useSaveWordRecord } from '@/utils/db'
 import { captureMistakeContent, getOrCreateWordListByName, removeWordFromWordList } from '@/utils/db/word-list'
-import { buildSinglePracticeWordSource } from '@/utils/markdown/parser'
+import { buildSinglePracticeWordSource, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -81,7 +82,7 @@ export default function WordComponent({
   const setTypingUndoNotice = useSetAtom(typingUndoNoticeAtom)
   const wrongWordsPracticeConfig = useAtomValue(wrongWordsPracticeConfigAtom)
   const dictLookup = useDictLookup()
-  const { speakChunks } = useChunkedSpeech()
+  const { speakChunks, cancel: cancelSpeech } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
   const isIgnoreCase = useAtomValue(isIgnoreCaseAtom)
   const isShowAnswerOnHover = useAtomValue(isShowAnswerOnHoverAtom)
@@ -92,15 +93,74 @@ export default function WordComponent({
   const [isHoveringWord, setIsHoveringWord] = useState(false)
   const currentLanguage = useAtomValue(currentDictInfoAtom).language
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
+  const readingConfig = useAtomValue(readingConfigAtom)
 
-  // MD 单词发音结束后，把所在的句子也读一遍（帮助记忆语境）
-  const handleWordAudioEnd = useCallback(() => {
+  const sentenceFallbackRef = useRef<number>()
+  const wordAudioStartedRef = useRef(false)
+
+  // MD 朗读：单词结束后读目标词所在句（不读最后一行 // 翻译）
+  const speakTargetSentence = useCallback(() => {
     const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
     if (!markdown) return
-    const sentence = markdown.unitSource.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
+    const sentence = buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex)
     if (!sentence) return
-    speakChunks([sentence], { lang: currentLanguage === 'en' ? 'en-US' : 'en-US', rate: 1 })
-  }, [currentLanguage, speakChunks, word])
+    speakChunks([sentence], {
+      voiceURI: readingConfig.voiceURI,
+      rate: readingConfig.rate,
+      volume: readingConfig.volume,
+      lang: 'en-US',
+    })
+  }, [readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, word])
+
+  const clearSentenceFallback = useCallback(() => {
+    window.clearTimeout(sentenceFallbackRef.current)
+  }, [])
+
+  const handleWordAudioStart = useCallback(() => {
+    wordAudioStartedRef.current = true
+    clearSentenceFallback()
+    // 单词音频开始后若迟迟不结束（加载/播放异常），仍然读句子
+    sentenceFallbackRef.current = window.setTimeout(() => speakTargetSentence(), 2500)
+  }, [clearSentenceFallback, speakTargetSentence])
+
+  const handleWordAudioEnd = useCallback(() => {
+    clearSentenceFallback()
+    speakTargetSentence()
+  }, [clearSentenceFallback, speakTargetSentence])
+
+  const handleWordAudioError = useCallback(() => {
+    clearSentenceFallback()
+    speakTargetSentence()
+  }, [clearSentenceFallback, speakTargetSentence])
+
+  // 单词音频连“开始”都没发生（自动播放被拦截/加载失败）时，3 秒后仍然读句子
+  const speakTargetSentenceRef = useRef(speakTargetSentence)
+  speakTargetSentenceRef.current = speakTargetSentence
+
+  useEffect(() => {
+    wordAudioStartedRef.current = false
+    if (!isMarkdownPractice || !pronunciationIsOpen || !state.isTyping) return
+
+    const timer = window.setTimeout(() => {
+      if (!wordAudioStartedRef.current) speakTargetSentenceRef.current()
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [isMarkdownPractice, pronunciationIsOpen, state.isTyping, word])
+
+  // 切换单词/卸载：取消上一句的朗读
+  useEffect(() => {
+    return () => {
+      clearSentenceFallback()
+      cancelSpeech()
+    }
+  }, [cancelSpeech, clearSentenceFallback])
+
+  // 暂停或关闭发音：取消句子朗读（单词音频由图标自身的 autoPlay 停止）
+  useEffect(() => {
+    if (state.isTyping && pronunciationIsOpen) return
+    clearSentenceFallback()
+    cancelSpeech()
+  }, [cancelSpeech, clearSentenceFallback, pronunciationIsOpen, state.isTyping])
   const currentChapter = useAtomValue(currentChapterAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
 
@@ -573,7 +633,10 @@ export default function WordComponent({
                 lang={currentLanguage}
                 ref={wordPronunciationIconRef}
                 className="h-3.5 w-3.5"
+                autoPlay={isMarkdownPractice && pronunciationIsOpen && state.isTyping}
+                onStart={handleWordAudioStart}
                 onEnd={handleWordAudioEnd}
+                onError={handleWordAudioError}
               />
             </span>
           )}

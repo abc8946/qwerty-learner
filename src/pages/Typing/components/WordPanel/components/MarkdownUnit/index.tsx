@@ -3,6 +3,7 @@ import MarkdownRenderer from '@/components/MarkdownRenderer'
 import { useDictLookup } from '@/hooks/useDictLookup'
 import { TypingContext } from '@/pages/Typing/store'
 import type { WordWithIndex } from '@/typings'
+import { splitUnitTranslation } from '@/utils/markdown/parser'
 import { useContext } from 'react'
 
 type MarkdownUnitProps = {
@@ -20,6 +21,7 @@ export default function MarkdownUnit({ word, onFinish, wordComponentKey }: Markd
   const { state } = useContext(TypingContext) ?? {}
   const dictLookup = useDictLookup()
   const markdown = word.markdown
+  const { body, translationLine } = splitUnitTranslation(markdown?.unitSource ?? '')
   const activeIndex = markdown?.boldIndex ?? 0
   const unitWords = markdown?.unitWords ?? []
   const unitStartWordIndex = word.index - activeIndex
@@ -33,7 +35,7 @@ export default function MarkdownUnit({ word, onFinish, wordComponentKey }: Markd
     <div className="flex w-full justify-center">
       <div className="customized-scrollbar max-h-[54vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-indigo-100 bg-white/80 px-6 py-5 text-left shadow-sm dark:border-gray-700 dark:bg-gray-800/70">
         <MarkdownRenderer
-          source={markdown?.unitSource ?? ''}
+          source={body}
           renderKey={`${markdown?.unitIndex ?? 0}-${activeIndex}`}
           renderToken={(index) => {
             if (index === activeIndex) {
@@ -70,6 +72,12 @@ export default function MarkdownUnit({ word, onFinish, wordComponentKey }: Markd
             )
           }}
         />
+
+        {state?.isTransVisible !== false && translationLine && (
+          <p className="mt-3 border-t border-indigo-50 pt-2 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
+            {translationLine.replace(/^\/\/\s?/, '')}
+          </p>
+        )}
       </div>
     </div>
   )

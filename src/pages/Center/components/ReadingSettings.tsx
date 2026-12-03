@@ -9,8 +9,8 @@ import { Fragment } from 'react'
 
 const SAMPLE = 'The quick brown fox jumps over the lazy dog.'
 
-/** 长文本朗读设置：语音 / 语速 / 音量 / 跟随输入（全部持久化） */
-export default function ReadingSettings() {
+/** 朗读设置：语音 / 语速 / 音量（长文本与 MD 共用） */
+export default function ReadingSettings({ hideAutoRead = false }: { hideAutoRead?: boolean }) {
   const [config, setConfig] = useAtom(readingConfigAtom)
   const voices = useSpeechVoices()
   const { speakChunks, cancel } = useChunkedSpeech()
@@ -59,25 +59,29 @@ export default function ReadingSettings() {
         <Popover.Panel className="absolute right-0 top-full z-30 mt-2 w-72 rounded-xl border border-gray-100 bg-white p-4 text-left shadow-xl dark:border-gray-700 dark:bg-gray-800">
           <p className="mb-3 text-xs font-medium text-gray-600 dark:text-gray-300">朗读设置</p>
 
-          <label className="mb-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            自动朗读
-            <input
-              type="checkbox"
-              checked={config.autoRead}
-              onChange={(event) => update({ autoRead: event.target.checked })}
-              className="h-4 w-4 accent-indigo-500"
-            />
-          </label>
+          {!hideAutoRead && (
+            <>
+              <label className="mb-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                自动朗读
+                <input
+                  type="checkbox"
+                  checked={config.autoRead}
+                  onChange={(event) => update({ autoRead: event.target.checked })}
+                  className="h-4 w-4 accent-indigo-500"
+                />
+              </label>
 
-          <label className="mb-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-            跟随输入
-            <input
-              type="checkbox"
-              checked={config.followInput}
-              onChange={(event) => update({ followInput: event.target.checked })}
-              className="h-4 w-4 accent-indigo-500"
-            />
-          </label>
+              <label className="mb-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                跟随输入
+                <input
+                  type="checkbox"
+                  checked={config.followInput}
+                  onChange={(event) => update({ followInput: event.target.checked })}
+                  className="h-4 w-4 accent-indigo-500"
+                />
+              </label>
+            </>
+          )}
 
           <label className="mb-1 block text-xs text-gray-500 dark:text-gray-400">语音</label>
           <select

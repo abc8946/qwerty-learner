@@ -16,6 +16,7 @@ import { TypingContext, TypingStateActionType, initialState, typingReducer } fro
 import { DonateCard } from '@/components/DonateCard'
 import Header from '@/components/Header'
 import Tooltip from '@/components/Tooltip'
+import ReadingSettings from '@/pages/Center/components/ReadingSettings'
 import { idDictionaryMap } from '@/resources/dictionary'
 import {
   currentChapterAtom,
@@ -178,6 +179,7 @@ const App: React.FC = () => {
         <Header>
           <DictChapterButton />
           <PronunciationSwitcher />
+          {isMarkdownPractice && <ReadingSettings hideAutoRead />}
           <Switcher />
           <StartButton isLoading={isLoading} />
           <WrongWordsPractice />

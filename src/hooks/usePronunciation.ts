@@ -61,9 +61,19 @@ export function generateWordSoundSrc(word: string, pronunciation: Exclude<Pronun
   }
 }
 
-export default function usePronunciationSound(word: string, isLoop?: boolean, onEnd?: () => void) {
+export default function usePronunciationSound(
+  word: string,
+  isLoop?: boolean,
+  onEnd?: () => void,
+  onStart?: () => void,
+  onError?: () => void,
+) {
   const onEndRef = useRef(onEnd)
   onEndRef.current = onEnd
+  const onStartRef = useRef(onStart)
+  onStartRef.current = onStart
+  const onErrorRef = useRef(onError)
+  onErrorRef.current = onError
   const pronunciationConfig = useAtomValue(pronunciationConfigAtom)
   const loop = useMemo(() => (typeof isLoop === 'boolean' ? isLoop : pronunciationConfig.isLoop), [isLoop, pronunciationConfig.isLoop])
   const [isPlaying, setIsPlaying] = useState(false)
@@ -86,7 +96,12 @@ export default function usePronunciationSound(word: string, isLoop?: boolean, on
     if (!sound) return
     const unListens: Array<() => void> = []
 
-    unListens.push(addHowlListener(sound, 'play', () => setIsPlaying(true)))
+    unListens.push(
+      addHowlListener(sound, 'play', () => {
+        setIsPlaying(true)
+        onStartRef.current?.()
+      }),
+    )
     unListens.push(
       addHowlListener(sound, 'end', () => {
         setIsPlaying(false)
@@ -94,7 +109,12 @@ export default function usePronunciationSound(word: string, isLoop?: boolean, on
       }),
     )
     unListens.push(addHowlListener(sound, 'pause', () => setIsPlaying(false)))
-    unListens.push(addHowlListener(sound, 'playerror', () => setIsPlaying(false)))
+    unListens.push(
+      addHowlListener(sound, 'playerror', () => {
+        setIsPlaying(false)
+        onErrorRef.current?.()
+      }),
+    )
 
     return () => {
       setIsPlaying(false)

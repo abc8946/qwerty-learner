@@ -80,4 +80,25 @@ test.describe('提示词库与列表导出', () => {
       .sort()
     expect(lines).toEqual(['abandon', 'apple'])
   })
+  test('复制失败时提示并选中文本，允许手动复制', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async () => {
+            throw new Error('clipboard denied')
+          },
+        },
+        configurable: true,
+      })
+      Object.defineProperty(document, 'execCommand', { value: () => false, configurable: true })
+    })
+
+    await page.goto('/center')
+    await page.getByRole('button', { name: '常用提示词' }).click()
+    await page.getByRole('button', { name: '复制', exact: true }).first().click()
+
+    await expect(page.getByText(/复制失败/).first()).toBeVisible()
+    const selected = await page.evaluate(() => window.getSelection()?.toString() ?? '')
+    expect(selected).toContain('你是英语学习助手')
+  })
 })

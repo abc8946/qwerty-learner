@@ -4,13 +4,45 @@ import classNames from 'classnames'
 import { Check, Copy, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-async function copyText(text: string): Promise<boolean> {
+/** 兜底复制：非安全上下文（如局域网 http）下 navigator.clipboard 不可用 */
+function fallbackCopy(text: string): boolean {
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.position = 'fixed'
+  textarea.style.top = '0'
+  textarea.style.left = '0'
+  textarea.style.width = '1px'
+  textarea.style.height = '1px'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+
+  textarea.focus()
+  textarea.select()
+
+  let ok = false
   try {
-    await navigator.clipboard.writeText(text)
-    return true
+    ok = document.execCommand('copy')
   } catch {
-    return false
+    ok = false
   }
+
+  document.body.removeChild(textarea)
+  return ok
+}
+
+async function copyText(text: string): Promise<boolean> {
+  // Chromium / Edge 在 localhost 或 HTTPS 下才有 clipboard API；
+  // Mac 上用局域网 IP 访问时可能没有这个 API，或权限被拒。
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // 继续走 execCommand 兜底
+    }
+  }
+  return fallbackCopy(text)
 }
 
 /**
@@ -19,7 +51,9 @@ async function copyText(text: string): Promise<boolean> {
  */
 export default function PromptLibraryPanel() {
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [failedId, setFailedId] = useState<string | null>(null)
   const timerRef = useRef<number>()
+  const preRefs = useRef<Record<string, HTMLPreElement | null>>({})
 
   useEffect(() => {
     return () => window.clearTimeout(timerRef.current)
@@ -27,10 +61,28 @@ export default function PromptLibraryPanel() {
 
   const handleCopy = useCallback((prompt: PromptItem) => {
     void copyText(prompt.prompt).then((ok) => {
-      if (!ok) return
-      setCopiedId(prompt.id)
       window.clearTimeout(timerRef.current)
-      timerRef.current = window.setTimeout(() => setCopiedId(null), 2000)
+
+      if (ok) {
+        setFailedId(null)
+        setCopiedId(prompt.id)
+        timerRef.current = window.setTimeout(() => setCopiedId(null), 2000)
+        return
+      }
+
+      // 复制失败：选中提示词文本，让用户可以直接 ⌘C / Ctrl+C
+      setCopiedId(null)
+      setFailedId(prompt.id)
+      timerRef.current = window.setTimeout(() => setFailedId(null), 5000)
+
+      const pre = preRefs.current[prompt.id]
+      if (pre) {
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        const range = document.createRange()
+        range.selectNodeContents(pre)
+        selection?.addRange(range)
+      }
     })
   }, [])
 
@@ -78,9 +130,18 @@ export default function PromptLibraryPanel() {
             ))}
           </div>
 
-          <pre className="customized-scrollbar mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs leading-5 text-gray-600 dark:bg-gray-900 dark:text-gray-300">
+          <pre
+            ref={(node) => {
+              preRefs.current[prompt.id] = node
+            }}
+            className="customized-scrollbar allow-select mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs leading-5 text-gray-600 dark:bg-gray-900 dark:text-gray-300"
+          >
             {prompt.prompt}
           </pre>
+
+          {failedId === prompt.id && (
+            <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-300">复制失败：已选中提示词文本，请按 ⌘C / Ctrl+C 手动复制。</p>
+          )}
         </div>
       ))}
     </div>

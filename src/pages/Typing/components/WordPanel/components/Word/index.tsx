@@ -29,6 +29,7 @@ import {
   mdLeadMsAtom,
   mdMistakeNoticeAtom,
   mdMistakeTargetListAtom,
+  mdRecentCorrectAtom,
   mdRecentMistakesAtom,
   mdVerifyAtom,
   mdWaitSentenceAtom,
@@ -78,6 +79,7 @@ export default function WordComponent({
   const typingVerify = useAtomValue(typingVerifyAtom)
   const listPractice = useAtomValue(listPracticeAtom)
   const setMdRecentMistakes = useSetAtom(mdRecentMistakesAtom)
+  const setMdRecentCorrect = useSetAtom(mdRecentCorrectAtom)
   const setMdVerify = useSetAtom(mdVerifyAtom)
   const setMdMistakeNotice = useSetAtom(mdMistakeNoticeAtom)
   const setTypingRecentMistakes = useSetAtom(typingRecentMistakesAtom)
@@ -654,6 +656,25 @@ export default function WordComponent({
         rusty: next.rusty,
         lastPracticedAt: now,
       })
+    }
+
+    // 零错误完成的 MD 词进入「最近正确」，供手动加入列表
+    if (isMarkdownPractice) {
+      const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
+      if (wordState.wrongCount === 0 && markdown) {
+        setMdRecentCorrect((old) =>
+          [
+            {
+              word: word.name,
+              index: state.chapterData.index,
+              unitSource: markdown.unitSource,
+              boldIndex: markdown.boldIndex,
+              time: Date.now(),
+            },
+            ...old,
+          ].slice(0, 5),
+        )
+      }
     }
 
     dispatch({ type: TypingStateActionType.SET_IS_SAVING_RECORD, payload: false })

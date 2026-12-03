@@ -1,6 +1,6 @@
 # Phase 5：撤销面板键盘化、最近正确 → 列表、提示词动态化
 
-> 状态：方案已确认，待开发。
+> 状态：**已实现**（2026-12-04）。
 > 基线：`master` = `5357b3f`（tag `v4` 之后的 Phase A/B + 响应式修复）。
 > 本轮只做 MD；typing 的同类能力后续再整理。
 
@@ -198,3 +198,14 @@ order: 10
 - 正确词加入不写 wordRecords、不改等级；
 - 提示词新增/删除只动 `public/prompts`；
 - `tsc`/build/unit/e2e/eslint 全绿。
+
+---
+
+## 9. 实现记录（2026-12-04）
+
+- 面板：`MdMistakePanel` 双区域 + `list add` / `list rm`；键盘状态机抽成 `keyboard.ts` 纯函数，单测覆盖 `tests/unit/panel-keyboard.spec.ts`；
+- 最近正确：`mdRecentCorrectAtom`；Word 零错误完成时写入；
+- `mdCorrectTargetListAtom` 的 `null` = 跟随错题本；`list rm` 切换清空 `mdRecentMistakesAtom`；
+- 提示词：`public/prompts/*.txt` + `public/prompts/index.json`；`prompt-loader.ts` 运行时 fetch；`prompts.ts` 只保留 parser；单测读文件校验；
+- e2e：`md-panel-keyboard.spec.ts`（加入/撤销/切换清空），提示词 e2e 保持；
+- 结果：tsc 0、build 通过、单测 77、e2e 60、eslint 0 error。

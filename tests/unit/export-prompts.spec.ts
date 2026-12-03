@@ -1,7 +1,9 @@
-import { PROMPTS } from '../../src/pages/Center/prompts'
+import { parsePromptFile } from '../../src/pages/Center/prompts'
 import type { IWordListItem } from '../../src/utils/db/word-list'
 import { buildListExport } from '../../src/utils/export/list-export'
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 const items: IWordListItem[] = [
   {
@@ -24,6 +26,20 @@ const items: IWordListItem[] = [
 ]
 
 const fixedNow = new Date('2026-11-29T00:00:00Z')
+
+function loadPrompts() {
+  const promptsDir = resolve(process.cwd(), 'public/prompts')
+  const index = JSON.parse(readFileSync(join(promptsDir, 'index.json'), 'utf8')) as string[] | { prompts: string[] }
+  const files = Array.isArray(index) ? index : index.prompts
+  return {
+    files,
+    prompts: files.map((file) => {
+      const parsed = parsePromptFile(file.replace(/\.txt$/i, ''), readFileSync(join(promptsDir, file), 'utf8'))
+      expect(parsed).not.toBeNull()
+      return parsed!
+    }),
+  }
+}
 
 test.describe('buildListExport', () => {
   test('Markdown：每词一个单元，句子原样保留', () => {
@@ -68,37 +84,36 @@ test.describe('buildListExport', () => {
   })
 })
 
-test.describe('PROMPTS', () => {
-  test('每个提示词都有内容与占位符', () => {
-    expect(PROMPTS.length).toBeGreaterThanOrEqual(4)
-    for (const prompt of PROMPTS) {
+test.describe('提示词 txt 目录', () => {
+  test('每个提示词都有 frontmatter、内容与占位符', () => {
+    const { files, prompts } = loadPrompts()
+    expect(files.length).toBeGreaterThanOrEqual(7)
+    expect(new Set(prompts.map((prompt) => prompt.id)).size).toBe(prompts.length)
+
+    for (const prompt of prompts) {
       expect(prompt.title.length).toBeGreaterThan(0)
       expect(prompt.description.length).toBeGreaterThan(0)
       expect(prompt.prompt.length).toBeGreaterThan(100)
       expect(prompt.prompt).toContain('【')
+      expect(prompt.tags.length).toBeGreaterThan(0)
+      expect(prompt.order).toBeGreaterThan(0)
     }
   })
 
   test('包含应用支持的格式约定', () => {
-    const word = PROMPTS.find((prompt) => prompt.id === 'word-list-md')
-    expect(word?.prompt).toContain('**')
+    const { prompts } = loadPrompts()
+    const find = (id: string) => prompts.find((prompt) => prompt.id === id)
 
-    const article = PROMPTS.find((prompt) => prompt.id === 'article-md')
-    expect(article?.prompt).toContain('//')
-
-    const projection = PROMPTS.find((prompt) => prompt.id === 'mistakes-projection')
-    expect(projection?.prompt).toContain('覆盖检查')
-
-    const noExample = PROMPTS.find((prompt) => prompt.id === 'no-example-sentences')
-    expect(noExample?.prompt).toContain('**')
-    expect(noExample?.prompt).toContain('//')
-    expect(noExample?.prompt).toContain('---')
-
-    const wildcard = PROMPTS.find((prompt) => prompt.id === 'wildcard-patterns')
-    expect(wildcard?.prompt).toContain('as + adj/adv + as')
-    expect(wildcard?.prompt).toContain('as well as')
-    expect(wildcard?.prompt).toContain('第一轮')
-    expect(wildcard?.prompt).toContain('需要你确认')
-    expect(wildcard?.prompt).toContain('【')
+    expect(find('word-list-md')?.prompt).toContain('**')
+    expect(find('article-md')?.prompt).toContain('//')
+    expect(find('mistakes-projection')?.prompt).toContain('覆盖检查')
+    expect(find('no-example-sentences')?.prompt).toContain('**')
+    expect(find('no-example-sentences')?.prompt).toContain('//')
+    expect(find('no-example-sentences')?.prompt).toContain('---')
+    expect(find('wildcard-patterns')?.prompt).toContain('as + adj/adv + as')
+    expect(find('wildcard-patterns')?.prompt).toContain('as well as')
+    expect(find('wildcard-patterns')?.prompt).toContain('第一轮')
+    expect(find('wildcard-patterns')?.prompt).toContain('需要你确认')
+    expect(find('wildcard-patterns')?.prompt).toContain('【')
   })
 })

@@ -1,4 +1,4 @@
-import { PROMPTS } from '../prompts'
+import { fetchPrompts } from '../prompt-loader'
 import type { PromptItem } from '../prompts'
 import classNames from 'classnames'
 import { Check, Copy, Sparkles } from 'lucide-react'
@@ -52,12 +52,38 @@ async function copyText(text: string): Promise<boolean> {
 export default function PromptLibraryPanel() {
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [failedId, setFailedId] = useState<string | null>(null)
+  const [prompts, setPrompts] = useState<PromptItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const timerRef = useRef<number>()
   const preRefs = useRef<Record<string, HTMLPreElement | null>>({})
 
   useEffect(() => {
     return () => window.clearTimeout(timerRef.current)
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    setIsLoading(true)
+    setLoadError(null)
+
+    void fetchPrompts()
+      .then((items) => {
+        if (!cancelled) setPrompts(items)
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setLoadError(error instanceof Error ? error.message : '提示词加载失败')
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
 
   const handleCopy = useCallback((prompt: PromptItem) => {
     void copyText(prompt.prompt).then((ok) => {
@@ -97,53 +123,70 @@ export default function PromptLibraryPanel() {
         提示词里的【…】是给你替换的占位符。
       </div>
 
-      {PROMPTS.map((prompt) => (
-        <div key={prompt.id} className="rounded-2xl border border-gray-100 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              <h3 className="text-sm font-medium text-gray-700 dark:text-gray-200">{prompt.title}</h3>
-              <p className="mt-1 text-xs text-gray-400">{prompt.description}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleCopy(prompt)}
-              className={classNames(
-                'flex shrink-0 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs transition-colors',
-                copiedId === prompt.id
-                  ? 'border-green-200 bg-green-50 text-green-600 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300'
-                  : 'border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-500 dark:border-gray-600 dark:text-gray-300',
-              )}
-            >
-              {copiedId === prompt.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedId === prompt.id ? '已复制' : '复制'}
-            </button>
-          </div>
+      {isLoading && <p className="text-sm text-gray-400">提示词加载中…</p>}
 
-          <div className="mt-3 flex flex-wrap gap-1">
-            {prompt.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] text-indigo-500 dark:bg-indigo-900/40 dark:text-indigo-300"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <pre
-            ref={(node) => {
-              preRefs.current[prompt.id] = node
-            }}
-            className="customized-scrollbar allow-select mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs leading-5 text-gray-600 dark:bg-gray-900 dark:text-gray-300"
+      {!isLoading && loadError && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((old) => old + 1)}
+            className="mt-2 rounded border border-amber-300 px-2 py-1 text-xs"
           >
-            {prompt.prompt}
-          </pre>
-
-          {failedId === prompt.id && (
-            <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-300">复制失败：已选中提示词文本，请按 ⌘C / Ctrl+C 手动复制。</p>
-          )}
+            重新加载
+          </button>
         </div>
-      ))}
+      )}
+
+      {!isLoading &&
+        !loadError &&
+        prompts.map((prompt) => (
+          <div key={prompt.id} className="rounded-2xl border border-gray-100 bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm font-medium text-gray-700 dark:text-gray-200">{prompt.title}</h3>
+                <p className="mt-1 text-xs text-gray-400">{prompt.description}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(prompt)}
+                className={classNames(
+                  'flex shrink-0 items-center gap-1 rounded-lg border px-3 py-1.5 text-xs transition-colors',
+                  copiedId === prompt.id
+                    ? 'border-green-200 bg-green-50 text-green-600 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300'
+                    : 'border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-500 dark:border-gray-600 dark:text-gray-300',
+                )}
+              >
+                {copiedId === prompt.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedId === prompt.id ? '已复制' : '复制'}
+              </button>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1">
+              {prompt.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] text-indigo-500 dark:bg-indigo-900/40 dark:text-indigo-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <pre
+              ref={(node) => {
+                preRefs.current[prompt.id] = node
+              }}
+              className="customized-scrollbar allow-select mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs leading-5 text-gray-600 dark:bg-gray-900 dark:text-gray-300"
+            >
+              {prompt.prompt}
+            </pre>
+
+            {failedId === prompt.id && (
+              <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-300">复制失败：已选中提示词文本，请按 ⌘C / Ctrl+C 手动复制。</p>
+            )}
+          </div>
+        ))}
     </div>
   )
 }

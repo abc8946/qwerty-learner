@@ -27,7 +27,7 @@ const captureQuick = async (page: Page) => {
   await page.keyboard.press('x')
   await page.waitForTimeout(450)
   await page.keyboard.type('quick')
-  await expect(page.getByRole('button', { name: '删除错题 quick' })).toBeVisible({ timeout: 5000 })
+  await expect(page.getByRole('button', { name: '撤销 quick' })).toBeVisible({ timeout: 5000 })
 }
 
 const openMistakeList = async (page: Page) => {
@@ -54,7 +54,7 @@ test.describe('MD 错题列表化', () => {
     await importAndStart(page)
     await captureQuick(page)
 
-    await page.getByRole('button', { name: '删除错题 quick' }).click()
+    await page.getByRole('button', { name: '撤销 quick' }).click()
     await expect(page.getByText(/验证中/)).toBeVisible()
     // 等跳转后的单元真正激活 quick 再输入，避免输入落在切换前的词上
     await page.waitForTimeout(400)
@@ -69,7 +69,7 @@ test.describe('MD 错题列表化', () => {
     await importAndStart(page)
     await captureQuick(page)
 
-    await page.getByRole('button', { name: '删除错题 quick' }).click()
+    await page.getByRole('button', { name: '撤销 quick' }).click()
     await expect(page.getByText(/验证中/)).toBeVisible()
     await page.waitForTimeout(400)
 
@@ -87,14 +87,14 @@ test.describe('MD 错题列表化', () => {
 
     // 第一个字符就按空格：不等整词完成，面板应立即出现该错题
     await page.keyboard.press(' ')
-    await expect(page.getByRole('button', { name: '删除错题 quick' })).toBeVisible({ timeout: 5000 })
+    await expect(page.getByRole('button', { name: '撤销 quick' })).toBeVisible({ timeout: 5000 })
 
     // 当前词还没完成也能直接验证：点击删除会重置该词
-    await page.getByRole('button', { name: '删除错题 quick' }).click()
+    await page.getByRole('button', { name: '撤销 quick' }).click()
     await expect(page.getByText(/验证中/)).toBeVisible()
     await page.waitForTimeout(400)
     await page.keyboard.type('quick')
     await expect(page.getByText('已删除「quick」')).toBeVisible()
-    await expect(page.getByRole('button', { name: '删除错题 quick' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: '撤销 quick' })).toHaveCount(0)
   })
 })

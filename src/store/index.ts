@@ -115,6 +115,22 @@ export const mdMistakeNoticeAtom = atom('')
 /** 每次从「最近错题」发起验证时自增，用于强制重置当前词的输入状态 */
 export const mdVerifyNonceAtom = atom(0)
 
+export type MdCorrectItem = {
+  word: string
+  /** 该词在本次练习队列里的 index */
+  index: number
+  /** MD 单元原文与目标词序号，用于生成「只加粗该词」的上下文 */
+  unitSource: string
+  boldIndex: number
+  time: number
+}
+
+/** MD 最近正确（零错误完成）的词，最多 5 条 */
+export const mdRecentCorrectAtom = atom<MdCorrectItem[]>([])
+
+/** 正确词「加入」的目标列表；null 表示跟随错题本（list rm） */
+export const mdCorrectTargetListAtom = atomWithStorage<number | null>('mdCorrectTargetList', null)
+
 /** 长文本朗读配置（持久化到 localStorage 的 readingConfig） */
 export type ReadingConfig = {
   /** 进入句子时是否自动开始朗读第一块 */

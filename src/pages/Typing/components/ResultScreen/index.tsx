@@ -13,6 +13,7 @@ import {
   infoPanelStateAtom,
   isMarkdownPracticeAtom,
   isReviewModeAtom,
+  markdownChapterCountAtom,
   markdownPracticeAtom,
   randomConfigAtom,
   reviewModeInfoAtom,
@@ -48,6 +49,8 @@ const ResultScreen = () => {
   const markdownPractice = useAtomValue(markdownPracticeAtom)
   const setMarkdownPractice = useSetAtom(markdownPracticeAtom)
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
+  const markdownChapterCount = useAtomValue(markdownChapterCountAtom)
+  const isMarkdownLastChapter = currentChapter >= markdownChapterCount - 1
 
   useEffect(() => {
     // tick a zero timer to calc the stats
@@ -164,6 +167,12 @@ const ResultScreen = () => {
     }
   }, [dispatch, isLastChapter, isMarkdownPractice, isReviewMode, setCurrentChapter, setWordDictationConfig])
 
+  const mdNextButtonHandler = useCallback(() => {
+    if (!isMarkdownPractice || isMarkdownLastChapter) return
+    setCurrentChapter((old) => old + 1)
+    dispatch({ type: TypingStateActionType.NEXT_CHAPTER })
+  }, [dispatch, isMarkdownLastChapter, isMarkdownPractice, setCurrentChapter])
+
   const exitButtonHandler = useCallback(() => {
     if (isMarkdownPractice) {
       setMarkdownPractice(null)
@@ -246,7 +255,7 @@ const ResultScreen = () => {
           <div className="my-card fixed flex w-[90vw] max-w-6xl flex-col overflow-hidden rounded-3xl bg-white pb-14 pl-10 pr-5 pt-10 shadow-lg dark:bg-gray-800 md:w-4/5 lg:w-3/5">
             <div className="text-center font-sans text-xl font-normal text-gray-900 dark:text-gray-400 md:text-2xl">
               {isMarkdownPractice && markdownPractice
-                ? markdownPractice.name
+                ? `${markdownPractice.name} 第 ${currentChapter + 1} 章`
                 : `${currentDictInfo.name} ${isReviewMode ? '错题复习' : '第' + (currentChapter + 1) + '章'}`}
             </div>
             <button className="absolute right-7 top-5" onClick={exitButtonHandler}>
@@ -365,6 +374,11 @@ const ResultScreen = () => {
 
               {isMarkdownPractice && (
                 <>
+                  {!isMarkdownLastChapter && (
+                    <button className="my-btn-primary h-12 text-base font-bold" type="button" onClick={mdNextButtonHandler} title="下一章">
+                      下一章
+                    </button>
+                  )}
                   <button
                     className="my-btn-primary h-12 border-2 border-solid border-gray-300 bg-white text-base text-gray-700 dark:border-gray-700 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-700"
                     type="button"

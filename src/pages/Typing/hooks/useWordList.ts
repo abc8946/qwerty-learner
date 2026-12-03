@@ -1,13 +1,13 @@
-import { CHAPTER_LENGTH } from '@/constants'
-import { currentChapterAtom, currentDictInfoAtom, markdownPracticeAtom, reviewModeInfoAtom } from '@/store'
+import { CHAPTER_LENGTH, MD_CHAPTER_LENGTH } from '@/constants'
+import { currentChapterAtom, currentDictInfoAtom, markdownChapterCountAtom, markdownPracticeAtom, reviewModeInfoAtom } from '@/store'
 import type { MarkdownWordMeta, Word, WordWithIndex } from '@/typings/index'
 import { db } from '@/utils/db'
 import type { IMarkdownUnit } from '@/utils/db/markdown-list'
 import { extractPracticeWords } from '@/utils/markdown/parser'
 import { wordListFetcher } from '@/utils/wordListFetcher'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useAtom, useAtomValue } from 'jotai'
-import { useMemo } from 'react'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
+import { useEffect, useMemo } from 'react'
 import useSWR from 'swr'
 
 export type UseWordListResult = {
@@ -26,14 +26,14 @@ export function useWordList(): UseWordListResult {
   const { isReviewMode, reviewRecord } = useAtomValue(reviewModeInfoAtom)
   const markdownPractice = useAtomValue(markdownPracticeAtom)
 
-  // Reset current chapter to 0, when currentChapter is greater than chapterCount.
-  if (currentChapter >= currentDictInfo.chapterCount) {
+  // Markdown 练习：chapter = 页索引（0-based）
+  const isMarkdownPractice = markdownPractice !== null && !isReviewMode
+  const markdownListId = isMarkdownPractice ? markdownPractice?.listId : undefined
+
+  // Reset current chapter to 0 for normal dictionaries only; MD clamps against its own page count.
+  if (!isMarkdownPractice && currentChapter >= currentDictInfo.chapterCount) {
     setCurrentChapter(0)
   }
-
-  // Markdown 练习沿用 chapter = -1；选中具体章节或进入复习模式时自动退出
-  const isMarkdownPractice = markdownPractice !== null && !isReviewMode && currentChapter < 0
-  const markdownListId = isMarkdownPractice ? markdownPractice?.listId : undefined
 
   const markdownUnits = useLiveQuery(
     () =>
@@ -43,12 +43,28 @@ export function useWordList(): UseWordListResult {
     [markdownListId],
   )
 
+  const markdownChapterCount = isMarkdownPractice ? Math.max(1, Math.ceil((markdownUnits?.length ?? 0) / MD_CHAPTER_LENGTH)) : 0
+  const setMarkdownChapterCount = useSetAtom(markdownChapterCountAtom)
+
+  useEffect(() => {
+    setMarkdownChapterCount(markdownChapterCount)
+  }, [markdownChapterCount, setMarkdownChapterCount])
+
+  useEffect(() => {
+    if (!isMarkdownPractice) return
+    if (markdownUnits === undefined) return
+    if (currentChapter >= markdownChapterCount) {
+      setCurrentChapter(Math.max(0, markdownChapterCount - 1))
+    }
+  }, [currentChapter, isMarkdownPractice, markdownChapterCount, markdownUnits, setCurrentChapter])
+
   const isFirstChapter = !isReviewMode && !isMarkdownPractice && currentDictInfo.id === 'cet4' && currentChapter === 0
   const { data: wordList, error, isLoading } = useSWR(currentDictInfo.url, wordListFetcher)
 
   const words: WordWithIndex[] = useMemo(() => {
     if (isMarkdownPractice) {
-      return buildMarkdownWords(markdownUnits ?? [])
+      const pageUnits = (markdownUnits ?? []).slice(currentChapter * MD_CHAPTER_LENGTH, (currentChapter + 1) * MD_CHAPTER_LENGTH)
+      return buildMarkdownWords(pageUnits)
     }
 
     let newWords: Word[]

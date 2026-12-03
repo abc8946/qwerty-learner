@@ -26,10 +26,12 @@ import {
   isWordListCenterOpenAtom,
   listPracticeAtom,
   markdownPracticeAtom,
+  mdLeadMsAtom,
   mdMistakeNoticeAtom,
   mdMistakeTargetListAtom,
   mdRecentMistakesAtom,
   mdVerifyAtom,
+  mdWaitSentenceAtom,
   pronunciationIsOpenAtom,
   readingConfigAtom,
   typingRecentMistakesAtom,
@@ -43,6 +45,7 @@ import { CTRL, getUTCUnixTimestamp, getUtcStringForMixpanel, isImeText, straight
 import { db, useSaveWordRecord } from '@/utils/db'
 import { captureMistakeContent, getOrCreateWordListByName, removeWordFromWordList } from '@/utils/db/word-list'
 import { buildSinglePracticeWordSource, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
+import { computeSentenceStartDelay } from '@/utils/speech'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -82,7 +85,7 @@ export default function WordComponent({
   const setTypingUndoNotice = useSetAtom(typingUndoNoticeAtom)
   const wrongWordsPracticeConfig = useAtomValue(wrongWordsPracticeConfigAtom)
   const dictLookup = useDictLookup()
-  const { speakChunks, cancel: cancelSpeech } = useChunkedSpeech()
+  const { speakChunks, cancel: cancelSpeech, isSupported: isSpeechSupported } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
   const isIgnoreCase = useAtomValue(isIgnoreCaseAtom)
   const isShowAnswerOnHover = useAtomValue(isShowAnswerOnHoverAtom)
@@ -95,54 +98,101 @@ export default function WordComponent({
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
   const readingConfig = useAtomValue(readingConfigAtom)
 
+  const mdLeadMs = useAtomValue(mdLeadMsAtom)
+  const mdWaitSentence = useAtomValue(mdWaitSentenceAtom)
+
   const sentenceFallbackRef = useRef<number>()
   const wordAudioStartedRef = useRef(false)
-
-  // MD 朗读：单词结束后读目标词所在句（不读最后一行 // 翻译）
-  const speakTargetSentence = useCallback(() => {
-    const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
-    if (!markdown) return
-    const sentence = buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex)
-    if (!sentence) return
-    speakChunks([sentence], {
-      voiceURI: readingConfig.voiceURI,
-      rate: readingConfig.rate,
-      volume: readingConfig.volume,
-      lang: 'en-US',
-    })
-  }, [readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, word])
+  const sentencePlayedRef = useRef(false)
+  const sentenceDoneRef = useRef(false)
+  const pendingFinishRef = useRef(false)
+  const finishCalledRef = useRef(false)
+  const [waitingForSpeech, setWaitingForSpeech] = useState(false)
 
   const clearSentenceFallback = useCallback(() => {
     window.clearTimeout(sentenceFallbackRef.current)
   }, [])
 
-  const handleWordAudioStart = useCallback(() => {
-    wordAudioStartedRef.current = true
+  const finishWord = useCallback(() => {
+    if (finishCalledRef.current) return
+    finishCalledRef.current = true
+    pendingFinishRef.current = false
+    setWaitingForSpeech(false)
+    onFinish()
+  }, [onFinish])
+
+  const skipSpeech = useCallback(() => {
     clearSentenceFallback()
-    // 单词音频开始后若迟迟不结束（加载/播放异常），仍然读句子
-    sentenceFallbackRef.current = window.setTimeout(() => speakTargetSentence(), 2500)
-  }, [clearSentenceFallback, speakTargetSentence])
+    sentencePlayedRef.current = true
+    sentenceDoneRef.current = true
+    cancelSpeech()
+    finishWord()
+  }, [cancelSpeech, clearSentenceFallback, finishWord])
+
+  // MD 朗读：单词结束后读目标词所在句（不读最后一行 // 翻译）
+  const speakTargetSentence = useCallback(
+    (onEnd?: () => void) => {
+      const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
+      if (!markdown) {
+        onEnd?.()
+        return
+      }
+      const sentence = buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex)
+      if (!sentence) {
+        onEnd?.()
+        return
+      }
+      speakChunks([sentence], {
+        voiceURI: readingConfig.voiceURI,
+        rate: readingConfig.rate,
+        volume: readingConfig.volume,
+        lang: 'en-US',
+        onEnd,
+      })
+    },
+    [readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, word],
+  )
+
+  const speakSentenceOnce = useCallback(() => {
+    if (sentencePlayedRef.current) return
+    sentencePlayedRef.current = true
+    speakTargetSentence(() => {
+      sentenceDoneRef.current = true
+      if (pendingFinishRef.current) finishWord()
+    })
+  }, [finishWord, speakTargetSentence])
+
+  const handleWordAudioStart = useCallback(
+    (durationMs?: number) => {
+      wordAudioStartedRef.current = true
+      clearSentenceFallback()
+      const delay = computeSentenceStartDelay(durationMs, mdLeadMs)
+      if (delay === null) return
+      sentenceFallbackRef.current = window.setTimeout(() => speakSentenceOnce(), delay)
+    },
+    [clearSentenceFallback, mdLeadMs, speakSentenceOnce],
+  )
 
   const handleWordAudioEnd = useCallback(() => {
     clearSentenceFallback()
-    speakTargetSentence()
-  }, [clearSentenceFallback, speakTargetSentence])
+    speakSentenceOnce()
+  }, [clearSentenceFallback, speakSentenceOnce])
 
   const handleWordAudioError = useCallback(() => {
     clearSentenceFallback()
-    speakTargetSentence()
-  }, [clearSentenceFallback, speakTargetSentence])
+    speakSentenceOnce()
+  }, [clearSentenceFallback, speakSentenceOnce])
+
+  const speakSentenceOnceRef = useRef(speakSentenceOnce)
+  speakSentenceOnceRef.current = speakSentenceOnce
 
   // 单词音频连“开始”都没发生（自动播放被拦截/加载失败）时，3 秒后仍然读句子
-  const speakTargetSentenceRef = useRef(speakTargetSentence)
-  speakTargetSentenceRef.current = speakTargetSentence
-
   useEffect(() => {
     wordAudioStartedRef.current = false
     if (!isMarkdownPractice || !pronunciationIsOpen || !state.isTyping) return
 
     const timer = window.setTimeout(() => {
-      if (!wordAudioStartedRef.current) speakTargetSentenceRef.current()
+      if (!wordAudioStartedRef.current) speakSentenceOnceRef.current()
     }, 3000)
     return () => window.clearTimeout(timer)
   }, [isMarkdownPractice, pronunciationIsOpen, state.isTyping, word])
@@ -161,6 +211,25 @@ export default function WordComponent({
     clearSentenceFallback()
     cancelSpeech()
   }, [cancelSpeech, clearSentenceFallback, pronunciationIsOpen, state.isTyping])
+
+  // 等待句子读完时，按 \ 立即跳到下一个词
+  useEffect(() => {
+    if (!waitingForSpeech) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Backslash' && event.key !== '\\') return
+      event.preventDefault()
+      skipSpeech()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [skipSpeech, waitingForSpeech])
+
+  // 兜底：等待超过 10s 仍未结束则自动推进
+  useEffect(() => {
+    if (!waitingForSpeech) return
+    const timer = window.setTimeout(() => skipSpeech(), 10000)
+    return () => window.clearTimeout(timer)
+  }, [skipSpeech, waitingForSpeech])
   const currentChapter = useAtomValue(currentChapterAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
 
@@ -587,7 +656,25 @@ export default function WordComponent({
       })
     }
 
-    onFinish()
+    dispatch({ type: TypingStateActionType.SET_IS_SAVING_RECORD, payload: false })
+
+    // 等整句读完再继续；验证分支已提前 return，不等待
+    if (isMarkdownPractice && mdWaitSentence && pronunciationIsOpen && isSpeechSupported) {
+      const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
+      const sentence = markdown ? buildTargetSentenceSpeech(markdown.unitSource, markdown.boldIndex) : null
+      if (sentence) {
+        if (sentenceDoneRef.current) {
+          finishWord()
+        } else {
+          pendingFinishRef.current = true
+          setWaitingForSpeech(true)
+          speakSentenceOnce()
+        }
+        return
+      }
+    }
+
+    finishWord()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wordState.isFinished])
 
@@ -642,6 +729,11 @@ export default function WordComponent({
           )}
         </span>
         <TipAlert className="fixed bottom-10 right-3" show={showTipAlert} setShow={setShowTipAlert} />
+        {waitingForSpeech && (
+          <span className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
+            朗读中… 按 \ 跳过
+          </span>
+        )}
         <TipAlert
           className="fixed bottom-10 left-4"
           show={showImeTip}

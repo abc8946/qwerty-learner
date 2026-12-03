@@ -14,7 +14,7 @@ const currentDictTitle = atom((get) => {
   const markdownPractice = get(markdownPracticeAtom)
   const currentChapter = get(currentChapterAtom)
 
-  if (markdownPractice && currentChapter < 0) {
+  if (markdownPractice && !get(isReviewModeAtom)) {
     return markdownPractice.name
   }
 

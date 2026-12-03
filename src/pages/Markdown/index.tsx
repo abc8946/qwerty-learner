@@ -1,12 +1,12 @@
 import Layout from '@/components/Layout'
 import MarkdownRenderer from '@/components/MarkdownRenderer'
 import { Button } from '@/components/ui/button'
-import { currentChapterAtom, markdownPracticeAtom, reviewModeInfoAtom } from '@/store'
+import { currentChapterAtom, markdownPracticeAtom, mdPageMemoryAtom, reviewModeInfoAtom } from '@/store'
 import { timeStamp2String } from '@/utils'
 import type { IMarkdownList } from '@/utils/db/markdown-list'
 import { createMarkdownList, deleteMarkdownList, useMarkdownLists } from '@/utils/db/markdown-list'
 import { parseMarkdownUnits } from '@/utils/markdown/parser'
-import { useSetAtom } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { ArrowLeft, Play, Trash2, Upload } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -37,6 +37,7 @@ export default function MarkdownPage() {
   const setMarkdownPractice = useSetAtom(markdownPracticeAtom)
   const setCurrentChapter = useSetAtom(currentChapterAtom)
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
+  const mdPageMemory = useAtomValue(mdPageMemoryAtom)
 
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
@@ -76,11 +77,11 @@ export default function MarkdownPage() {
     (list: IMarkdownList) => {
       if (list.id === undefined) return
       setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
-      setCurrentChapter(-1)
+      setCurrentChapter(Math.max(0, mdPageMemory[String(list.id)] ?? 0))
       setMarkdownPractice({ listId: list.id, name: list.name })
       navigate('/')
     },
-    [navigate, setCurrentChapter, setMarkdownPractice, setReviewModeInfo],
+    [mdPageMemory, navigate, setCurrentChapter, setMarkdownPractice, setReviewModeInfo],
   )
 
   const removeList = useCallback(async (list: IMarkdownList) => {

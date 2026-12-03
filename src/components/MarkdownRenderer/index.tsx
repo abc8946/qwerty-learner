@@ -10,6 +10,10 @@ export type MarkdownRendererProps = {
   source: string
   /** 第 index 个加粗词渲染成什么 */
   renderToken: (index: number) => ReactNode
+  /** 点击普通正文单词（非加粗词）时回调；用于查词 */
+  onWordClick?: (word: string, event: React.MouseEvent<HTMLSpanElement>) => void
+  /** 普通单词的 mousedown（用于区分单击与拖选） */
+  onWordMouseDown?: (event: React.MouseEvent<HTMLSpanElement>) => void
   /**
    * 练习词的渲染上下文标识（例如「单元序号-当前词序号」）。
    * 只有它变化时才重建 mark 组件，避免每次按键都重新挂载打字组件而丢掉输入状态。
@@ -52,6 +56,62 @@ function splitTextNode(value: string): HastNode[] {
   return nodes
 }
 
+const WORD_PATTERN = /[A-Za-z][A-Za-z'’-]*/g
+const SKIP_WORD_TAGS = new Set(['code', 'pre', 'mark', 'a', 'script', 'style'])
+
+function splitWordText(value: string): HastNode[] {
+  const nodes: HastNode[] = []
+  const pattern = new RegExp(WORD_PATTERN.source, 'g')
+  let lastIndex = 0
+  let matched = pattern.exec(value)
+
+  while (matched) {
+    if (matched.index > lastIndex) {
+      nodes.push({ type: 'text', value: value.slice(lastIndex, matched.index) })
+    }
+    nodes.push({
+      type: 'element',
+      tagName: 'span',
+      properties: { 'data-word': matched[0] },
+      children: [{ type: 'text', value: matched[0] }],
+    })
+    lastIndex = matched.index + matched[0].length
+    matched = pattern.exec(value)
+  }
+
+  if (lastIndex < value.length) {
+    nodes.push({ type: 'text', value: value.slice(lastIndex) })
+  }
+
+  return nodes
+}
+
+/** 把普通正文拆成可点击的单词；跳过代码块/加粗练习词/链接 */
+function walkWords(node: HastNode, skip = false) {
+  if (!node.children) return
+
+  const nextChildren: HastNode[] = []
+  for (const child of node.children) {
+    if (skip || (child.tagName && SKIP_WORD_TAGS.has(child.tagName))) {
+      nextChildren.push(child)
+      continue
+    }
+    if (child.type === 'text' && typeof child.value === 'string') {
+      nextChildren.push(...splitWordText(child.value))
+    } else {
+      walkWords(child)
+      nextChildren.push(child)
+    }
+  }
+  node.children = nextChildren
+}
+
+function rehypeWords() {
+  return (tree: HastNode) => {
+    walkWords(tree)
+  }
+}
+
 function walk(node: HastNode) {
   if (!node.children) return
 
@@ -82,14 +142,21 @@ function rehypePlaceholders() {
  * 解析时把加粗段替换为占位符，渲染前由 rehype 插件还原成 <mark>，再映射成组件，
  * 其余 Markdown 结构完全交给 react-markdown 负责。
  */
-export default function MarkdownRenderer({ source, renderToken, renderKey }: MarkdownRendererProps) {
+export default function MarkdownRenderer({ source, renderToken, renderKey, onWordClick, onWordMouseDown }: MarkdownRendererProps) {
   const renderSource = useMemo(() => extractPracticeWords(source).renderSource, [source])
 
-  const rehypePlugins = useMemo(() => [rehypePlaceholders] as unknown as ComponentProps<typeof ReactMarkdown>['rehypePlugins'], [])
+  const rehypePlugins = useMemo(
+    () => [rehypePlaceholders, rehypeWords] as unknown as ComponentProps<typeof ReactMarkdown>['rehypePlugins'],
+    [],
+  )
 
   // 用 ref 读取最新的渲染函数，让 mark 组件身份在同一个练习词内保持稳定
   const renderTokenRef = useRef(renderToken)
   renderTokenRef.current = renderToken
+  const onWordClickRef = useRef(onWordClick)
+  onWordClickRef.current = onWordClick
+  const onWordMouseDownRef = useRef(onWordMouseDown)
+  onWordMouseDownRef.current = onWordMouseDown
 
   const components = useMemo<Components>(
     () => ({
@@ -98,6 +165,25 @@ export default function MarkdownRenderer({ source, renderToken, renderKey }: Mar
         const index = Number(properties?.dataIndex ?? 0)
         const tokenIndex = Number.isFinite(index) ? index : 0
         return <Fragment key={`${renderKey}-${tokenIndex}`}>{renderTokenRef.current(tokenIndex)}</Fragment>
+      },
+      span: ({ node, children }) => {
+        const properties = node?.properties as Record<string, unknown> | undefined
+        const word = typeof properties?.['data-word'] === 'string' ? (properties['data-word'] as string) : undefined
+        if (!word) return <span>{children}</span>
+        return (
+          <span
+            className="cursor-pointer hover:text-indigo-500"
+            title={`查词：${word}`}
+            onMouseDown={onWordMouseDownRef.current}
+            onClick={(event) => {
+              const selection = window.getSelection()
+              if (selection && !selection.isCollapsed) return
+              onWordClickRef.current?.(word, event)
+            }}
+          >
+            {children}
+          </span>
+        )
       },
     }),
     [renderKey],

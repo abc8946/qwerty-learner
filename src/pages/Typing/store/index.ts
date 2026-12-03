@@ -61,6 +61,7 @@ export enum TypingStateActionType {
   TOGGLE_IS_LOOP_SINGLE_WORD = 'TOGGLE_IS_LOOP_SINGLE_WORD',
   SET_REVISION_INDEX = 'SET_REVISION_INDEX',
   GO_TO_WORD = 'GO_TO_WORD',
+  APPEND_PRACTICE_WORD = 'APPEND_PRACTICE_WORD',
 }
 
 export type TypingStateAction =
@@ -89,6 +90,7 @@ export type TypingStateAction =
   | { type: TypingStateActionType.SET_IS_LOOP_SINGLE_WORD; payload: boolean }
   | { type: TypingStateActionType.TOGGLE_IS_LOOP_SINGLE_WORD }
   | { type: TypingStateActionType.GO_TO_WORD; payload: { index: number } }
+  | { type: TypingStateActionType.APPEND_PRACTICE_WORD; payload: { word: string } }
 
 type Dispatch = (action: TypingStateAction) => void
 
@@ -198,6 +200,14 @@ export const typingReducer = (state: TypingState, action: TypingStateAction) => 
       state.isFinished = true
       state.isShowSkip = false
       break
+    case TypingStateActionType.APPEND_PRACTICE_WORD: {
+      const name = action.payload.word.trim()
+      if (!name) break
+      const index = state.chapterData.words.length
+      state.chapterData.words.push({ name, trans: [], usphone: '', ukphone: '', index, retry: true })
+      state.chapterData.userInputLogs.push({ ...structuredClone(initialUserInputLog), index })
+      break
+    }
     case TypingStateActionType.GO_TO_WORD: {
       const { index } = action.payload
       if (index >= 0 && index < state.chapterData.words.length) {

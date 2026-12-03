@@ -161,9 +161,19 @@ export const isReviewModeAtom = atom((get) => get(reviewModeInfoAtom).isReviewMo
 
 // Markdown 单元练习：只持久化词单标识，单元内容从 IndexedDB 读取
 export const markdownPracticeAtom = atomWithStorage<MarkdownPracticeInfo | null>('markdownPracticeInfo', null)
-export const isMarkdownPracticeAtom = atom(
-  (get) => get(markdownPracticeAtom) !== null && !get(isReviewModeAtom) && get(currentChapterAtom) < 0,
-)
+export const isMarkdownPracticeAtom = atom((get) => get(markdownPracticeAtom) !== null && !get(isReviewModeAtom))
+
+/** MD 列表的章节（页）数，由 useWordList 根据 units 数量同步 */
+export const markdownChapterCountAtom = atom(0)
+
+/** MD 每个列表记住的当前章（页），不记页内词 */
+export const mdPageMemoryAtom = atomWithStorage<Record<string, number>>('mdPageMemory', {})
+
+/** 等整句读完再继续（MD）；本地持久化，默认开启 */
+export const mdWaitSentenceAtom = atomWithStorage('mdWaitSentence', true)
+
+/** 句子预启动提前量（ms）；0 表示不提前；默认 300ms */
+export const mdLeadMsAtom = atomWithStorage('mdLeadMs', 300)
 
 export const phoneticConfigAtom = atomForConfig('phoneticConfig', {
   isOpen: true,

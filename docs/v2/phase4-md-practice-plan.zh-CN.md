@@ -1,7 +1,7 @@
 # MD 练习 Phase A/B 开发文档（v4 之后）
 
-> 状态：方案敲定，待开发。
-> 代码基线：tag `v4`（`48be009`），本文档为其后的规划，不含实现。
+> 状态：**Phase A 已实现**（2026-12-03）；Phase B（大词版式）待做。
+> 代码基线：tag `v4`（`48be009`）；Phase A 的实现在其后的提交。
 > 目标：在不改坏现有 MD 打字/朗读/错题流程的前提下，补齐分页、查词、拖选、预启动、等句跳过，并把 MD 版式调整回原版 typing 的纵向节奏。
 
 ---
@@ -287,6 +287,21 @@
 ---
 
 ## 8. 实施顺序
+
+> 2026-12-03 更新：Phase A 已完成；以下为原始顺序记录，Phase B 仍待做。
+
+**Phase A（已完成）**：
+
+- 分页复用 `currentChapter` / `DictChapterButton`，每页 20 units，按列表记忆，结果页下一章；
+- 普通正文单词查词（`MarkdownRenderer` 包裹 + `onWordClick`）；
+- 拖选加入选中列表 + `APPEND_PRACTICE_WORD` 队尾副本；
+- 预启动 `computeSentenceStartDelay(duration, lead)`，默认 300ms；
+- 等句（`mdWaitSentence` 默认开启、atomWithStorage）+ `\` 跳过；验证不等待；
+- 单测 72 / e2e 56 全绿。
+
+**Phase B（待做）**：
+
+- 大词 + MD 卡片 + sticky 译文 + Speed 下沉 + 3/8 版式。
 
 1. 分页（章节复用：`currentChapter` = 页、DictChapterButton、记忆、结果页）；
 2. 点击查词（MarkdownRenderer）；

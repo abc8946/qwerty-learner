@@ -13,7 +13,7 @@ export const WordPronunciationIcon = React.forwardRef<
     iconClassName?: string
     autoPlay?: boolean
     onEnd?: () => void
-    onStart?: () => void
+    onStart?: (durationMs?: number) => void
     onError?: () => void
   }
 >(({ word, lang, className, iconClassName, autoPlay = false, onEnd, onStart, onError }, ref) => {

@@ -25,6 +25,8 @@ import {
   isReviewModeAtom,
   isWordListCenterOpenAtom,
   listPracticeAtom,
+  markdownPracticeAtom,
+  mdPageMemoryAtom,
   randomConfigAtom,
   reviewModeInfoAtom,
 } from '@/store'
@@ -51,6 +53,9 @@ const App: React.FC = () => {
   const isReviewMode = useAtomValue(isReviewModeAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
+  const currentChapter = useAtomValue(currentChapterAtom)
+  const markdownPractice = useAtomValue(markdownPracticeAtom)
+  const setMdPageMemory = useSetAtom(mdPageMemoryAtom)
 
   useEffect(() => {
     // 检测用户设备
@@ -115,6 +120,12 @@ const App: React.FC = () => {
   }, [state.isTyping, state.isFinished, isLoading, dispatch, isWordListCenterOpen])
 
   useEffect(() => {
+    if (!isMarkdownPractice || !markdownPractice) return
+    const key = String(markdownPractice.listId)
+    setMdPageMemory((old) => (old[key] === currentChapter ? old : { ...old, [key]: currentChapter }))
+  }, [currentChapter, isMarkdownPractice, markdownPractice, setMdPageMemory])
+
+  useEffect(() => {
     if (words !== undefined) {
       const initialIndex = isReviewMode && reviewModeInfo.reviewRecord?.index ? reviewModeInfo.reviewRecord.index : 0
 
@@ -131,8 +142,8 @@ const App: React.FC = () => {
     if (state.isFinished && !state.isSavingRecord) {
       if (!isMarkdownPractice) {
         chapterLogUploader()
+        saveChapterRecord(state)
       }
-      saveChapterRecord(state)
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

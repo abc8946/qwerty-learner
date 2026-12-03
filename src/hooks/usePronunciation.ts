@@ -65,7 +65,7 @@ export default function usePronunciationSound(
   word: string,
   isLoop?: boolean,
   onEnd?: () => void,
-  onStart?: () => void,
+  onStart?: (durationMs?: number) => void,
   onError?: () => void,
 ) {
   const onEndRef = useRef(onEnd)
@@ -99,7 +99,7 @@ export default function usePronunciationSound(
     unListens.push(
       addHowlListener(sound, 'play', () => {
         setIsPlaying(true)
-        onStartRef.current?.()
+        onStartRef.current?.(sound.duration() * 1000)
       }),
     )
     unListens.push(

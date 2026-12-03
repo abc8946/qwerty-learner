@@ -86,7 +86,9 @@ test.describe('Markdown 单元练习', () => {
     await expect(page.getByText('2 个可练习单元 · 4 个练习词')).toBeVisible()
 
     const preview = await page.locator('.markdown-body').evaluateAll((els) => els.map((el) => el.innerHTML).join('\n'))
-    expect(preview).toContain('<h2>Unit 1</h2>')
+    expect(preview).toContain('<h2>')
+    expect(preview).toContain('Unit')
+    await expect(page.locator('h2').first()).toHaveText('Unit 1')
     expect(preview).toContain('<ul>')
     expect((preview.match(/<mark/g) || []).length).toBe(4)
     expect(preview).toContain('>abandoned</mark>')

@@ -16,6 +16,8 @@ export type ChunkedSpeechOptions = {
   canContinue?: (completedIndex: number) => boolean
   /** 等待 canContinue 的轮询间隔（毫秒） */
   pollMs?: number
+  /** 最后一块读完（或朗读出错）时回调；用于「等句读完再继续」 */
+  onEnd?: () => void
 }
 
 export type UseChunkedSpeechResult = {
@@ -110,6 +112,7 @@ export default function useChunkedSpeech(): UseChunkedSpeechResult {
           if (index >= chunks.length) {
             setIsSpeaking(false)
             setSpeakingIndex(null)
+            options.onEnd?.()
             return
           }
 
@@ -133,6 +136,7 @@ export default function useChunkedSpeech(): UseChunkedSpeechResult {
           if (session !== sessionRef.current) return
           setIsSpeaking(false)
           setSpeakingIndex(null)
+          options.onEnd?.()
         }
 
         synth.speak(utterance)

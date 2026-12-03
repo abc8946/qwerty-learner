@@ -1,7 +1,7 @@
 import useChunkedSpeech from '../hooks/useChunkedSpeech'
 import useSpeechVoices from '../hooks/useSpeechVoices'
 import type { ReadingConfig } from '@/store'
-import { readingConfigAtom } from '@/store'
+import { mdLeadMsAtom, mdWaitSentenceAtom, readingConfigAtom } from '@/store'
 import { Popover, Transition } from '@headlessui/react'
 import { useAtom } from 'jotai'
 import { Settings2 } from 'lucide-react'
@@ -12,6 +12,8 @@ const SAMPLE = 'The quick brown fox jumps over the lazy dog.'
 /** 朗读设置：语音 / 语速 / 音量（长文本与 MD 共用） */
 export default function ReadingSettings({ hideAutoRead = false }: { hideAutoRead?: boolean }) {
   const [config, setConfig] = useAtom(readingConfigAtom)
+  const [leadMs, setLeadMs] = useAtom(mdLeadMsAtom)
+  const [waitSentence, setWaitSentence] = useAtom(mdWaitSentenceAtom)
   const voices = useSpeechVoices()
   const { speakChunks, cancel } = useChunkedSpeech()
 
@@ -58,6 +60,33 @@ export default function ReadingSettings({ hideAutoRead = false }: { hideAutoRead
       >
         <Popover.Panel className="absolute right-0 top-full z-30 mt-2 w-72 rounded-xl border border-gray-100 bg-white p-4 text-left shadow-xl dark:border-gray-700 dark:bg-gray-800">
           <p className="mb-3 text-xs font-medium text-gray-600 dark:text-gray-300">朗读设置</p>
+
+          {hideAutoRead && (
+            <>
+              <label className="mb-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                等整句读完再继续
+                <input
+                  type="checkbox"
+                  checked={waitSentence}
+                  onChange={(event) => setWaitSentence(event.target.checked)}
+                  className="h-4 w-4 accent-indigo-500"
+                />
+              </label>
+              <label className="mb-2 flex items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
+                句子提前量（ms）
+                <input
+                  type="number"
+                  min={0}
+                  max={2000}
+                  step={50}
+                  value={leadMs}
+                  onChange={(event) => setLeadMs(Math.min(2000, Math.max(0, Number(event.target.value) || 0)))}
+                  className="h-7 w-20 rounded border border-gray-200 px-1 text-right text-xs dark:border-gray-600 dark:bg-gray-700"
+                />
+              </label>
+              <p className="mb-3 text-[11px] leading-4 text-gray-400">0 = 单词结束后再读；根据网络/TTS 延迟调整，可大于单词时长。</p>
+            </>
+          )}
 
           {!hideAutoRead && (
             <>

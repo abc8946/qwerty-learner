@@ -3,7 +3,7 @@ import { TIPA_SYMBOLS } from './table'
 const KEYS = Object.keys(TIPA_SYMBOLS).sort((left, right) => right.length - left.length)
 
 /** 把 \textipa{} 的内层短输入按最长匹配转成 Unicode */
-function convertInner(inner: string): string {
+export function convertTipaInner(inner: string): string {
   let out = ''
   let index = 0
 
@@ -52,7 +52,7 @@ export function renderTipa(source: string): string {
     if (source.startsWith('\\textipa{', index)) {
       const found = findBraced(source, index + '\\textipa'.length)
       if (found) {
-        out += convertInner(found.inner)
+        out += convertTipaInner(found.inner)
         index = found.end
         continue
       }

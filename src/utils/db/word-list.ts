@@ -425,7 +425,7 @@ export async function createMarkdownList(name: string, units: ParsedMarkdownUnit
         const parsed = parseUnitTranslation(unit.source)
         return {
           listId,
-          word: unit.words.join('&'),
+          word: unit.words.join(' · '),
           tokens: [...unit.words],
           order: index,
           content: unit.source,

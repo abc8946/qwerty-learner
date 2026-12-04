@@ -50,7 +50,7 @@ export function parseOverwriteInput(text: string): OverwriteParseResult {
     const words = unit.words.length > 0 ? unit.words : extractPracticeWords(unit.source).words
     const parsed = parseUnitTranslation(unit.source)
     return {
-      word: words.join('&'),
+      word: words.join(' · '),
       content: unit.source,
       kind: 'markdown' as const,
       markdown: { translation: parsed.translation, redirects: parsed.redirects },

@@ -152,7 +152,7 @@ class RecordDB extends Dexie {
             const parsed = parseUnitTranslation(unit.source)
             await tx.table('wordListItems').add({
               listId,
-              word: words.join('&'),
+              word: words.join(' · '),
               tokens: words,
               order: unit.index,
               content: unit.source,

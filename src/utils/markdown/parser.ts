@@ -101,16 +101,26 @@ export function extractPracticeWords(source: string): { words: string[]; renderS
   while (index < source.length) {
     if (atLineStart) {
       const rest = source.slice(index)
-      const fenceMatch = /^ {0,3}(`{3,}|~{3,})/.exec(rest)
+      const fenceMatch = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)/.exec(rest)
 
       if (fenceMatch) {
         const marker = fenceMatch[1]
+        const info = fenceMatch[2] ?? ''
         const lineBreak = rest.indexOf('\n')
         const headerEnd = lineBreak === -1 ? rest.length : lineBreak + 1
         const bodyStart = index + headerEnd
         const closePattern = new RegExp(`^ {0,3}${marker[0]}{${marker.length},}[ \\t]*$`, 'm')
         const closeMatch = closePattern.exec(source.slice(bodyStart))
         const blockEnd = closeMatch ? bodyStart + closeMatch.index + closeMatch[0].length : source.length
+
+        // @tipa 代码块：每行一个 TIPA 短输入，作为练习 token；渲染源保留代码块
+        if (info === '@tipa' || info === 'tipa') {
+          const bodyEnd = closeMatch ? bodyStart + closeMatch.index : source.length
+          for (const line of source.slice(bodyStart, bodyEnd).split('\n')) {
+            const token = line.trim()
+            if (token && !token.startsWith('#')) words.push(token)
+          }
+        }
 
         renderSource += source.slice(index, blockEnd)
         index = blockEnd

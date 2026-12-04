@@ -76,7 +76,7 @@ test.describe('v7 → v8 列表迁移', () => {
     await expect(page.getByText('旧 MD').first()).toBeVisible()
 
     await page.getByText('旧 MD').first().click()
-    await expect(page.getByText('quick&fox')).toBeVisible()
+    await expect(page.getByText('quick · fox')).toBeVisible()
     await expect(page.getByText('敏捷的狐狸。')).toBeVisible()
   })
 })

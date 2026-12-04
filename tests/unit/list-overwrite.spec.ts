@@ -19,7 +19,7 @@ test.describe('parseOverwriteInput', () => {
     const result = parseOverwriteInput('The **quick** **fox** jumps.\n// 敏捷的狐狸。@fox:狐狸;')
     expect(result.error).toBeUndefined()
     expect(result.entries).toHaveLength(1)
-    expect(result.entries[0].word).toBe('quick&fox')
+    expect(result.entries[0].word).toBe('quick · fox')
     expect(result.entries[0].kind).toBe('markdown')
     expect(result.entries[0].markdown?.translation).toBe('敏捷的狐狸。')
     expect(result.entries[0].markdown?.redirects.fox).toBe('狐狸')

@@ -1,5 +1,5 @@
 import { PLACEHOLDER_START, createPlaceholderRegExp, extractPracticeWords } from '@/utils/markdown/parser'
-import { renderTipa } from '@/utils/tipa/render'
+import { convertTipaInner, renderTipa } from '@/utils/tipa/render'
 import type { ComponentProps, ReactNode } from 'react'
 import { Fragment, useMemo, useRef } from 'react'
 import type { Components } from 'react-markdown'
@@ -166,6 +166,23 @@ export default function MarkdownRenderer({ source, renderToken, renderKey, onWor
         const index = Number(properties?.dataIndex ?? 0)
         const tokenIndex = Number.isFinite(index) ? index : 0
         return <Fragment key={`${renderKey}-${tokenIndex}`}>{renderTokenRef.current(tokenIndex)}</Fragment>
+      },
+      code: ({ className, children }) => {
+        if (!/language-(@?tipa)\b/.test(className ?? '')) {
+          return <code className={className}>{children}</code>
+        }
+
+        const raw = (Array.isArray(children) ? children.join('') : String(children ?? '')).replace(/\n$/, '')
+        return (
+          <span className="block">
+            {raw.split('\n').map((line, lineIndex) => (
+              <span key={lineIndex} className="flex items-baseline gap-3" title={line}>
+                <span className="text-base leading-7">{convertTipaInner(line) || '\u00A0'}</span>
+                <span className="font-mono text-xs text-gray-400">{line}</span>
+              </span>
+            ))}
+          </span>
+        )
       },
       span: ({ node, children }) => {
         const properties = node?.properties as Record<string, unknown> | undefined

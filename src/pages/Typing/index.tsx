@@ -177,16 +177,21 @@ const App: React.FC = () => {
   }, [listPractice])
 
   useEffect(() => {
-    if (!state.isFinished || !listPractice || !isReviewMode || listPracticeRecordedRef.current) return
+    if (!state.isFinished || !listPractice || listPracticeRecordedRef.current) return
+    if (!isReviewMode && !isMarkdownPractice) return
     listPracticeRecordedRef.current = true
     void (async () => {
-      const list = await db.wordLists.get(listPractice.listId)
-      if (list) {
-        await db.wordLists.update(listPractice.listId, { practiceCount: (list.practiceCount ?? 0) + 1 })
+      // 全量重练只用于自测，不推进列表的周期计数；
+      // MD 的章节由 practiceCount 派生，完成时不计数，避免结果页重算
+      if (isReviewMode && listPractice.countPractice !== false) {
+        const list = await db.wordLists.get(listPractice.listId)
+        if (list) {
+          await db.wordLists.update(listPractice.listId, { practiceCount: (list.practiceCount ?? 0) + 1 })
+        }
       }
       setListPractice(null)
     })()
-  }, [isReviewMode, listPractice, setListPractice, state.isFinished])
+  }, [isMarkdownPractice, isReviewMode, listPractice, setListPractice, state.isFinished])
 
   useConfetti(state.isFinished)
 

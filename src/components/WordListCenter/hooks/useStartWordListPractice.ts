@@ -53,7 +53,7 @@ export function useStartWordListPractice() {
         setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
         setCurrentChapter(Math.max(0, mdPageMemory[String(listId)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
         setMarkdownPractice({ listId, name: list.name })
-        setListPractice({ listId, practiceCount: completedPractices })
+        setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency })
         setLastPractice({ type: 'md', listId, name: list.name })
         navigate('/')
         return
@@ -80,7 +80,7 @@ export function useStartWordListPractice() {
       })
       if (!idDictionaryMap[dictId]) dictId = 'cet4'
 
-      setListPractice({ listId, practiceCount: completedPractices })
+      setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency })
       setLastPractice({ type: 'list', listId, name: list?.name ?? '' })
       setCurrentDictId(dictId)
       setCurrentChapter(chapterIndex)

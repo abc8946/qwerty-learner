@@ -38,6 +38,8 @@ export type MarkdownWordMeta = {
   unitSource: string
   /** 该单元内的全部练习词，用于渲染未练习 / 已完成的加粗词 */
   unitWords: string[]
+  /** 该 token 来自 @tipa 代码块：大小写敏感、跳过朗读 */
+  isTipa?: boolean
 }
 
 export type WordWithIndex = Word & {

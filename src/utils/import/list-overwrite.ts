@@ -72,6 +72,7 @@ export function buildOverwritePrompt(listName?: string): string {
     '3. 每个单元最后一行以 // 开头写中文译文；',
     '4. 需要给某个词单独释义时，在译文末尾追加 @单词:释义;；',
     '5. 只输出 Markdown 正文，不要解释，不要代码块围栏。',
+    '6. TIPA 音标练习用 ```@tipa 代码块，每行一个未渲染的 TIPA 源，不要输出已渲染的 Unicode 音标。',
     '',
     target + '待整理内容：',
   ].join('\n')

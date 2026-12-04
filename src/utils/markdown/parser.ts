@@ -92,8 +92,9 @@ export function splitMarkdownUnits(input: string): string[] {
 /**
  * 提取单元里所有 **加粗** 的内容，并生成渲染用源码。
  */
-export function extractPracticeWords(source: string): { words: string[]; renderSource: string } {
+export function extractPracticeWords(source: string): { words: string[]; renderSource: string; tipaIndexes: number[] } {
   const words: string[] = []
+  const tipaIndexes: number[] = []
   let renderSource = ''
   let index = 0
   let atLineStart = true
@@ -118,7 +119,10 @@ export function extractPracticeWords(source: string): { words: string[]; renderS
           const bodyEnd = closeMatch ? bodyStart + closeMatch.index : source.length
           for (const line of source.slice(bodyStart, bodyEnd).split('\n')) {
             const token = line.trim()
-            if (token && !token.startsWith('#')) words.push(token)
+            if (token && !token.startsWith('#')) {
+              words.push(token)
+              tipaIndexes.push(words.length - 1)
+            }
           }
         }
 
@@ -187,7 +191,7 @@ export function extractPracticeWords(source: string): { words: string[]; renderS
     atLineStart = char === '\n'
   }
 
-  return { words, renderSource }
+  return { words, renderSource, tipaIndexes }
 }
 
 /**

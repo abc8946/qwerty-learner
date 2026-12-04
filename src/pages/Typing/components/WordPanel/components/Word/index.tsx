@@ -51,7 +51,6 @@ import { isDictationLetterVisible } from '@/utils/dictation'
 import { buildSinglePracticeWordSource, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
 import { dedupeRecent } from '@/utils/recent'
 import { computeSentenceStartDelay } from '@/utils/speech'
-import { isTipaToken } from '@/utils/tipa/render'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -98,7 +97,7 @@ export default function WordComponent({
   const { speakChunks, cancel: cancelSpeech, isSupported: isSpeechSupported } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
   const isIgnoreCaseConfig = useAtomValue(isIgnoreCaseAtom)
-  const isTipaWord = isTipaToken(word.name)
+  const isTipaWord = (word as { markdown?: MarkdownWordMeta }).markdown?.isTipa === true
   // TIPA 的 N/n、S/s 是不同音标，不能忽略大小写
   const isIgnoreCase = isIgnoreCaseConfig && !isTipaWord
   const isShowAnswerOnHover = useAtomValue(isShowAnswerOnHoverAtom)

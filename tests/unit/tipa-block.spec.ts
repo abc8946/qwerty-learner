@@ -22,3 +22,10 @@ test.describe('@tipa 代码块', () => {
     expect(renderSource).toContain(placeholderOf(1))
   })
 })
+
+test('单字母与任意非 # 行都作为 token', () => {
+  const source = ['```@tipa', 'N', 'T', '# 注释', '', '\\textipa{kwɪk}', '```'].join('\n')
+  const { words, tipaIndexes } = extractPracticeWords(source)
+  expect(words).toEqual(['N', 'T', '\\textipa{kwɪk}'])
+  expect(tipaIndexes).toEqual([0, 1, 2])
+})

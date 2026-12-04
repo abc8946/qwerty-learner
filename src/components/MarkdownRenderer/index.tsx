@@ -177,7 +177,9 @@ export default function MarkdownRenderer({ source, renderToken, renderKey, onWor
           <span className="block">
             {raw.split('\n').map((line, lineIndex) => (
               <span key={lineIndex} className="flex items-baseline gap-3" title={line}>
-                <span className="text-base leading-7">{convertTipaInner(line) || '\u00A0'}</span>
+                <span className="text-base leading-7">
+                  {(line.includes('\\textipa') ? renderTipa(line) : convertTipaInner(line)) || '\u00A0'}
+                </span>
                 <span className="font-mono text-xs text-gray-400">{line}</span>
               </span>
             ))}

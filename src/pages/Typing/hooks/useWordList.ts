@@ -118,7 +118,9 @@ function buildMarkdownWords(units: IMarkdownUnit[], dictByName?: Map<string, Wor
   const words: WordWithIndex[] = []
 
   for (const unit of units) {
-    const practiceWords = unit.words?.length ? unit.words : extractPracticeWords(unit.source).words
+    const parsed = extractPracticeWords(unit.source)
+    const practiceWords = unit.words?.length ? unit.words : parsed.words
+    const tipaSet = new Set(parsed.tipaIndexes)
     const boldCount = practiceWords.length
 
     practiceWords.forEach((text, boldIndex) => {
@@ -128,6 +130,7 @@ function buildMarkdownWords(units: IMarkdownUnit[], dictByName?: Map<string, Wor
         boldCount,
         unitSource: unit.source,
         unitWords: practiceWords,
+        isTipa: tipaSet.has(boldIndex),
       }
       const dictWord = dictByName?.get(text.toLowerCase())
       words.push({

@@ -38,4 +38,5 @@ test('AI 提示词包含覆盖追加所需规则', () => {
   expect(prompt).toContain('// 开头写中文译文')
   expect(prompt).toContain('@单词:释义;')
   expect(prompt).toContain('---')
+  expect(prompt).toContain('@tipa')
 })

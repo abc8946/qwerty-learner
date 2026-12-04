@@ -42,6 +42,11 @@ function findBraced(source: string, start: number): { inner: string; end: number
  * - 未知字符原样保留；
  * - 未闭合的 `\textipa{` 原样返回。
  */
+/** 判断一个练习 token 是否是 TIPA 短输入 */
+export function isTipaToken(value: string): boolean {
+  return value.includes('\\')
+}
+
 export function renderTipa(source: string): string {
   if (!source.includes('\\textipa')) return source
 

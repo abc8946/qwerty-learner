@@ -1,4 +1,4 @@
-import { renderTipa } from '../../src/utils/tipa/render'
+import { isTipaToken, renderTipa } from '../../src/utils/tipa/render'
 import { expect, test } from '@playwright/test'
 
 test.describe('renderTipa', () => {
@@ -24,4 +24,10 @@ test.describe('renderTipa', () => {
   test('未闭合时原样返回', () => {
     expect(renderTipa('\\textipa{N')).toBe('\\textipa{N')
   })
+})
+
+test('isTipaToken 只认含反斜杠的短输入', () => {
+  expect(isTipaToken('\\:t')).toBe(true)
+  expect(isTipaToken('\\*j')).toBe(true)
+  expect(isTipaToken('quick')).toBe(false)
 })

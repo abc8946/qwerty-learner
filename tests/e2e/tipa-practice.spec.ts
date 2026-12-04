@@ -5,7 +5,7 @@ test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173' })
 test.describe('TIPA 练习', () => {
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
-  test('@tipa 代码块渲染 Unicode，大词显示短输入', async ({ page }) => {
+  test('@tipa 代码块渲染 Unicode，短输入可完成练习', async ({ page }) => {
     await page.goto('/markdown', { waitUntil: 'domcontentloaded' })
 
     const source = ['```@tipa', '\\:t', '\\*j', '```', '// 卷舌清塞音、硬腭浊塞音'].join('\n')
@@ -24,6 +24,10 @@ test.describe('TIPA 练习', () => {
 
     await expect(page.getByText('ʈ').first()).toBeVisible()
     await expect(page.getByText('ɟ').first()).toBeVisible()
-    await expect(page.getByText('\\:t').first()).toBeVisible()
+
+    // 大小写敏感、允许反斜杠与冒号：\:t 三个字符全部正确
+    await page.keyboard.type('\\:t', { delay: 30 })
+    await expect(page.getByText('输入数').first().locator('xpath=preceding-sibling::*[1]')).toHaveText('3')
+    await expect(page.getByText('正确数').first().locator('xpath=preceding-sibling::*[1]')).toHaveText('3')
   })
 })

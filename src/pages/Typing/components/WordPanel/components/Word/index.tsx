@@ -51,6 +51,7 @@ import { isDictationLetterVisible } from '@/utils/dictation'
 import { buildSinglePracticeWordSource, buildTargetSentenceSpeech } from '@/utils/markdown/parser'
 import { dedupeRecent } from '@/utils/recent'
 import { computeSentenceStartDelay } from '@/utils/speech'
+import { isTipaToken } from '@/utils/tipa/render'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -96,7 +97,10 @@ export default function WordComponent({
   const dictLookup = useDictLookup()
   const { speakChunks, cancel: cancelSpeech, isSupported: isSpeechSupported } = useChunkedSpeech()
   const isTextSelectable = useAtomValue(isTextSelectableAtom)
-  const isIgnoreCase = useAtomValue(isIgnoreCaseAtom)
+  const isIgnoreCaseConfig = useAtomValue(isIgnoreCaseAtom)
+  const isTipaWord = isTipaToken(word.name)
+  // TIPA 的 N/n、S/s 是不同音标，不能忽略大小写
+  const isIgnoreCase = isIgnoreCaseConfig && !isTipaWord
   const isShowAnswerOnHover = useAtomValue(isShowAnswerOnHoverAtom)
   const saveWordRecord = useSaveWordRecord()
   // const wordLogUploader = useMixPanelWordLogUploader(state)
@@ -141,6 +145,11 @@ export default function WordComponent({
   // MD 朗读：单词结束后读目标词所在句（不读最后一行 // 翻译）
   const speakTargetSentence = useCallback(
     (onEnd?: () => void) => {
+      // TIPA token 不是英语单词，不交给语音合成
+      if (isTipaWord) {
+        onEnd?.()
+        return
+      }
       const markdown = (word as { markdown?: MarkdownWordMeta }).markdown
       if (!markdown) {
         onEnd?.()
@@ -159,7 +168,7 @@ export default function WordComponent({
         onEnd,
       })
     },
-    [readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, word],
+    [isTipaWord, readingConfig.rate, readingConfig.voiceURI, readingConfig.volume, speakChunks, word],
   )
 
   const speakSentenceOnce = useCallback(() => {

@@ -25,6 +25,7 @@ test.describe('TIPA 练习', () => {
     const source = ['```@tipa', '\\:t', '\\*j', '```', '// 卷舌清塞音、硬腭浊塞音'].join('\n')
     await startTipaPractice(page, source, 'TIPA 测试')
 
+    await expect(page.getByRole('button', { name: '全量重练' })).toBeVisible()
     await expect(page.getByText('ʈ').first()).toBeVisible()
     await expect(page.getByText('ɟ').first()).toBeVisible()
 

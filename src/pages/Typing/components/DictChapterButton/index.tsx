@@ -48,7 +48,7 @@ export const DictChapterButton = () => {
           {isMarkdownPractice ? markdownPractice?.name ?? 'Markdown' : currentDictInfo.name} {isReviewMode && '错题复习'}
         </NavLink>
       </Tooltip>
-      {(!isReviewMode || listPractice) && (
+      {(isMarkdownPractice || listPractice) && (
         <Tooltip content={ignoreProficiency ? '当前为全量重练，无视熟练度' : '无视熟练度，立刻重新生成全量章节'}>
           <button
             type="button"

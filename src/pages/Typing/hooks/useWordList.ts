@@ -41,9 +41,12 @@ export function useWordList(): UseWordListResult {
   const markdownListId = isMarkdownPractice ? markdownPractice?.listId : undefined
 
   // Reset current chapter to 0 for normal dictionaries only; MD clamps against its own page count.
-  if (!isMarkdownPractice && currentChapter >= currentDictInfo.chapterCount) {
-    setCurrentChapter(0)
-  }
+  // 放到 effect 里，并等 markdownPractice atom 从 storage 初始化完，避免刷新后首渲染误判为词库而丢章节。
+  useEffect(() => {
+    if (isMarkdownPractice) return
+    if (markdownPractice !== null || window.localStorage.getItem('markdownPracticeInfo')) return
+    if (currentChapter >= currentDictInfo.chapterCount) setCurrentChapter(0)
+  }, [currentChapter, currentDictInfo.chapterCount, isMarkdownPractice, markdownPractice, setCurrentChapter])
 
   const chapterLength = useAtomValue(chapterLengthAtom)
   const ignoreProficiency = useAtomValue(ignoreProficiencyAtom)
@@ -65,9 +68,10 @@ export function useWordList(): UseWordListResult {
 
   useEffect(() => {
     if (!isMarkdownPractice) return
-    if (markdownUnits === undefined) return
-    if (currentChapter >= markdownChapterCount) {
-      setCurrentChapter(Math.max(0, markdownChapterCount - 1))
+    if (markdownUnits === undefined || markdownUnits.length === 0) return
+    // 数据未加载时章节数会被算成 1，不能据此重置章节，否则刷新后立即开始会丢进度
+    if (markdownChapterCount > 0 && currentChapter >= markdownChapterCount) {
+      setCurrentChapter(markdownChapterCount - 1)
     }
   }, [currentChapter, isMarkdownPractice, markdownChapterCount, markdownUnits, setCurrentChapter])
 

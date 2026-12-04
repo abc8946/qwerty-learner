@@ -17,6 +17,7 @@ import {
 import { db } from '@/utils/db'
 import { ReviewRecord } from '@/utils/db/record'
 import type { IWordListItem } from '@/utils/db/word-list'
+import { resolvePageMemory } from '@/utils/page-memory'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -51,7 +52,9 @@ export function useStartWordListPractice() {
       if (list?.kind === 'markdown') {
         const legacyKey = list.sourceId === undefined ? undefined : String(list.sourceId)
         setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
-        setCurrentChapter(Math.max(0, mdPageMemory[String(listId)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
+        const startChapter = resolvePageMemory('mdPageMemory', mdPageMemory, String(listId), legacyKey)
+        window.localStorage.setItem('currentChapter', JSON.stringify(startChapter))
+        setCurrentChapter(startChapter)
         setMarkdownPractice({ listId, name: list.name })
         setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency })
         setLastPractice({ type: 'md', listId, name: list.name })

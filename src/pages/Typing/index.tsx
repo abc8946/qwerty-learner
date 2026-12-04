@@ -76,10 +76,15 @@ const App: React.FC = () => {
     const id = currentDictId
     if (!(id in idDictionaryMap)) {
       setCurrentDictId('cet4')
-      setCurrentChapter(0)
+      // MD 练习的章节由 mdPageMemory 决定，不能被词典初始化重置；
+      // 首渲染 markdownPractice 可能还没从 storage 初始化，用 localStorage 兜底判断
+      const hasMarkdownPractice = markdownPractice !== null || Boolean(window.localStorage.getItem('markdownPracticeInfo'))
+      if (!hasMarkdownPractice) {
+        setCurrentChapter(0)
+      }
       return
     }
-  }, [currentDictId, setCurrentChapter, setCurrentDictId])
+  }, [currentDictId, isMarkdownPractice, markdownPractice, setCurrentChapter, setCurrentDictId])
 
   const skipWord = useCallback(() => {
     dispatch({ type: TypingStateActionType.SKIP_WORD })

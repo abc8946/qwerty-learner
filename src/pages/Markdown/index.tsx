@@ -6,6 +6,7 @@ import { timeStamp2String } from '@/utils'
 import type { IMarkdownList } from '@/utils/db/markdown-list'
 import { createMarkdownList, deleteWordList, useMarkdownLists } from '@/utils/db/word-list'
 import { parseMarkdownUnits } from '@/utils/markdown/parser'
+import { resolvePageMemory } from '@/utils/page-memory'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { ArrowLeft, Play, Trash2, Upload } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
@@ -79,7 +80,9 @@ export default function MarkdownPage() {
       if (list.id === undefined) return
       setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
       const legacyKey = list.sourceId === undefined ? undefined : String(list.sourceId)
-      setCurrentChapter(Math.max(0, mdPageMemory[String(list.id)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
+      const startChapter = resolvePageMemory('mdPageMemory', mdPageMemory, String(list.id), legacyKey)
+      window.localStorage.setItem('currentChapter', JSON.stringify(startChapter))
+      setCurrentChapter(startChapter)
       setMarkdownPractice({ listId: list.id, name: list.name })
       navigate('/')
     },

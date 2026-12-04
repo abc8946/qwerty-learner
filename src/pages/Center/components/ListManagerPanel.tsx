@@ -30,6 +30,7 @@ import { useEffect, useState } from 'react'
 /** 条目的副标题：文本条目显示句子，单词条目显示释义 */
 function entrySubtitle(item: IWordListItem): string {
   if (item.kind === 'text') return toPlainText(item.content)
+  if (item.kind === 'markdown') return item.markdown?.translation || toPlainText(item.content)
   return item.data?.trans.join('；') ?? ''
 }
 

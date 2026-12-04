@@ -1,7 +1,7 @@
 import { buildReadingContext, splitParagraphs } from '@/core/reading'
 import { getUTCUnixTimestamp } from '@/utils'
 import { db } from '@/utils/db'
-import type { ICapturedWordMeta, IMarkdownUnit } from '@/utils/db/markdown-list'
+import type { ICapturedWordMeta } from '@/utils/db/markdown-list'
 import type { IReadingDocument } from '@/utils/db/reading-document'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
@@ -29,11 +29,11 @@ export interface CaptureReadingWordResult {
 
 /** 找到同名 Markdown 列表，没有就新建一个空列表 */
 export async function getOrCreateReadingList(name = DEFAULT_READING_LIST_NAME): Promise<number> {
-  const existing = await db.markdownLists.where('name').equals(name).first()
+  const existing = await db.wordLists.where('name').equals(name).first()
   if (existing?.id !== undefined) return existing.id
 
   const now = getUTCUnixTimestamp()
-  return db.markdownLists.add({ name, createTime: now, updateTime: now, unitCount: 0, wordCount: 0 })
+  return db.wordLists.add({ name, createTime: now, updateTime: now, kind: 'markdown', practiceCount: 0 })
 }
 
 /**
@@ -54,7 +54,7 @@ export async function captureReadingWord(input: CaptureReadingWordInput): Promis
   if (!context.source.includes('**')) throw new Error('所选短语不在同一句内，暂不能加入列表')
 
   const listId = input.listId ?? (await getOrCreateReadingList())
-  const list = await db.markdownLists.get(listId)
+  const list = await db.wordLists.get(listId)
   if (!list) throw new Error('目标列表不存在')
 
   const meta: ICapturedWordMeta = {
@@ -67,27 +67,35 @@ export async function captureReadingWord(input: CaptureReadingWordInput): Promis
     sentence: context.sentence,
   }
 
-  const units = await db.markdownUnits.where('listId').equals(listId).toArray()
-  const duplicate = units.find((unit) => isSameCapture(unit.meta, meta))
+  const items = (await db.wordListItems.where('listId').equals(listId).toArray()).filter((item) => item.kind === 'markdown')
+  const duplicate = items.find((item) => isSameCapture(item.markdown?.meta, meta))
   if (duplicate?.id !== undefined) {
     return { status: 'duplicate', listId, listName: list.name, unitId: duplicate.id }
   }
 
-  const nextIndex = units.reduce((max, unit) => Math.max(max, unit.index), -1) + 1
+  const nextIndex = items.reduce((max, item) => Math.max(max, item.order ?? 0), -1) + 1
 
-  const unitId = await db.transaction('rw', db.markdownLists, db.markdownUnits, async () => {
-    const id = await db.markdownUnits.add({
+  const unitId = await db.transaction('rw', db.wordLists, db.wordListItems, async () => {
+    const id = await db.wordListItems.add({
       listId,
-      index: nextIndex,
-      source: context.source,
-      words: [input.word],
-      meta,
+      word: input.word,
+      tokens: [input.word],
+      order: nextIndex,
+      content: context.source,
+      kind: 'markdown',
+      markdown: {
+        translation: null,
+        redirects: {},
+        meta,
+      },
+      dict: '',
+      createTime: getUTCUnixTimestamp(),
+      level: 0,
+      streak: 0,
+      correctCount: 0,
+      rusty: false,
     })
-    await db.markdownLists.update(listId, {
-      unitCount: (list.unitCount ?? 0) + 1,
-      wordCount: (list.wordCount ?? 0) + 1,
-      updateTime: getUTCUnixTimestamp(),
-    })
+    await db.wordLists.update(listId, { updateTime: getUTCUnixTimestamp() })
     return id
   })
 
@@ -115,18 +123,18 @@ export function captureKey(meta: ICapturedWordMeta): string {
 }
 
 export function useCapturedWordKeys(documentId: number | undefined): Set<string> {
-  const units = useLiveQuery(
-    () =>
-      documentId === undefined
-        ? Promise.resolve<IMarkdownUnit[]>([])
-        : db.markdownUnits.filter((unit) => unit.meta?.documentId === documentId).toArray(),
-    [documentId],
-  )
+  const units = useLiveQuery(async () => {
+    if (documentId === undefined) return []
+    const items = await db.wordListItems.toArray()
+    return items
+      .filter((item) => item.kind === 'markdown' && item.markdown?.meta?.documentId === documentId)
+      .map((item) => item.markdown?.meta as ICapturedWordMeta)
+  }, [documentId])
 
   return useMemo(() => {
     const keys = new Set<string>()
-    for (const unit of units ?? []) {
-      if (unit.meta) keys.add(captureKey(unit.meta))
+    for (const meta of units ?? []) {
+      if (meta) keys.add(captureKey(meta))
     }
     return keys
   }, [units])

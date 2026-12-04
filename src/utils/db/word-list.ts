@@ -1,12 +1,22 @@
 import { db } from '.'
 import { getUTCUnixTimestamp } from '../index'
+import type { ICapturedWordMeta, IMarkdownList, IMarkdownUnit } from './markdown-list'
 import { markRange } from '@/core/practice'
 import type { Word } from '@/typings'
+import type { ParsedMarkdownUnit } from '@/utils/markdown/parser'
+import { parseUnitTranslation } from '@/utils/markdown/parser'
 import { useLiveQuery } from 'dexie-react-hooks'
 
 export const DEFAULT_WORD_LIST_NAME = '我的词单'
 
-export type WordListItemKind = 'word' | 'text'
+export type WordListItemKind = 'word' | 'text' | 'markdown'
+
+/** Markdown 条目的解析结果；source 仍完整保存在 content */
+export interface IMarkdownItemData {
+  translation: string | null
+  redirects: Record<string, string>
+  meta?: ICapturedWordMeta
+}
 
 /** 文本条目捕获到的错误上下文 */
 export interface IMistakeMeta {
@@ -25,6 +35,10 @@ export interface IWordList {
   updateTime: number
   /** 已完成的列表练习次数（用于活跃等级的周期出现） */
   practiceCount?: number
+  /** 列表类型；旧数据缺省视为 word */
+  kind?: 'word' | 'markdown'
+  /** 从旧 markdownLists 迁移时的原 id */
+  sourceId?: number
 }
 
 export interface IWordListItem {
@@ -35,8 +49,14 @@ export interface IWordListItem {
   /** 统一练习内容（Markdown 源）：单词条目为 `**word**`，文本条目为整句 */
   content: string
   kind: WordListItemKind
+  /** 真实 token；词单 [word]，Markdown 单元为加粗词 */
+  tokens?: string[]
+  /** 列表内顺序；旧数据缺省时按 id */
+  order?: number
   /** 单词条目的词典快照（释义 / 音标）；文本条目可缺省 */
   data?: Word
+  /** Markdown 条目的解析结果；完整 source 在 content */
+  markdown?: IMarkdownItemData
   /** 来源词库 id，练习词单时用于恢复语言与发音设置 */
   dict: string
   /** 文本条目的错误上下文 */
@@ -69,7 +89,15 @@ export function normalizeWordListItem(item: IWordListItem): IWordListItem {
     ...item,
     kind: item.kind ?? 'word',
     content: item.content ?? `**${item.word}**`,
+    tokens: item.tokens ?? [item.word],
+    order: item.order,
   }
+}
+
+/** 列表内下一个排序号 */
+async function nextOrder(listId: number): Promise<number> {
+  const items = await db.wordListItems.where('listId').equals(listId).toArray()
+  return items.reduce((max, item) => Math.max(max, item.order ?? 0), -1) + 1
 }
 
 function normalizeName(name: string): string {
@@ -79,7 +107,7 @@ function normalizeName(name: string): string {
 
 export async function createWordList(name: string): Promise<number> {
   const now = getUTCUnixTimestamp()
-  return db.wordLists.add({ name: normalizeName(name), createTime: now, updateTime: now })
+  return db.wordLists.add({ name: normalizeName(name), createTime: now, updateTime: now, kind: 'word' })
 }
 
 export async function renameWordList(listId: number, name: string): Promise<void> {
@@ -110,6 +138,8 @@ export async function addWordToWordList(listId: number, word: Word, dict: string
   await db.wordListItems.add({
     listId,
     word: word.name,
+    tokens: [word.name],
+    order: await nextOrder(listId),
     content: `**${word.name}**`,
     kind: 'word',
     data: snapshotWord(word),
@@ -126,6 +156,7 @@ export async function addWordsToWordList(listId: number, entries: Array<{ word: 
   let addedCount = 0
 
   await db.transaction('rw', db.wordListItems, db.wordLists, async () => {
+    let order = await nextOrder(listId)
     for (const entry of entries) {
       const duplicated = await db.wordListItems.where('[listId+word]').equals([listId, entry.word.name]).count()
       if (duplicated > 0) continue
@@ -133,12 +164,15 @@ export async function addWordsToWordList(listId: number, entries: Array<{ word: 
       await db.wordListItems.add({
         listId,
         word: entry.word.name,
+        tokens: [entry.word.name],
+        order,
         content: `**${entry.word.name}**`,
         kind: 'word',
         data: snapshotWord(entry.word),
         dict: entry.dict,
         createTime: now,
       })
+      order += 1
       addedCount += 1
     }
 
@@ -200,6 +234,8 @@ export async function captureMistake(input: MistakeCaptureInput): Promise<Mistak
   await db.wordListItems.add({
     listId: input.listId,
     word: input.word,
+    tokens: [input.word],
+    order: await nextOrder(input.listId),
     content,
     kind: 'text',
     dict: '',
@@ -219,7 +255,7 @@ export function useWordListItems(listId: number | undefined): IWordListItem[] {
   const items = useLiveQuery(async () => {
     if (listId === undefined) return []
     const rows = await db.wordListItems.where('listId').equals(listId).toArray()
-    return rows.map(normalizeWordListItem)
+    return rows.map(normalizeWordListItem).sort((left, right) => (left.order ?? left.id ?? 0) - (right.order ?? right.id ?? 0))
   }, [listId])
   return items ?? []
 }
@@ -274,6 +310,8 @@ export async function captureMistakeContent(input: MistakeContentInput): Promise
   await db.wordListItems.add({
     listId: input.listId,
     word: input.word,
+    tokens: [input.word],
+    order: await nextOrder(input.listId),
     content: input.content,
     kind: 'text',
     dict: '',
@@ -297,9 +335,11 @@ export async function importCsvWordList(listName: string, entries: CsvWordListEn
   const now = getUTCUnixTimestamp()
 
   await db.wordListItems.bulkAdd(
-    entries.map((entry) => ({
+    entries.map((entry, index) => ({
       listId,
       word: entry.name,
+      tokens: [entry.name],
+      order: index,
       content: `**${entry.name}**`,
       kind: 'word' as const,
       data: { name: entry.name, trans: entry.trans, usphone: entry.usphone, ukphone: entry.ukphone },
@@ -322,6 +362,8 @@ export async function addWordNameToWordList(listId: number, wordName: string, tr
   await db.wordListItems.add({
     listId,
     word: name,
+    tokens: [name],
+    order: await nextOrder(listId),
     content: `**${name}**`,
     kind: 'word',
     data: { name, trans, usphone: '', ukphone: '' },
@@ -353,4 +395,102 @@ export async function appendCsvWordList(listId: number, entries: CsvWordListEntr
   )
   await db.wordLists.update(listId, { updateTime: now })
   return fresh.length
+}
+
+/** 按条目 id 删除；MD 条目与词单条目通用 */
+export async function removeWordListItem(itemId: number): Promise<void> {
+  const item = await db.wordListItems.get(itemId)
+  if (!item) return
+  await db.wordListItems.delete(itemId)
+  await db.wordLists.update(item.listId, { updateTime: getUTCUnixTimestamp() })
+}
+
+/** 新建 Markdown 列表：wordLists.kind='markdown'，每个 unit 一条 wordListItems */
+export async function createMarkdownList(name: string, units: ParsedMarkdownUnit[]): Promise<number> {
+  const practiceUnits = units.filter((unit) => unit.words.length > 0)
+  if (practiceUnits.length === 0) throw new Error('没有解析到可练习的加粗单词')
+
+  const now = getUTCUnixTimestamp()
+  return db.transaction('rw', db.wordLists, db.wordListItems, async () => {
+    const listId = await db.wordLists.add({
+      name: normalizeName(name).slice(0, 60),
+      createTime: now,
+      updateTime: now,
+      kind: 'markdown',
+      practiceCount: 0,
+    })
+
+    await db.wordListItems.bulkAdd(
+      practiceUnits.map((unit, index) => {
+        const parsed = parseUnitTranslation(unit.source)
+        return {
+          listId,
+          word: unit.words.join('&'),
+          tokens: [...unit.words],
+          order: index,
+          content: unit.source,
+          kind: 'markdown' as const,
+          markdown: { translation: parsed.translation, redirects: parsed.redirects },
+          dict: '',
+          createTime: now,
+          level: 0,
+          streak: 0,
+          correctCount: 0,
+          rusty: false,
+        }
+      }),
+    )
+
+    return listId
+  })
+}
+
+/** Markdown 列表总览：从 wordLists/wordListItems 派生 unit/word 计数 */
+export function useMarkdownLists(): IMarkdownList[] {
+  const lists = useLiveQuery(async () => {
+    const rows = await db.wordLists.toArray()
+    const mdLists = rows.filter((list) => list.kind === 'markdown').sort((left, right) => left.createTime - right.createTime)
+    const items = await db.wordListItems.toArray()
+    const counts = new Map<number, { units: number; words: number }>()
+
+    for (const item of items) {
+      if (item.kind !== 'markdown') continue
+      const count = counts.get(item.listId) ?? { units: 0, words: 0 }
+      count.units += 1
+      count.words += item.tokens?.length ?? 1
+      counts.set(item.listId, count)
+    }
+
+    return mdLists.map((list) => ({
+      id: list.id,
+      name: list.name,
+      createTime: list.createTime,
+      updateTime: list.updateTime,
+      unitCount: list.id === undefined ? 0 : counts.get(list.id)?.units ?? 0,
+      wordCount: list.id === undefined ? 0 : counts.get(list.id)?.words ?? 0,
+    })) satisfies IMarkdownList[]
+  }, [])
+
+  return lists ?? []
+}
+
+/** Markdown 练习读取：wordListItems(kind='markdown') → IMarkdownUnit */
+export function useMarkdownUnits(listId: number | undefined): IMarkdownUnit[] {
+  const units = useLiveQuery(async () => {
+    if (listId === undefined) return []
+    const items = await db.wordListItems.where('listId').equals(listId).toArray()
+    return items
+      .filter((item) => item.kind === 'markdown')
+      .sort((left, right) => (left.order ?? left.id ?? 0) - (right.order ?? right.id ?? 0))
+      .map((item) => ({
+        id: item.id,
+        listId: item.listId,
+        index: item.order ?? 0,
+        source: item.content,
+        words: item.tokens ?? [],
+        meta: item.markdown?.meta,
+      })) satisfies IMarkdownUnit[]
+  }, [listId])
+
+  return units ?? []
 }

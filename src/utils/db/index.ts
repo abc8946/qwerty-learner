@@ -7,10 +7,19 @@ import type { IWordList, IWordListItem } from './word-list'
 import { TypingContext, TypingStateActionType } from '@/pages/Typing/store'
 import type { TypingState } from '@/pages/Typing/store/type'
 import { currentChapterAtom, currentDictIdAtom, isMarkdownPracticeAtom, isReviewModeAtom } from '@/store'
+import { extractPracticeWords, parseUnitTranslation } from '@/utils/markdown/parser'
 import type { Table } from 'dexie'
 import Dexie from 'dexie'
 import { useAtomValue } from 'jotai'
 import { useCallback, useContext } from 'react'
+
+export interface IMigrationBackup {
+  id?: number
+  version: number
+  createTime: number
+  /** JSON：迁移前的旧表快照 */
+  data: string
+}
 
 class RecordDB extends Dexie {
   wordRecords!: Table<IWordRecord, number>
@@ -22,6 +31,7 @@ class RecordDB extends Dexie {
   markdownUnits!: Table<IMarkdownUnit, number>
   textDocuments!: Table<ITextDocument, number>
   readingDocuments!: Table<IReadingDocument, number>
+  migrationBackups!: Table<IMigrationBackup, number>
 
   revisionDictRecords!: Table<IRevisionDictRecord, number>
   revisionWordRecords!: Table<IWordRecord, number>
@@ -78,6 +88,90 @@ class RecordDB extends Dexie {
       textDocuments: '++id,createTime',
       readingDocuments: '++id,createTime',
     })
+    this.version(8)
+      .stores({
+        wordRecords: '++id,word,timeStamp,dict,chapter,wrongCount,[dict+chapter]',
+        chapterRecords: '++id,timeStamp,dict,chapter,time,[dict+chapter]',
+        reviewRecords: '++id,dict,createTime,isFinished',
+        wordLists: '++id,name,createTime,kind,sourceId',
+        wordListItems: '++id,listId,word,dict,createTime,kind,order,[listId+word],[listId+order]',
+        markdownLists: '++id,name,createTime',
+        markdownUnits: '++id,listId,index,[listId+index]',
+        textDocuments: '++id,createTime',
+        readingDocuments: '++id,createTime',
+        migrationBackups: '++id,version,createTime',
+      })
+      .upgrade(async (tx) => {
+        const oldWordLists = (await tx.table('wordLists').toArray()) as IWordList[]
+        const oldWordItems = (await tx.table('wordListItems').toArray()) as IWordListItem[]
+        const oldMdLists = (await tx.table('markdownLists').toArray()) as IMarkdownList[]
+        const oldMdUnits = (await tx.table('markdownUnits').toArray()) as IMarkdownUnit[]
+
+        await tx.table('migrationBackups').add({
+          version: 8,
+          createTime: Date.now(),
+          data: JSON.stringify({
+            wordLists: oldWordLists,
+            wordListItems: oldWordItems,
+            markdownLists: oldMdLists,
+            markdownUnits: oldMdUnits,
+          }),
+        })
+
+        for (const list of oldWordLists) {
+          if (list.id === undefined) continue
+          await tx.table('wordLists').update(list.id, { kind: list.kind ?? 'word' })
+        }
+
+        const orderByList = new Map<number, number>()
+        for (const item of oldWordItems) {
+          if (item.id === undefined) continue
+          const order = orderByList.get(item.listId) ?? 0
+          orderByList.set(item.listId, order + 1)
+          await tx.table('wordListItems').update(item.id, {
+            kind: item.kind ?? 'word',
+            tokens: item.tokens ?? [item.word],
+            order: item.order ?? order,
+          })
+        }
+
+        for (const mdList of oldMdLists) {
+          if (mdList.id === undefined) continue
+          const listId = await tx.table('wordLists').add({
+            name: mdList.name,
+            createTime: mdList.createTime,
+            updateTime: mdList.updateTime,
+            kind: 'markdown',
+            sourceId: mdList.id,
+            practiceCount: 0,
+          })
+          const units = oldMdUnits.filter((unit) => unit.listId === mdList.id).sort((left, right) => left.index - right.index)
+
+          for (const unit of units) {
+            const words = unit.words?.length > 0 ? unit.words : extractPracticeWords(unit.source).words
+            const parsed = parseUnitTranslation(unit.source)
+            await tx.table('wordListItems').add({
+              listId,
+              word: words.join('&'),
+              tokens: words,
+              order: unit.index,
+              content: unit.source,
+              kind: 'markdown',
+              markdown: {
+                translation: parsed.translation,
+                redirects: parsed.redirects,
+                ...(unit.meta ? { meta: unit.meta } : {}),
+              },
+              dict: '',
+              createTime: mdList.createTime,
+              level: 0,
+              streak: 0,
+              correctCount: 0,
+              rusty: false,
+            })
+          }
+        }
+      })
   }
 }
 

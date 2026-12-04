@@ -2,7 +2,6 @@ import { buildReadingContext, findTextMatches, locateWord, splitParagraphs } fro
 import { snapSelectionToWordBoundary } from '@/core/reading/selection'
 import { pendingTextPracticeAtom, readingListIdAtom } from '@/store'
 import { clearTextSelection, timeStamp2String } from '@/utils'
-import { useMarkdownLists } from '@/utils/db/markdown-list'
 import {
   createReadingDocument,
   deleteReadingDocument,
@@ -11,6 +10,7 @@ import {
   useReadingDocument,
   useReadingDocuments,
 } from '@/utils/db/reading-document'
+import { useMarkdownLists } from '@/utils/db/word-list'
 import { openDictLookup } from '@/utils/dict-lookup'
 import { DEFAULT_READING_LIST_NAME, captureKeyOf, captureReadingWord, useCapturedWordKeys } from '@/utils/reading/capture'
 import classNames from 'classnames'

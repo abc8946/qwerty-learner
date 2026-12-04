@@ -1,4 +1,5 @@
 import { buildReadingContext, findTextMatches, locateWord, splitParagraphs } from '@/core/reading'
+import { snapSelectionToWordBoundary } from '@/core/reading/selection'
 import { pendingTextPracticeAtom, readingListIdAtom } from '@/store'
 import { clearTextSelection, timeStamp2String } from '@/utils'
 import { useMarkdownLists } from '@/utils/db/markdown-list'
@@ -305,19 +306,24 @@ export default function ReadingPanel({ onStartTextPractice }: { onStartTextPract
       .trim()
     if (!phrase) return
 
-    const location = locateWord(paragraphs[paragraphIndex], startOffset + leading, phrase)
+    // 拖选常切在单词中间：把两端扩到完整单词，避免把半截短语加入队列
+    const paragraphText = paragraphs[paragraphIndex] ?? ''
+    const snapped = snapSelectionToWordBoundary(paragraphText, startOffset + leading, phrase)
+    if (!snapped.phrase) return
+
+    const location = locateWord(paragraphs[paragraphIndex], snapped.start, snapped.phrase)
     if (!location) return
 
     const context = buildReadingContext(paragraphs, {
       paragraphIndex,
       sentenceIndex: location.sentenceIndex,
-      word: phrase,
+      word: snapped.phrase,
       occurrence: location.occurrence,
     })
     const rect = range.getBoundingClientRect()
 
     setPending({
-      word: phrase,
+      word: snapped.phrase,
       paragraphIndex,
       sentenceIndex: location.sentenceIndex,
       occurrence: location.occurrence,

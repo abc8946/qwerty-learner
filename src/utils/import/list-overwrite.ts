@@ -59,3 +59,20 @@ export function parseOverwriteInput(text: string): OverwriteParseResult {
 
   return { entries }
 }
+
+/** 覆盖追加用的 AI 提示词：要求输出应用可直接解析的 MD 单元 */
+export function buildOverwritePrompt(listName?: string): string {
+  const target = listName?.trim() ? `目标列表：${listName.trim()}\n\n` : ''
+  return [
+    '你是一个英语学习材料生成器。请把下面的内容整理成可用于「覆盖追加」的 Markdown。',
+    '',
+    '规则：',
+    '1. 每个学习单元之间用一行 --- 分隔；',
+    '2. 每个单元用 **单词** 标出要练习的词，其余文字作为上下文；',
+    '3. 每个单元最后一行以 // 开头写中文译文；',
+    '4. 需要给某个词单独释义时，在译文末尾追加 @单词:释义;；',
+    '5. 只输出 Markdown 正文，不要解释，不要代码块围栏。',
+    '',
+    target + '待整理内容：',
+  ].join('\n')
+}

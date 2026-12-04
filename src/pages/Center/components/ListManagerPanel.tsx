@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { toPlainText } from '@/core/practice'
 import { applyManualLevel } from '@/core/practice/level'
 import { chapterLengthAtom } from '@/store'
+import { copyText } from '@/utils/clipboard'
 import type { CsvParseMode } from '@/utils/csv-word-list'
 import { parseCsvWordList } from '@/utils/csv-word-list'
 import type { IWordListItem } from '@/utils/db/word-list'
@@ -24,7 +25,7 @@ import {
 } from '@/utils/db/word-list'
 import type { ListExportFormat } from '@/utils/export/list-export'
 import { buildListExport } from '@/utils/export/list-export'
-import { parseOverwriteInput } from '@/utils/import/list-overwrite'
+import { buildOverwritePrompt, parseOverwriteInput } from '@/utils/import/list-overwrite'
 import { Popover } from '@headlessui/react'
 import classNames from 'classnames'
 import { saveAs } from 'file-saver'
@@ -161,6 +162,11 @@ export default function ListManagerPanel() {
     if (!selectedList) return
     const file = buildListExport(format, selectedList.name, items)
     saveAs(new Blob([file.content], { type: file.mime }), file.filename)
+  }
+
+  const handleCopyOverwritePrompt = async () => {
+    const ok = await copyText(buildOverwritePrompt(selectedList?.name))
+    setOverwriteNotice(ok ? '已复制提示词，粘贴给 AI 即可' : '复制失败，请手动选中说明文字')
   }
 
   const handleOverwrite = async () => {
@@ -509,7 +515,14 @@ export default function ListManagerPanel() {
               className="customized-scrollbar mb-2 w-full resize-y rounded-lg border border-gray-200 p-3 font-mono text-xs leading-5 outline-none focus:border-indigo-400 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
             />
             {overwriteNotice && <p className="mb-2 text-xs text-indigo-500">{overwriteNotice}</p>}
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyOverwritePrompt()}
+                className="mr-auto rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-500 hover:border-indigo-300 hover:text-indigo-500 dark:border-gray-600 dark:text-gray-300"
+              >
+                复制 AI 提示词
+              </button>
               <button
                 type="button"
                 onClick={() => setOverwriteOpen(false)}

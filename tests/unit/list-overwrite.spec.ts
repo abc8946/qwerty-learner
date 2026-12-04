@@ -1,4 +1,4 @@
-import { parseOverwriteInput } from '../../src/utils/import/list-overwrite'
+import { buildOverwritePrompt, parseOverwriteInput } from '../../src/utils/import/list-overwrite'
 import { expect, test } from '@playwright/test'
 
 test.describe('parseOverwriteInput', () => {
@@ -29,4 +29,13 @@ test.describe('parseOverwriteInput', () => {
     expect(parseOverwriteInput('   ').error).toBeTruthy()
     expect(parseOverwriteInput('{"items": "nope"}').error).toBeTruthy()
   })
+})
+
+test('AI 提示词包含覆盖追加所需规则', () => {
+  const prompt = buildOverwritePrompt('CET4')
+  expect(prompt).toContain('目标列表：CET4')
+  expect(prompt).toContain('**单词**')
+  expect(prompt).toContain('// 开头写中文译文')
+  expect(prompt).toContain('@单词:释义;')
+  expect(prompt).toContain('---')
 })

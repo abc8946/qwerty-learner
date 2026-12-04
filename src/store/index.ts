@@ -86,6 +86,9 @@ export const listPageMemoryAtom = atomWithStorage<Record<string, number>>('listP
 /** 当前自建列表的章节数，由 useStartWordListPractice 设置 */
 export const listChapterCountAtom = atom(0)
 
+/** 开始页列表槽位：slotId -> listId */
+export const startSlotsAtom = atomWithStorage<Record<string, number>>('startSlots', {})
+
 /** 阅读模式 →「开始长文本练习」的待处理文章 */
 export const pendingTextPracticeAtom = atom<{ title: string; text: string } | null>(null)
 

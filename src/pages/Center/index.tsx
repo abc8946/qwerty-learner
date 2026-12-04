@@ -1,7 +1,7 @@
-import FeatureOverview from './components/FeatureOverview'
 import ListManagerPanel from './components/ListManagerPanel'
 import PromptLibraryPanel from './components/PromptLibraryPanel'
 import ReadingPanel from './components/ReadingPanel'
+import StartPanel from './components/StartPanel'
 import TextPracticePanel from './components/TextPracticePanel'
 import Layout from '@/components/Layout'
 import WordListCenter from '@/components/WordListCenter'
@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom'
 type TabKey = 'overview' | 'text' | 'lists' | 'prompts' | 'reading'
 
 const TABS: Array<{ key: TabKey; label: string; icon: ReactNode }> = [
-  { key: 'overview', label: '总览', icon: <BookOpen className="h-4 w-4" /> },
+  { key: 'overview', label: '开始', icon: <BookOpen className="h-4 w-4" /> },
   { key: 'text', label: '长文本练习', icon: <AlignLeft className="h-4 w-4" /> },
   { key: 'lists', label: '列表管理', icon: <ListChecks className="h-4 w-4" /> },
   { key: 'prompts', label: '常用提示词', icon: <Sparkles className="h-4 w-4" /> },
@@ -35,7 +35,7 @@ export default function CenterPage() {
         <div className="w-full max-w-5xl">
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-700 dark:text-gray-100">学习工具</h1>
+              <h1 className="text-2xl font-bold text-gray-700 dark:text-gray-100">学习工具</h1>
               <p className="mt-1 text-xs text-gray-400">长文本、阅读、列表与提示词都在这里</p>
             </div>
             <button
@@ -69,7 +69,7 @@ export default function CenterPage() {
             </nav>
 
             <section className="min-w-0 flex-1">
-              {tab === 'overview' && <FeatureOverview />}
+              {tab === 'overview' && <StartPanel onOpenText={() => setTab('text')} onOpenReading={() => setTab('reading')} />}
               {tab === 'text' && <TextPracticePanel />}
               {tab === 'lists' && <ListManagerPanel />}
               {tab === 'prompts' && <PromptLibraryPanel />}

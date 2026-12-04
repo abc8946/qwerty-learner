@@ -499,3 +499,92 @@ export function useMarkdownUnits(listId: number | undefined): IMarkdownUnit[] {
 
   return units ?? []
 }
+
+/** 清空列表条目，保留列表本身与 practiceCount */
+export async function clearWordList(listId: number): Promise<void> {
+  await db.transaction('rw', db.wordLists, db.wordListItems, async () => {
+    await db.wordListItems.where('listId').equals(listId).delete()
+    await db.wordLists.update(listId, { updateTime: getUTCUnixTimestamp() })
+  })
+}
+
+/** 复制条目到新列表；等级从 0 开始 */
+export async function copyWordListItemToNewList(item: IWordListItem, name: string): Promise<number> {
+  const listId = await createWordList(name)
+  await db.wordListItems.add({
+    listId,
+    word: item.word,
+    tokens: item.tokens ?? [item.word],
+    order: 0,
+    content: item.content,
+    kind: item.kind,
+    data: item.data,
+    markdown: item.markdown,
+    dict: item.dict,
+    createTime: getUTCUnixTimestamp(),
+    level: 0,
+    streak: 0,
+    correctCount: 0,
+    rusty: false,
+  })
+  return listId
+}
+
+export type WordListOverwriteEntry = {
+  word: string
+  content: string
+  kind?: WordListItemKind
+  data?: Word
+  markdown?: IMarkdownItemData
+}
+
+/**
+ * 覆盖追加：大小写敏感按 word 精确匹配；
+ * 命中只改 content/data/markdown，保留 level/streak/rusty；未命中追加。
+ */
+export async function overwriteWordListItems(
+  targetListId: number,
+  entries: WordListOverwriteEntry[],
+): Promise<{ updated: number; added: number }> {
+  let updated = 0
+  let added = 0
+  const now = getUTCUnixTimestamp()
+
+  await db.transaction('rw', db.wordLists, db.wordListItems, async () => {
+    let order = await nextOrder(targetListId)
+    for (const entry of entries) {
+      const existed = await db.wordListItems.where('[listId+word]').equals([targetListId, entry.word]).first()
+      if (existed?.id !== undefined) {
+        await db.wordListItems.update(existed.id, {
+          content: entry.content,
+          ...(entry.kind ? { kind: entry.kind } : {}),
+          ...(entry.data ? { data: entry.data } : {}),
+          ...(entry.markdown ? { markdown: entry.markdown } : {}),
+        })
+        updated += 1
+      } else {
+        await db.wordListItems.add({
+          listId: targetListId,
+          word: entry.word,
+          tokens: entry.markdown ? entry.word.split('&') : [entry.word],
+          order,
+          content: entry.content,
+          kind: entry.kind ?? 'text',
+          data: entry.data,
+          markdown: entry.markdown,
+          dict: '',
+          createTime: now,
+          level: 0,
+          streak: 0,
+          correctCount: 0,
+          rusty: false,
+        })
+        order += 1
+        added += 1
+      }
+    }
+    await db.wordLists.update(targetListId, { updateTime: now })
+  })
+
+  return { updated, added }
+}

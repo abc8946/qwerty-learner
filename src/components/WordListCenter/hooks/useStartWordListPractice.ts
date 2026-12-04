@@ -9,6 +9,7 @@ import {
   listChapterCountAtom,
   listPageMemoryAtom,
   listPracticeAtom,
+  lastPracticeAtom,
   markdownPracticeAtom,
   mdPageMemoryAtom,
   reviewModeInfoAtom,
@@ -31,6 +32,7 @@ export function useStartWordListPractice() {
   const setCurrentDictId = useSetAtom(currentDictIdAtom)
   const setListPractice = useSetAtom(listPracticeAtom)
   const setMarkdownPractice = useSetAtom(markdownPracticeAtom)
+  const setLastPractice = useSetAtom(lastPracticeAtom)
   const setListChapterCount = useSetAtom(listChapterCountAtom)
   const chapterLength = useAtomValue(chapterLengthAtom)
   const ignoreProficiency = useAtomValue(ignoreProficiencyAtom)
@@ -52,6 +54,7 @@ export function useStartWordListPractice() {
         setCurrentChapter(Math.max(0, mdPageMemory[String(listId)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
         setMarkdownPractice({ listId, name: list.name })
         setListPractice({ listId, practiceCount: completedPractices })
+        setLastPractice({ type: 'md', listId, name: list.name })
         navigate('/')
         return
       }
@@ -78,6 +81,7 @@ export function useStartWordListPractice() {
       if (!idDictionaryMap[dictId]) dictId = 'cet4'
 
       setListPractice({ listId, practiceCount: completedPractices })
+      setLastPractice({ type: 'list', listId, name: list?.name ?? '' })
       setCurrentDictId(dictId)
       setCurrentChapter(chapterIndex)
       setListChapterCount(chapters.length)

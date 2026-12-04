@@ -1,10 +1,10 @@
 import { useStartWordListPractice } from '@/components/WordListCenter/hooks/useStartWordListPractice'
-import { startSlotsAtom } from '@/store'
+import { listPageMemoryAtom, mdPageMemoryAtom, startSlotsAtom } from '@/store'
 import type { IWordList } from '@/utils/db/word-list'
 import { useWordListItems, useWordLists } from '@/utils/db/word-list'
-import { useAtom } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import { ArrowRight, BookOpen, FileText, Link2, Sparkles, Unlink } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const SLOT_IDS = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5']
@@ -20,6 +20,30 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
   const [slots, setSlots] = useAtom(startSlotsAtom)
   const [pickingSlot, setPickingSlot] = useState<string | null>(null)
   const startPractice = useStartWordListPractice()
+  const listPageMemory = useAtomValue(listPageMemoryAtom)
+  const mdPageMemory = useAtomValue(mdPageMemoryAtom)
+
+  // 列表被删除后自动清理失效槽位
+  useEffect(() => {
+    if (lists.length === 0) return
+    const ids = new Set(lists.map((list) => list.id))
+    setSlots((old) => {
+      let changed = false
+      const next = { ...old }
+      for (const key of Object.keys(next)) {
+        if (!ids.has(next[key])) {
+          delete next[key]
+          changed = true
+        }
+      }
+      return changed ? next : old
+    })
+  }, [lists, setSlots])
+
+  const chapterOf = (list: IWordList | undefined) => {
+    if (list?.id === undefined) return 0
+    return list.kind === 'markdown' ? mdPageMemory[String(list.id)] ?? 0 : listPageMemory[String(list.id)] ?? 0
+  }
 
   const listById = useMemo(() => new Map(lists.map((list) => [list.id, list])), [lists])
 
@@ -56,6 +80,7 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
+          data-testid="start-card-md"
           onClick={() => navigate('/markdown')}
           className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/60"
         >
@@ -68,6 +93,7 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
 
         <button
           type="button"
+          data-testid="start-card-text"
           onClick={onOpenText}
           className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/60"
         >
@@ -80,6 +106,7 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
 
         <button
           type="button"
+          data-testid="start-card-reading"
           onClick={onOpenReading}
           className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/60"
         >
@@ -96,6 +123,7 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
             slotId={slotId}
             list={slots[slotId] === undefined ? undefined : listById.get(slots[slotId])}
             lists={lists}
+            chapter={chapterOf(listById.get(slots[slotId]))}
             picking={pickingSlot === slotId}
             onPick={() => setPickingSlot(slotId)}
             onCancelPick={() => setPickingSlot(null)}
@@ -113,6 +141,7 @@ type SlotCardProps = {
   slotId: string
   list: IWordList | undefined
   lists: IWordList[]
+  chapter: number
   picking: boolean
   onPick: () => void
   onCancelPick: () => void
@@ -121,16 +150,20 @@ type SlotCardProps = {
   startPractice: ReturnType<typeof useStartWordListPractice>
 }
 
-function SlotCard({ list, lists, picking, onPick, onCancelPick, onBind, onUnbind, startPractice }: SlotCardProps) {
+function SlotCard({ slotId, list, lists, chapter, picking, onPick, onCancelPick, onBind, onUnbind, startPractice }: SlotCardProps) {
   const listId = list?.id
   const items = useWordListItems(listId)
 
   return (
-    <div className="relative flex min-h-[112px] flex-col justify-between rounded-2xl border border-dashed border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div
+      data-testid={`start-slot-${slotId}`}
+      className="relative flex min-h-[112px] flex-col justify-between rounded-2xl border border-dashed border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+    >
       {list ? (
         <>
           <button
             type="button"
+            data-testid="start-slot-unbind"
             title="解除绑定"
             onClick={onUnbind}
             className="absolute right-3 top-3 rounded p-1 text-gray-300 hover:bg-red-50 hover:text-red-500 dark:hover:bg-gray-700"
@@ -140,11 +173,12 @@ function SlotCard({ list, lists, picking, onPick, onCancelPick, onBind, onUnbind
           <div>
             <p className="truncate pr-6 text-sm font-medium text-gray-700 dark:text-gray-100">{list.name}</p>
             <p className="mt-0.5 text-xs text-gray-400">
-              {list.kind === 'markdown' ? 'Markdown' : '词单'} · {items.length} 条
+              {list.kind === 'markdown' ? 'Markdown' : '词单'} · {items.length} 条 · 第 {chapter + 1} 章
             </p>
           </div>
           <button
             type="button"
+            data-testid="start-slot-practice"
             onClick={() => void startPractice(items)}
             className="mt-2 flex items-center gap-1 text-xs font-medium text-indigo-500 hover:text-indigo-600"
           >
@@ -175,6 +209,7 @@ function SlotCard({ list, lists, picking, onPick, onCancelPick, onBind, onUnbind
       ) : (
         <button
           type="button"
+          data-testid="start-slot-bind"
           onClick={onPick}
           className="flex h-full flex-col items-center justify-center gap-1 text-gray-400 hover:text-indigo-500"
         >

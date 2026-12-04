@@ -50,21 +50,21 @@ test.describe('功能中心', () => {
     await page.goto('/center')
     await expect(page.getByRole('heading', { name: '开始' })).toBeVisible()
 
-    await expect(page.getByRole('button', { name: /从 Markdown 开始/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /长文本练习 生成/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: /阅读模式 文章/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: '绑定列表' }).first()).toBeVisible()
+    await expect(page.getByTestId('start-card-md')).toBeVisible()
+    await expect(page.getByTestId('start-card-text')).toBeVisible()
+    await expect(page.getByTestId('start-card-reading')).toBeVisible()
+    await expect(page.getByTestId('start-slot-bind').first()).toBeVisible()
   })
 
   test('空槽位可以打开列表选择器', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '绑定列表' }).first().click()
+    await page.getByTestId('start-slot-bind').first().click()
     await expect(page.getByText('选择要绑定的列表')).toBeVisible()
   })
 
   test('从开始页进入 Markdown 单元练习', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: /从 Markdown 开始/ }).click()
+    await page.getByTestId('start-card-md').click()
 
     await expect(page).toHaveURL(/\/markdown$/)
     await expect(page.getByRole('heading', { name: 'Markdown 单元练习' })).toBeVisible()

@@ -89,6 +89,10 @@ export const listChapterCountAtom = atom(0)
 /** 开始页列表槽位：slotId -> listId */
 export const startSlotsAtom = atomWithStorage<Record<string, number>>('startSlots', {})
 
+/** 最近一次练习，供「继续上次」使用 */
+export type LastPractice = { type: 'list' | 'md' | 'dict'; listId?: number; name: string }
+export const lastPracticeAtom = atomWithStorage<LastPractice | null>('lastPractice', null)
+
 /** 阅读模式 →「开始长文本练习」的待处理文章 */
 export const pendingTextPracticeAtom = atom<{ title: string; text: string } | null>(null)
 

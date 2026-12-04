@@ -46,30 +46,25 @@ const importSample = async (page: Page, name: string) => {
 test.describe('功能中心', () => {
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
-  test('总览可以看到本次新增的全部入口', async ({ page }) => {
+  test('开始页可以看到固定卡与列表槽位', async ({ page }) => {
     await page.goto('/center')
-    await expect(page.getByRole('heading', { name: '学习工具' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '开始' })).toBeVisible()
 
-    await expect(page.getByRole('button', { name: '词库单词' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '生词本' })).toBeVisible()
-    await expect(page.getByRole('button', { name: '我的词单' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Markdown 单元练习' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /从 Markdown 开始/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /长文本练习 生成/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /阅读模式 文章/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: '绑定列表' }).first()).toBeVisible()
   })
 
-  test('从总览进入单词列表并定位到对应 Tab', async ({ page }) => {
+  test('空槽位可以打开列表选择器', async ({ page }) => {
     await page.goto('/center')
-    await expect(page.getByRole('heading', { name: '学习工具' })).toBeVisible()
-    await page.getByRole('button', { name: '我的词单' }).click()
-
-    const dialog = page.getByRole('dialog')
-    await expect(dialog.getByText('单词列表')).toBeVisible()
-    await expect(dialog.getByRole('tab', { name: '我的词单' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('button', { name: '绑定列表' }).first().click()
+    await expect(page.getByText('选择要绑定的列表')).toBeVisible()
   })
 
-  test('从总览进入 Markdown 单元练习', async ({ page }) => {
+  test('从开始页进入 Markdown 单元练习', async ({ page }) => {
     await page.goto('/center')
-    await expect(page.getByRole('heading', { name: '学习工具' })).toBeVisible()
-    await page.getByRole('button', { name: 'Markdown 单元练习' }).click()
+    await page.getByRole('button', { name: /从 Markdown 开始/ }).click()
 
     await expect(page).toHaveURL(/\/markdown$/)
     await expect(page.getByRole('heading', { name: 'Markdown 单元练习' })).toBeVisible()

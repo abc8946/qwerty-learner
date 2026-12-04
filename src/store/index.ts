@@ -77,6 +77,9 @@ export const listPracticeAtom = atom<{ listId: number; practiceCount: number } |
 /** 列表/章节练习的全局章节长度（默认 20） */
 export const chapterLengthAtom = atomWithStorage('chapterLength', 20)
 
+/** 全量重练：无视熟练度/周期，用于默写自测 */
+export const ignoreProficiencyAtom = atomWithStorage('ignoreProficiency', false)
+
 /** 自建列表记住的当前章（按 listId，不记页内条目） */
 export const listPageMemoryAtom = atomWithStorage<Record<string, number>>('listPageMemory', {})
 

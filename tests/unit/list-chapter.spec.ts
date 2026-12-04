@@ -28,3 +28,14 @@ test.describe('buildListChapters', () => {
     expect(buildListChapters(items, 20, 0)[0].items).toHaveLength(1)
   })
 })
+
+test.describe('ignoreProficiency', () => {
+  test('全量重练无视熟练度', () => {
+    const items = [
+      { streak: 0, correctCount: 0, rusty: false, level: 0 },
+      { streak: 0, correctCount: 0, rusty: false, level: 4 },
+    ]
+    expect(buildListChapters(items, 20, 0)[0].items).toHaveLength(1)
+    expect(buildListChapters(items, 20, 0, true)[0].items).toHaveLength(2)
+  })
+})

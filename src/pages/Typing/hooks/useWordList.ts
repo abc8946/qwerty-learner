@@ -3,6 +3,7 @@ import { buildListChapters } from '@/core/practice/list-chapter'
 import {
   chapterLengthAtom,
   currentChapterAtom,
+  ignoreProficiencyAtom,
   currentDictInfoAtom,
   markdownChapterCountAtom,
   markdownPracticeAtom,
@@ -45,14 +46,15 @@ export function useWordList(): UseWordListResult {
   }
 
   const chapterLength = useAtomValue(chapterLengthAtom)
+  const ignoreProficiency = useAtomValue(ignoreProficiencyAtom)
   const markdownUnits = useMarkdownUnits(markdownListId)
   const markdownList = useLiveQuery(
     async () => (markdownListId === undefined ? undefined : db.wordLists.get(markdownListId)),
     [markdownListId],
   )
   const markdownChapters = useMemo(
-    () => (isMarkdownPractice ? buildListChapters(markdownUnits, chapterLength, markdownList?.practiceCount ?? 0) : []),
-    [chapterLength, isMarkdownPractice, markdownList?.practiceCount, markdownUnits],
+    () => (isMarkdownPractice ? buildListChapters(markdownUnits, chapterLength, markdownList?.practiceCount ?? 0, ignoreProficiency) : []),
+    [chapterLength, ignoreProficiency, isMarkdownPractice, markdownList?.practiceCount, markdownUnits],
   )
   const markdownChapterCount = isMarkdownPractice ? Math.max(1, markdownChapters.length) : 0
   const setMarkdownChapterCount = useSetAtom(markdownChapterCountAtom)

@@ -2,6 +2,7 @@ import Tooltip from '@/components/Tooltip'
 import {
   currentChapterAtom,
   currentDictInfoAtom,
+  ignoreProficiencyAtom,
   isMarkdownPracticeAtom,
   isReviewModeAtom,
   listChapterCountAtom,
@@ -25,6 +26,7 @@ export const DictChapterButton = () => {
   const markdownChapterCount = useAtomValue(markdownChapterCountAtom)
   const listPractice = useAtomValue(listPracticeAtom)
   const listChapterCount = useAtomValue(listChapterCountAtom)
+  const [ignoreProficiency, setIgnoreProficiency] = useAtom(ignoreProficiencyAtom)
   const chapterCount = isMarkdownPractice
     ? Math.max(1, markdownChapterCount)
     : listPractice
@@ -46,6 +48,20 @@ export const DictChapterButton = () => {
           {isMarkdownPractice ? markdownPractice?.name ?? 'Markdown' : currentDictInfo.name} {isReviewMode && '错题复习'}
         </NavLink>
       </Tooltip>
+      {(!isReviewMode || listPractice) && (
+        <Tooltip content={ignoreProficiency ? '当前为全量重练，无视熟练度' : '无视熟练度，立刻重新生成全量章节'}>
+          <button
+            type="button"
+            onClick={() => {
+              setIgnoreProficiency(!ignoreProficiency)
+              setCurrentChapter(0)
+            }}
+            className="rounded-lg px-3 py-1 text-sm text-gray-500 transition-colors duration-300 hover:bg-indigo-400 hover:text-white dark:text-gray-300 dark:hover:text-white"
+          >
+            {ignoreProficiency ? '恢复按熟练度' : '全量重练'}
+          </button>
+        </Tooltip>
+      )}
       {(!isReviewMode || listPractice) && (
         <Tooltip content="章节切换">
           <Listbox value={currentChapter} onChange={setCurrentChapter}>

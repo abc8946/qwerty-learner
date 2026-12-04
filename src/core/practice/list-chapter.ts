@@ -18,8 +18,10 @@ export function buildListChapters<T extends ListChapterItem>(
   items: T[],
   chapterLength: number,
   completedPractices: number,
+  ignoreProficiency = false,
 ): ListChapter<T>[] {
-  const eligible = items.filter((item) => shouldIncludeWord(item, completedPractices))
+  // 全量重练：无视熟练度/周期，旧版本行为
+  const eligible = ignoreProficiency ? items : items.filter((item) => shouldIncludeWord(item, completedPractices))
   const size = Math.max(1, Math.floor(chapterLength) || 20)
   const chapters: ListChapter<T>[] = []
 

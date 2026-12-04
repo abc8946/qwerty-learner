@@ -4,6 +4,7 @@ import { idDictionaryMap } from '@/resources/dictionary'
 import {
   chapterLengthAtom,
   currentChapterAtom,
+  ignoreProficiencyAtom,
   currentDictIdAtom,
   listChapterCountAtom,
   listPageMemoryAtom,
@@ -32,6 +33,7 @@ export function useStartWordListPractice() {
   const setMarkdownPractice = useSetAtom(markdownPracticeAtom)
   const setListChapterCount = useSetAtom(listChapterCountAtom)
   const chapterLength = useAtomValue(chapterLengthAtom)
+  const ignoreProficiency = useAtomValue(ignoreProficiencyAtom)
   const listPageMemory = useAtomValue(listPageMemoryAtom)
   const mdPageMemory = useAtomValue(mdPageMemoryAtom)
   const navigate = useNavigate()
@@ -54,7 +56,7 @@ export function useStartWordListPractice() {
         return
       }
 
-      const chapters = buildListChapters(items, chapterLength, completedPractices)
+      const chapters = buildListChapters(items, chapterLength, completedPractices, ignoreProficiency)
       const chapterIndex = Math.min(Math.max(listPageMemory[String(listId)] ?? 0, 0), Math.max(0, chapters.length - 1))
       const chapter = chapters[chapterIndex]
       const practiceItems = chapter?.items ?? []
@@ -87,6 +89,7 @@ export function useStartWordListPractice() {
     },
     [
       chapterLength,
+      ignoreProficiency,
       listPageMemory,
       mdPageMemory,
       navigate,

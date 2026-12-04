@@ -8,9 +8,12 @@ import type { IWordListItem } from '@/utils/db/word-list'
 import {
   addWordNameToWordList,
   appendCsvWordList,
+  clearWordList,
+  copyWordListItemToNewList,
   createWordList,
   deleteWordList,
   importCsvWordList,
+  overwriteWordListItems,
   removeWordListItem,
   renameWordList,
   updateWordListItemStats,
@@ -20,10 +23,11 @@ import {
 } from '@/utils/db/word-list'
 import type { ListExportFormat } from '@/utils/export/list-export'
 import { buildListExport } from '@/utils/export/list-export'
+import { parseOverwriteInput } from '@/utils/import/list-overwrite'
 import { Popover } from '@headlessui/react'
 import classNames from 'classnames'
 import { saveAs } from 'file-saver'
-import { Download, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
+import { ClipboardPaste, Download, Eraser, FolderPlus, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 
@@ -63,6 +67,10 @@ export default function ListManagerPanel() {
   const [manualWord, setManualWord] = useState('')
   const [manualNotice, setManualNotice] = useState('')
 
+  const [overwriteOpen, setOverwriteOpen] = useState(false)
+  const [overwriteText, setOverwriteText] = useState('')
+  const [overwriteNotice, setOverwriteNotice] = useState('')
+
   useEffect(() => {
     if (lists.length === 0) {
       setSelectedId(null)
@@ -98,9 +106,28 @@ export default function ListManagerPanel() {
     setSelectedId(null)
   }
 
+  const handleClear = async () => {
+    if (selectedList?.id === undefined) return
+    if (!window.confirm(`确定清空「${selectedList.name}」的全部条目吗？列表本身会保留，等级与练习次数也会保留。`)) {
+      return
+    }
+    await clearWordList(selectedList.id)
+    setManualNotice(`已清空「${selectedList.name}」`)
+    window.setTimeout(() => setManualNotice(''), 2500)
+  }
+
   const handleRemoveItem = async (item: IWordListItem) => {
     if (item.id === undefined) return
     await removeWordListItem(item.id)
+  }
+
+  const handleCopyToNewList = async (item: IWordListItem) => {
+    const name = window.prompt(`把「${item.word}」复制到哪个新列表？`, `${selectedList?.name ?? '新列表'} 副本`)
+    if (!name?.trim()) return
+    const listId = await copyWordListItemToNewList(item, name.trim())
+    setSelectedId(listId)
+    setManualNotice(`已复制到新列表「${name.trim()}」`)
+    window.setTimeout(() => setManualNotice(''), 2500)
   }
 
   const handleSetLevel = async (item: IWordListItem, level: number) => {
@@ -131,6 +158,21 @@ export default function ListManagerPanel() {
     if (!selectedList) return
     const file = buildListExport(format, selectedList.name, items)
     saveAs(new Blob([file.content], { type: file.mime }), file.filename)
+  }
+
+  const handleOverwrite = async () => {
+    if (selectedList?.id === undefined) {
+      setOverwriteNotice('请先在左侧选择一个列表')
+      return
+    }
+    const result = parseOverwriteInput(overwriteText)
+    if (result.error) {
+      setOverwriteNotice(result.error)
+      return
+    }
+    const stats = await overwriteWordListItems(selectedList.id, result.entries)
+    setOverwriteNotice(`覆盖 ${stats.updated} 条，新增 ${stats.added} 条`)
+    setOverwriteText('')
   }
 
   const handleCsvFile = (event: ChangeEvent<HTMLInputElement>) => {
@@ -291,6 +333,27 @@ export default function ListManagerPanel() {
                 </Popover>
                 <button
                   type="button"
+                  aria-label="清空列表"
+                  title="清空列表条目（保留列表与练习次数）"
+                  onClick={() => void handleClear()}
+                  className="rounded p-1.5 text-gray-400 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-gray-600"
+                >
+                  <Eraser className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="覆盖追加"
+                  title="覆盖追加：粘贴 MD 或 JSON"
+                  onClick={() => {
+                    setOverwriteNotice('')
+                    setOverwriteOpen(true)
+                  }}
+                  className="rounded p-1.5 text-gray-400 hover:bg-indigo-100 hover:text-indigo-500 dark:hover:bg-gray-600"
+                >
+                  <ClipboardPaste className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
                   aria-label="重命名列表"
                   title="重命名列表"
                   onClick={() => {
@@ -384,6 +447,15 @@ export default function ListManagerPanel() {
                     </select>
                     <button
                       type="button"
+                      aria-label="加入新列表"
+                      title="复制到新列表"
+                      onClick={() => void handleCopyToNewList(item)}
+                      className="mt-0.5 shrink-0 rounded p-1 text-gray-300 transition-colors hover:bg-indigo-50 hover:text-indigo-500 dark:hover:bg-gray-700"
+                    >
+                      <FolderPlus className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
                       aria-label="移出列表"
                       title="移出列表"
                       onClick={() => void handleRemoveItem(item)}
@@ -398,6 +470,38 @@ export default function ListManagerPanel() {
           </>
         )}
       </div>
+
+      {overwriteOpen && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-xl dark:bg-gray-800">
+            <h3 className="mb-1 text-base font-medium text-gray-700 dark:text-gray-100">覆盖追加</h3>
+            <p className="mb-3 text-xs text-gray-400">
+              粘贴 AI 输出的 Markdown，或列表导出的 JSON。大小写敏感按 word 匹配，命中只覆盖上下文/释义，保留等级与连续次数。
+            </p>
+            <textarea
+              value={overwriteText}
+              onChange={(event) => setOverwriteText(event.target.value)}
+              rows={10}
+              spellCheck={false}
+              placeholder={'The **quick** fox…\n// 敏捷的狐狸。\n\n或 {"name":"…","items":[…]'}
+              className="customized-scrollbar mb-2 w-full resize-y rounded-lg border border-gray-200 p-3 font-mono text-xs leading-5 outline-none focus:border-indigo-400 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200"
+            />
+            {overwriteNotice && <p className="mb-2 text-xs text-indigo-500">{overwriteNotice}</p>}
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setOverwriteOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                关闭
+              </button>
+              <Button size="sm" type="button" disabled={!overwriteText.trim()} onClick={() => void handleOverwrite()}>
+                覆盖到「{selectedList?.name ?? '未选择'}」
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {csvOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4">

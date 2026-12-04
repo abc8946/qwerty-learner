@@ -2,6 +2,7 @@ import { useStartWordListPractice } from '@/components/WordListCenter/hooks/useS
 import { Button } from '@/components/ui/button'
 import { toPlainText } from '@/core/practice'
 import { applyManualLevel } from '@/core/practice/level'
+import { chapterLengthAtom } from '@/store'
 import type { CsvParseMode } from '@/utils/csv-word-list'
 import { parseCsvWordList } from '@/utils/csv-word-list'
 import type { IWordListItem } from '@/utils/db/word-list'
@@ -27,6 +28,7 @@ import { parseOverwriteInput } from '@/utils/import/list-overwrite'
 import { Popover } from '@headlessui/react'
 import classNames from 'classnames'
 import { saveAs } from 'file-saver'
+import { useAtom } from 'jotai'
 import { ClipboardPaste, Download, Eraser, FolderPlus, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
@@ -52,6 +54,7 @@ export default function ListManagerPanel() {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const items = useWordListItems(selectedId ?? undefined)
   const startPractice = useStartWordListPractice()
+  const [chapterLength, setChapterLength] = useAtom(chapterLengthAtom)
 
   const [draftName, setDraftName] = useState('')
   const [isRenaming, setIsRenaming] = useState(false)
@@ -274,6 +277,25 @@ export default function ListManagerPanel() {
             <Upload className="h-3.5 w-3.5" />
             导入 CSV
           </button>
+        </div>
+
+        <div className="border-t border-gray-100 p-2 dark:border-gray-700">
+          <label className="flex items-center justify-between gap-2 text-xs text-gray-400">
+            列表章节长度
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={chapterLength}
+              aria-label="列表章节长度"
+              onChange={(event) => {
+                const next = Number(event.target.value)
+                if (!Number.isFinite(next)) return
+                setChapterLength(Math.min(100, Math.max(1, Math.floor(next))))
+              }}
+              className="h-7 w-16 rounded border border-gray-200 px-1 text-right text-xs text-gray-600 outline-none focus:border-indigo-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+            />
+          </label>
         </div>
       </div>
 

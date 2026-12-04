@@ -14,6 +14,7 @@ test.describe('列表管理', () => {
     await page.goto('/center', { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: '列表管理' }).click()
 
+    await expect(page.getByLabel('列表章节长度')).toBeVisible()
     await page.getByPlaceholder('新建列表名称').fill('E2E 列表')
     await page.getByRole('button', { name: '新建列表' }).click()
 

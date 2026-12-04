@@ -30,7 +30,7 @@ import { Popover } from '@headlessui/react'
 import classNames from 'classnames'
 import { saveAs } from 'file-saver'
 import { useAtom } from 'jotai'
-import { ClipboardPaste, Download, Eraser, FolderPlus, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
+import { Download, FolderPlus, MoreHorizontal, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 
@@ -275,17 +275,6 @@ export default function ListManagerPanel() {
         </form>
 
         <div className="border-t border-gray-100 p-2 dark:border-gray-700">
-          <button
-            type="button"
-            onClick={() => setCsvOpen(true)}
-            className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 px-2 py-2 text-xs text-gray-500 hover:border-indigo-300 hover:text-indigo-500 dark:border-gray-600 dark:text-gray-400"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            导入 CSV
-          </button>
-        </div>
-
-        <div className="border-t border-gray-100 p-2 dark:border-gray-700">
           <label className="flex items-center justify-between gap-2 text-xs text-gray-400">
             列表章节长度
             <input
@@ -359,27 +348,44 @@ export default function ListManagerPanel() {
                     ))}
                   </Popover.Panel>
                 </Popover>
-                <button
-                  type="button"
-                  aria-label="清空列表"
-                  title="清空列表条目（保留列表与练习次数）"
-                  onClick={() => void handleClear()}
-                  className="rounded p-1.5 text-gray-400 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-gray-600"
-                >
-                  <Eraser className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="覆盖追加"
-                  title="覆盖追加：粘贴 MD 或 JSON"
-                  onClick={() => {
-                    setOverwriteNotice('')
-                    setOverwriteOpen(true)
-                  }}
-                  className="rounded p-1.5 text-gray-400 hover:bg-indigo-100 hover:text-indigo-500 dark:hover:bg-gray-600"
-                >
-                  <ClipboardPaste className="h-4 w-4" />
-                </button>
+                <Popover className="relative">
+                  <Popover.Button
+                    type="button"
+                    aria-label="更多操作"
+                    title="更多操作"
+                    className="rounded p-1.5 text-gray-400 hover:bg-indigo-100 hover:text-indigo-500 dark:hover:bg-gray-600"
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Popover.Button>
+                  <Popover.Panel className="absolute right-0 z-30 mt-2 w-44 rounded-xl border border-gray-100 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    <button
+                      type="button"
+                      onClick={() => setCsvOpen(true)}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-xs text-gray-600 hover:bg-indigo-50 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                      导入 CSV
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="覆盖追加"
+                      onClick={() => {
+                        setOverwriteNotice('')
+                        setOverwriteOpen(true)
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-xs text-gray-600 hover:bg-indigo-50 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                      覆盖追加
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="清空列表"
+                      onClick={() => void handleClear()}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-xs text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-gray-700"
+                    >
+                      清空列表
+                    </button>
+                  </Popover.Panel>
+                </Popover>
                 <button
                   type="button"
                   aria-label="重命名列表"

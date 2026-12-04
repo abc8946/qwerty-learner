@@ -19,6 +19,7 @@ test.describe('列表管理', () => {
     await page.getByRole('button', { name: '新建列表' }).click()
 
     // 覆盖追加：粘贴 MD，生成 markdown 条目
+    await page.getByRole('button', { name: '更多操作' }).click()
     await page.getByRole('button', { name: '覆盖追加' }).click()
     await page.locator('textarea').fill('The **quick** **fox** jumps.\n// 敏捷的狐狸。')
     await page.getByRole('button', { name: /覆盖到/ }).click()
@@ -32,6 +33,7 @@ test.describe('列表管理', () => {
     await expect(page.getByText('quick · fox')).toBeVisible()
 
     // 清空当前列表（副本）
+    await page.getByRole('button', { name: '更多操作' }).click()
     await page.getByRole('button', { name: '清空列表' }).click()
     await expect(page.getByText('列表还是空的')).toBeVisible()
   })

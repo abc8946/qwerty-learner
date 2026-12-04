@@ -1,5 +1,5 @@
 import { useStartWordListPractice } from '@/components/WordListCenter/hooks/useStartWordListPractice'
-import { listPageMemoryAtom, mdPageMemoryAtom, startSlotsAtom } from '@/store'
+import { lastPracticeAtom, listPageMemoryAtom, mdPageMemoryAtom, startSlotsAtom } from '@/store'
 import type { IWordList } from '@/utils/db/word-list'
 import { useWordListItems, useWordLists } from '@/utils/db/word-list'
 import { useAtom, useAtomValue } from 'jotai'
@@ -22,6 +22,16 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
   const startPractice = useStartWordListPractice()
   const listPageMemory = useAtomValue(listPageMemoryAtom)
   const mdPageMemory = useAtomValue(mdPageMemoryAtom)
+  const lastPractice = useAtomValue(lastPracticeAtom)
+  const lastItems = useWordListItems(lastPractice && lastPractice.type !== 'dict' ? lastPractice.listId : undefined)
+
+  const handleContinue = () => {
+    if (lastPractice && lastPractice.type !== 'dict' && lastItems.length > 0) {
+      void startPractice(lastItems)
+      return
+    }
+    navigate('/')
+  }
 
   // 列表被删除后自动清理失效槽位
   useEffect(() => {
@@ -69,7 +79,7 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
         </div>
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={handleContinue}
           className="flex items-center gap-1 rounded-lg bg-indigo-500 px-3 py-2 text-sm text-white transition-colors hover:bg-indigo-600"
         >
           继续上次

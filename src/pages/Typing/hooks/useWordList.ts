@@ -1,10 +1,20 @@
-import { CHAPTER_LENGTH, MD_CHAPTER_LENGTH } from '@/constants'
-import { currentChapterAtom, currentDictInfoAtom, markdownChapterCountAtom, markdownPracticeAtom, reviewModeInfoAtom } from '@/store'
+import { CHAPTER_LENGTH } from '@/constants'
+import { buildListChapters } from '@/core/practice/list-chapter'
+import {
+  chapterLengthAtom,
+  currentChapterAtom,
+  currentDictInfoAtom,
+  markdownChapterCountAtom,
+  markdownPracticeAtom,
+  reviewModeInfoAtom,
+} from '@/store'
 import type { MarkdownWordMeta, Word, WordWithIndex } from '@/typings/index'
+import { db } from '@/utils/db'
 import type { IMarkdownUnit } from '@/utils/db/markdown-list'
 import { useMarkdownUnits } from '@/utils/db/word-list'
 import { extractPracticeWords } from '@/utils/markdown/parser'
 import { wordListFetcher } from '@/utils/wordListFetcher'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useMemo } from 'react'
 import useSWR from 'swr'
@@ -34,9 +44,17 @@ export function useWordList(): UseWordListResult {
     setCurrentChapter(0)
   }
 
+  const chapterLength = useAtomValue(chapterLengthAtom)
   const markdownUnits = useMarkdownUnits(markdownListId)
-
-  const markdownChapterCount = isMarkdownPractice ? Math.max(1, Math.ceil((markdownUnits?.length ?? 0) / MD_CHAPTER_LENGTH)) : 0
+  const markdownList = useLiveQuery(
+    async () => (markdownListId === undefined ? undefined : db.wordLists.get(markdownListId)),
+    [markdownListId],
+  )
+  const markdownChapters = useMemo(
+    () => (isMarkdownPractice ? buildListChapters(markdownUnits, chapterLength, markdownList?.practiceCount ?? 0) : []),
+    [chapterLength, isMarkdownPractice, markdownList?.practiceCount, markdownUnits],
+  )
+  const markdownChapterCount = isMarkdownPractice ? Math.max(1, markdownChapters.length) : 0
   const setMarkdownChapterCount = useSetAtom(markdownChapterCountAtom)
 
   useEffect(() => {
@@ -56,7 +74,7 @@ export function useWordList(): UseWordListResult {
 
   const words: WordWithIndex[] = useMemo(() => {
     if (isMarkdownPractice) {
-      const pageUnits = (markdownUnits ?? []).slice(currentChapter * MD_CHAPTER_LENGTH, (currentChapter + 1) * MD_CHAPTER_LENGTH)
+      const pageUnits = markdownChapters[currentChapter]?.items ?? []
       const dictByName = wordList ? new Map(wordList.map((word) => [word.name.toLowerCase(), word])) : undefined
       return buildMarkdownWords(pageUnits, dictByName)
     }
@@ -88,7 +106,7 @@ export function useWordList(): UseWordListResult {
         trans,
       }
     })
-  }, [isFirstChapter, isMarkdownPractice, isReviewMode, markdownUnits, wordList, reviewRecord?.words, currentChapter])
+  }, [isFirstChapter, isMarkdownPractice, isReviewMode, markdownChapters, wordList, reviewRecord?.words, currentChapter])
 
   return { words, isLoading: isMarkdownPractice ? markdownUnits === undefined : isLoading, error }
 }

@@ -26,6 +26,7 @@ import {
   isWordListCenterOpenAtom,
   listPracticeAtom,
   markdownPracticeAtom,
+  listPageMemoryAtom,
   mdPageMemoryAtom,
   randomConfigAtom,
   reviewModeInfoAtom,
@@ -53,9 +54,11 @@ const App: React.FC = () => {
   const isReviewMode = useAtomValue(isReviewModeAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
+  const listPractice = useAtomValue(listPracticeAtom)
   const currentChapter = useAtomValue(currentChapterAtom)
   const markdownPractice = useAtomValue(markdownPracticeAtom)
   const setMdPageMemory = useSetAtom(mdPageMemoryAtom)
+  const setListPageMemory = useSetAtom(listPageMemoryAtom)
 
   useEffect(() => {
     // 检测用户设备
@@ -126,6 +129,12 @@ const App: React.FC = () => {
   }, [currentChapter, isMarkdownPractice, markdownPractice, setMdPageMemory])
 
   useEffect(() => {
+    if (!listPractice) return
+    const key = String(listPractice.listId)
+    setListPageMemory((old) => (old[key] === currentChapter ? old : { ...old, [key]: currentChapter }))
+  }, [currentChapter, listPractice, setListPageMemory])
+
+  useEffect(() => {
     if (words !== undefined) {
       const initialIndex = isReviewMode && reviewModeInfo.reviewRecord?.index ? reviewModeInfo.reviewRecord.index : 0
 
@@ -160,7 +169,6 @@ const App: React.FC = () => {
     return () => clearInterval(intervalId)
   }, [state.isTyping, dispatch])
 
-  const listPractice = useAtomValue(listPracticeAtom)
   const setListPractice = useSetAtom(listPracticeAtom)
   const listPracticeRecordedRef = useRef(false)
 

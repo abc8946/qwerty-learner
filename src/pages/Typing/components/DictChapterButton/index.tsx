@@ -4,6 +4,8 @@ import {
   currentDictInfoAtom,
   isMarkdownPracticeAtom,
   isReviewModeAtom,
+  listChapterCountAtom,
+  listPracticeAtom,
   markdownChapterCountAtom,
   markdownPracticeAtom,
 } from '@/store'
@@ -21,7 +23,13 @@ export const DictChapterButton = () => {
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
   const markdownPractice = useAtomValue(markdownPracticeAtom)
   const markdownChapterCount = useAtomValue(markdownChapterCountAtom)
-  const chapterCount = isMarkdownPractice ? Math.max(1, markdownChapterCount) : currentDictInfo.chapterCount
+  const listPractice = useAtomValue(listPracticeAtom)
+  const listChapterCount = useAtomValue(listChapterCountAtom)
+  const chapterCount = isMarkdownPractice
+    ? Math.max(1, markdownChapterCount)
+    : listPractice
+    ? Math.max(1, listChapterCount)
+    : currentDictInfo.chapterCount
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLButtonElement> = (event) => {
     if (event.key === ' ') {
@@ -38,7 +46,7 @@ export const DictChapterButton = () => {
           {isMarkdownPractice ? markdownPractice?.name ?? 'Markdown' : currentDictInfo.name} {isReviewMode && '错题复习'}
         </NavLink>
       </Tooltip>
-      {!isReviewMode && (
+      {(!isReviewMode || listPractice) && (
         <Tooltip content="章节切换">
           <Listbox value={currentChapter} onChange={setCurrentChapter}>
             <Listbox.Button

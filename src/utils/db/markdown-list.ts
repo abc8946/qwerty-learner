@@ -41,6 +41,11 @@ export interface IMarkdownUnit {
   words: string[]
   /** 阅读模式捕获的上下文索引；普通单元为 undefined */
   meta?: ICapturedWordMeta
+  /** 周期/等级（列表练习） */
+  level?: number
+  streak?: number
+  correctCount?: number
+  rusty?: boolean
 }
 
 function normalizeName(name: string): string {

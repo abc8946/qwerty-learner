@@ -490,6 +490,10 @@ export function useMarkdownUnits(listId: number | undefined): IMarkdownUnit[] {
         source: item.content,
         words: item.tokens ?? [],
         meta: item.markdown?.meta,
+        level: item.level,
+        streak: item.streak,
+        correctCount: item.correctCount,
+        rusty: item.rusty,
       })) satisfies IMarkdownUnit[]
   }, [listId])
 

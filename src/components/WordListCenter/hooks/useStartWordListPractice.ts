@@ -1,8 +1,12 @@
-import { buildListPracticeWords, shouldIncludeWord } from '@/core/practice'
+import { buildListPracticeWords } from '@/core/practice'
+import { buildListChapters } from '@/core/practice/list-chapter'
 import { idDictionaryMap } from '@/resources/dictionary'
 import {
+  chapterLengthAtom,
   currentChapterAtom,
   currentDictIdAtom,
+  listChapterCountAtom,
+  listPageMemoryAtom,
   listPracticeAtom,
   markdownPracticeAtom,
   mdPageMemoryAtom,
@@ -26,6 +30,9 @@ export function useStartWordListPractice() {
   const setCurrentDictId = useSetAtom(currentDictIdAtom)
   const setListPractice = useSetAtom(listPracticeAtom)
   const setMarkdownPractice = useSetAtom(markdownPracticeAtom)
+  const setListChapterCount = useSetAtom(listChapterCountAtom)
+  const chapterLength = useAtomValue(chapterLengthAtom)
+  const listPageMemory = useAtomValue(listPageMemoryAtom)
   const mdPageMemory = useAtomValue(mdPageMemoryAtom)
   const navigate = useNavigate()
 
@@ -42,16 +49,16 @@ export function useStartWordListPractice() {
         setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
         setCurrentChapter(Math.max(0, mdPageMemory[String(listId)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
         setMarkdownPractice({ listId, name: list.name })
+        setListPractice({ listId, practiceCount: completedPractices })
         navigate('/')
         return
       }
 
-      let practiceItems = items.filter((item) => shouldIncludeWord(item, completedPractices))
-      if (practiceItems.length === 0) {
-        // 全部都没到期时，至少练最低等级的那一批
-        const minLevel = Math.min(...items.map((item) => item.level ?? 0))
-        practiceItems = items.filter((item) => (item.level ?? 0) === minLevel)
-      }
+      const chapters = buildListChapters(items, chapterLength, completedPractices)
+      const chapterIndex = Math.min(Math.max(listPageMemory[String(listId)] ?? 0, 0), Math.max(0, chapters.length - 1))
+      const chapter = chapters[chapterIndex]
+      const practiceItems = chapter?.items ?? []
+      if (practiceItems.length === 0) return
 
       const dictWeights = new Map<string, number>()
       for (const item of practiceItems) {
@@ -70,13 +77,25 @@ export function useStartWordListPractice() {
 
       setListPractice({ listId, practiceCount: completedPractices })
       setCurrentDictId(dictId)
-      setCurrentChapter(-1)
+      setCurrentChapter(chapterIndex)
+      setListChapterCount(chapters.length)
       setReviewModeInfo({
         isReviewMode: true,
         reviewRecord: new ReviewRecord(dictId, buildListPracticeWords(practiceItems)),
       })
       navigate('/')
     },
-    [mdPageMemory, navigate, setCurrentChapter, setCurrentDictId, setListPractice, setMarkdownPractice, setReviewModeInfo],
+    [
+      chapterLength,
+      listPageMemory,
+      mdPageMemory,
+      navigate,
+      setCurrentChapter,
+      setCurrentDictId,
+      setListChapterCount,
+      setListPractice,
+      setMarkdownPractice,
+      setReviewModeInfo,
+    ],
   )
 }

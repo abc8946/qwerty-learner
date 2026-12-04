@@ -74,6 +74,15 @@ export const readingListIdAtom = atomWithStorage('readingListId', 0)
 /** 当前正在进行的词单练习（完成时给列表 practiceCount +1） */
 export const listPracticeAtom = atom<{ listId: number; practiceCount: number } | null>(null)
 
+/** 列表/章节练习的全局章节长度（默认 20） */
+export const chapterLengthAtom = atomWithStorage('chapterLength', 20)
+
+/** 自建列表记住的当前章（按 listId，不记页内条目） */
+export const listPageMemoryAtom = atomWithStorage<Record<string, number>>('listPageMemory', {})
+
+/** 当前自建列表的章节数，由 useStartWordListPractice 设置 */
+export const listChapterCountAtom = atom(0)
+
 /** 阅读模式 →「开始长文本练习」的待处理文章 */
 export const pendingTextPracticeAtom = atom<{ title: string; text: string } | null>(null)
 

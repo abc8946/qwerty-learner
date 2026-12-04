@@ -1,4 +1,5 @@
 import { PLACEHOLDER_START, createPlaceholderRegExp, extractPracticeWords } from '@/utils/markdown/parser'
+import { renderTipa } from '@/utils/tipa/render'
 import type { ComponentProps, ReactNode } from 'react'
 import { Fragment, useMemo, useRef } from 'react'
 import type { Components } from 'react-markdown'
@@ -143,7 +144,7 @@ function rehypePlaceholders() {
  * 其余 Markdown 结构完全交给 react-markdown 负责。
  */
 export default function MarkdownRenderer({ source, renderToken, renderKey, onWordClick, onWordMouseDown }: MarkdownRendererProps) {
-  const renderSource = useMemo(() => extractPracticeWords(source).renderSource, [source])
+  const renderSource = useMemo(() => renderTipa(extractPracticeWords(source).renderSource), [source])
 
   const rehypePlugins = useMemo(
     () => [rehypePlaceholders, rehypeWords] as unknown as ComponentProps<typeof ReactMarkdown>['rehypePlugins'],

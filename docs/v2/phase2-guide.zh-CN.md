@@ -1,6 +1,6 @@
-# Qwerty Learner 使用与开发手册（v2.35）
+# Qwerty Learner 使用与开发手册（v2.36）
 
-> 版本：**v2.35**（2026-12-04）
+> 版本：**v2.36**（2026-12-04）
 > 读者：① 想尽快开始练习的使用者（第一部分）；② 想了解实现、二次开发的开发者（第二部分）
 > 相关文档：[第二阶段接口契约](./phase2-interface-contract.zh-CN.md) · [维护手册](./maintenance.zh-CN.md) · [v1 冻结文档](../archive/markdown-wordlist-v1.0.frozen.zh-CN.md)
 
@@ -676,6 +676,12 @@ E2E_LOCAL=1 yarn playwright test \
 - 练习中支持 **Ctrl + T / 按钮** 切换译文显示（有译文的句子自动多停留 900ms）；
 - 长文本新增**点击单词查词**：拼接 Bing 词典链接，新标签页打开；
 - 文档与单测同步更新。
+
+### v2.36（2026-12-04）
+
+- 加练图标回退到 **v2.34 的描边箭头版本**（圆角箭头 + X 实心块 / 分隔线 / 空心块）；
+- 布局保持「加练」在 Start 之前、Start 在末尾；
+- 图标仍跟随 currentColor，`aria-label`、tooltip 与开关行为不变。
 
 ### v2.35（2026-12-04）
 

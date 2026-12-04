@@ -192,8 +192,8 @@ const App: React.FC = () => {
           <PronunciationSwitcher />
           {isMarkdownPractice && <ReadingSettings hideAutoRead />}
           <Switcher />
-          <WrongWordsPractice />
           <StartButton isLoading={isLoading} />
+          <WrongWordsPractice />
           <Tooltip content="跳过该词">
             <button
               className={`${

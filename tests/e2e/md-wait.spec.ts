@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173' })
 
-test.describe('MD 等句与反斜杠跳过', () => {
+test.describe('MD 等句', () => {
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
-  test('等整句读完再继续，按 \\ 立即到下一词', async ({ page }) => {
+  test('等整句读完再继续', async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __spoken: string[]; SpeechSynthesisUtterance: unknown; speechSynthesis: unknown }
       w.__spoken = []
@@ -28,7 +28,8 @@ test.describe('MD 等句与反斜杠跳过', () => {
       const stub = {
         speak(utterance: FakeUtterance) {
           w.__spoken.push(utterance.text)
-          // 故意不触发 onend：模拟“等整句读完”卡住，用 \ 跳过
+          // 让句子按真实语音节奏结束，验证“等整句读完再继续”
+          setTimeout(() => utterance.onend?.(), 300)
         },
         cancel() {
           // noop
@@ -63,14 +64,12 @@ test.describe('MD 等句与反斜杠跳过', () => {
     await page.keyboard.press('Enter')
     await page.keyboard.type('quick')
 
-    await expect(page.getByText(/朗读中/)).toBeVisible()
     await expect(page.getByRole('button', { name: '返回 Markdown 页' })).toHaveCount(0)
 
     const spoken = await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken)
     expect(spoken.join(' ')).toContain('The quick fox jumps.')
     expect(spoken.join(' ')).not.toContain('敏捷')
 
-    await page.keyboard.press('Backslash')
     await expect(page.getByRole('button', { name: '返回 Markdown 页' })).toBeVisible()
   })
 })

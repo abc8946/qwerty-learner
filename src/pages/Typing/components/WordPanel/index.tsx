@@ -8,6 +8,7 @@ import Translation from './components/Translation'
 import WordComponent from './components/Word'
 import { usePrefetchPronunciationSound } from '@/hooks/usePronunciation'
 import {
+  fontSizeConfigAtom,
   isReviewModeAtom,
   isShowPrevAndNextWordAtom,
   isWordListCenterOpenAtom,
@@ -17,6 +18,7 @@ import {
   reviewModeInfoAtom,
 } from '@/store'
 import type { Word } from '@/typings'
+import { parseUnitTranslation } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -25,6 +27,7 @@ export default function WordPanel() {
   // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
   const { state, dispatch } = useContext(TypingContext)!
   const phoneticConfig = useAtomValue(phoneticConfigAtom)
+  const fontSizeConfig = useAtomValue(fontSizeConfigAtom)
   const isShowPrevAndNextWord = useAtomValue(isShowPrevAndNextWordAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
   const [wordComponentKey, setWordComponentKey] = useState(0)
@@ -36,6 +39,11 @@ export default function WordPanel() {
   }, [state.chapterData.index, state.chapterData.words])
   const currentWord = state.chapterData.words[state.chapterData.index]
   const nextWord = state.chapterData.words[state.chapterData.index + 1] as Word | undefined
+  const mdTranslation = useMemo(
+    () => (currentWord?.markdown?.unitSource ? parseUnitTranslation(currentWord.markdown.unitSource) : null),
+    [currentWord?.markdown?.unitSource],
+  )
+  const mdTranslationText = currentWord ? mdTranslation?.redirects[currentWord.name.toLowerCase()] ?? currentWord.trans[0] ?? '' : ''
 
   const setReviewModeInfo = useSetAtom(reviewModeInfoAtom)
   const isReviewMode = useAtomValue(isReviewModeAtom)
@@ -176,7 +184,17 @@ export default function WordPanel() {
             fontScale={1.1}
             key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
           />
-          {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
+            {state.isTransVisible !== false && mdTranslationText && (
+              <span
+                className="max-w-full text-center font-sans text-gray-600 dark:text-gray-400"
+                style={{ fontSize: `${fontSizeConfig.translateFont}px` }}
+              >
+                {mdTranslationText}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-col items-center">

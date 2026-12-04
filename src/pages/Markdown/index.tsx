@@ -58,7 +58,8 @@ export default function MarkdownPage() {
       await createMarkdownList(title, units)
       setText('')
       setTitle('')
-      setNotice(`已导入 ${practiceUnits.length} 个单元，共 ${wordCount} 个练习词`)
+      const warning = units.map((unit) => unit.translationWarning).find(Boolean)
+      setNotice(`已导入 ${practiceUnits.length} 个单元，共 ${wordCount} 个练习词${warning ? `；${warning}` : ''}`)
     } catch (error) {
       console.error(error)
       setNotice(error instanceof Error ? error.message : '导入失败')

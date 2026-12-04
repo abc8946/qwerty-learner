@@ -2,7 +2,7 @@
 
 > 状态：**Phase A / Phase B 均已实现**（2026-12-03）。
 > 代码基线：tag `v4`（`48be009`）；Phase A 的实现在其后的提交。
-> 目标：在不改坏现有 MD 打字/朗读/错题流程的前提下，补齐分页、查词、拖选、预启动、等句跳过，并把 MD 版式调整回原版 typing 的纵向节奏。
+> 目标：在不改坏现有 MD 打字/朗读/错题流程的前提下，补齐分页、查词、拖选、预启动、等句，并把 MD 版式调整回原版 typing 的纵向节奏。
 
 ---
 
@@ -132,7 +132,7 @@
   - 句子朗读失败/不支持：不阻塞推进。
 - 注意：lead 大于单词时长时，请求在单词开始时发出；实际开口取决于 TTS 延迟；允许轻微重叠，用户自行调。
 
-### 3.5 等句 + `\`
+### 3.5 等句（跳过热键待定）
 
 - 设置：`mdWaitSentenceAtom = atomWithStorage('mdWaitSentence', true)`（默认开启，本地持久化；MD 朗读设置里可关）；
 - 预启动设置：`mdLeadMsAtom = atomWithStorage('mdLeadMs', 300)`（本地持久化）；
@@ -143,7 +143,7 @@
     - 若没有句子/不支持语音 → 立即 `onFinish()`；
   - 否则维持现状；
 - `useChunkedSpeech` 增加 `onEnd`（最后一块结束/取消）或 `speakTargetSentence` 返回 Promise；
-- 等待期间 UI 提示「朗读中… 按 \ 跳到下一个词」；
+- 等待期间不提供跳过提示；跳过热键待定，保留 10s 超时兜底；
 - `\`：
   - `event.code === 'Backslash'` / `key === '\\'`；
   - 仅在 `pendingFinish` 时生效，`preventDefault()`；
@@ -257,7 +257,7 @@
 - 点击普通词查词；
 - 拖选短语 → 列表条目 + 练习队尾副本；
 - 预启动：stub speech 带延迟，断言句子在单词结束前/后启动；
-- 等句：句子结束前下一词不出现；`\` 立即下一词；
+- 等句：句子结束前下一词不出现；跳过热键待定；
 - 版式：长代码块滚动、译文可见、无全局滚动（截图）。
 
 ### 验收门槛
@@ -274,7 +274,7 @@
 | ------------------------------ | ------------------------------------------------------------------------------------------- |
 | `speechSynthesis.pause` 不可靠 | 本方案不用暂停，用提前量                                                                    |
 | TTS 延迟波动大                 | 用户可调 lead；0 可关闭                                                                     |
-| 等句卡住                       | 10s 超时 + `\`                                                                              |
+| 等句卡住                       | 10s 超时                                                                                    |
 | 普通词包裹破坏 Markdown        | 跳过 code/pre/mark；截图回归                                                                |
 | 选区偏移受 Markdown 语法影响   | 用容器可见文本偏移；e2e 覆盖                                                                |
 | Speed 被挤出屏幕               | 接受；Progress/译文保持可见                                                                 |
@@ -296,7 +296,7 @@
 - 普通正文单词查词（`MarkdownRenderer` 包裹 + `onWordClick`）；
 - 拖选加入选中列表 + `APPEND_PRACTICE_WORD` 队尾副本；
 - 预启动 `computeSentenceStartDelay(duration, lead)`，默认 300ms；
-- 等句（`mdWaitSentence` 默认开启、atomWithStorage）+ `\` 跳过；验证不等待；
+- 等句（`mdWaitSentence` 默认开启、atomWithStorage）；跳过热键待定；验证不等待；
 - 单测 72 / e2e 56 全绿。
 
 **Phase B（已完成）**：
@@ -311,7 +311,7 @@
 2. 点击查词（MarkdownRenderer）；
 3. 拖选 + 队尾副本（MarkdownUnit + store action）；
 4. 预启动（lead 设置 + 调度）；
-5. 等句 + `\`（onEnd/pendingFinish/键盘）；
+5. 等句（onEnd/pendingFinish；跳过热键待定）；
 6. Phase B 版式（大词 + sticky 译文 + Speed 下沉）；
 7. 全量回归 + 截图验收。
 

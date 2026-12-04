@@ -21,6 +21,8 @@ export type ParsedMarkdownUnit = {
   renderSource: string
   /** 需要练习的单词，顺序与源码中出现的顺序一致 */
   words: string[]
+  /** 代码块 // 注释但翻译行缺失/不在末尾时的导入警告 */
+  translationWarning?: string | null
 }
 
 export type MarkdownPracticeWord = {
@@ -182,7 +184,11 @@ export function extractPracticeWords(source: string): { words: string[]; renderS
  * 把整段 Markdown 解析成单元列表（包含没有练习词的单元）。
  */
 export function parseMarkdownUnits(input: string): ParsedMarkdownUnit[] {
-  return splitMarkdownUnits(input).map((source) => ({ source, ...extractPracticeWords(source) }))
+  return splitMarkdownUnits(input).map((source) => ({
+    source,
+    ...extractPracticeWords(source),
+    translationWarning: parseUnitTranslation(source).warning,
+  }))
 }
 
 /**
@@ -224,24 +230,114 @@ export function buildSinglePracticeWordSource(source: string, targetIndex: numbe
   result += renderSource.slice(lastIndex)
   return result
 }
-/** 单元最后一行如果是 // 开头的翻译行，返回去掉该行的 body 与翻译行 */
-export function splitUnitTranslation(source: string): { body: string; translationLine: string | null } {
-  const lines = source.replace(/\r\n?/g, '\n').split('\n')
-  let lastIndex = -1
+export type UnitTranslationParse = {
+  body: string
+  translation: string | null
+  translationLine: string | null
+  redirects: Record<string, string>
+  warning: string | null
+}
+
+const TRANSLATION_RULE_AT_END = /@((?:\\.|[^@;:])+):((?:\\.|[^@;])+);$/
+
+/** 解析翻译行尾部的 @word:sense; 规则；支持 \@ 转义，重复词以最后一条为准 */
+function parseRedirectRules(raw: string): { translation: string; redirects: Record<string, string> } {
+  const redirects: Record<string, string> = {}
+  let text = raw
+
+  for (;;) {
+    const match = TRANSLATION_RULE_AT_END.exec(text)
+    if (!match) break
+
+    const word = match[1].replace(/\\@/g, '@').trim()
+    const sense = match[2].replace(/\\@/g, '@').trim()
+    if (!word || !sense) break
+
+    const key = word.toLowerCase()
+    if (!(key in redirects)) redirects[key] = sense
+    text = text.slice(0, text.length - match[0].length)
+  }
+
+  return { translation: text.replace(/\\@/g, '@').trim(), redirects }
+}
+
+/**
+ * 解析单元译文：
+ * - 只认最后一个顶层 // 行（代码块内的 // 不算）；
+ * - 翻译行允许为空；
+ * - 行尾连续的 @word:sense; 是重定向规则，不参与展示；
+ * - 代码块含 // 但末尾没有顶层 // 时返回 warning，导入继续。
+ */
+export function parseUnitTranslation(source: string): UnitTranslationParse {
+  const normalized = source.replace(/\r\n?/g, '\n')
+  const lines = normalized.split('\n')
+  const codeLines = new Set<number>()
+  let fence: string | null = null
+  let hasCodeBlockComment = false
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    const fenceMatch = matchFence(line)
+
+    if (fence) {
+      codeLines.add(index)
+      if (line.includes('//')) hasCodeBlockComment = true
+      if (fenceMatch && fenceMatch[0] === fence[0] && fenceMatch.length >= fence.length) {
+        fence = null
+      }
+      continue
+    }
+
+    if (fenceMatch) {
+      fence = fenceMatch
+      codeLines.add(index)
+    }
+  }
+
+  let translationIndex = -1
   for (let index = lines.length - 1; index >= 0; index -= 1) {
-    if (lines[index].trim().length > 0) {
-      lastIndex = index
+    if (codeLines.has(index)) continue
+    if (lines[index].trimStart().startsWith('//')) {
+      translationIndex = index
       break
     }
   }
 
-  if (lastIndex < 0 || !lines[lastIndex].trimStart().startsWith('//')) {
-    return { body: source, translationLine: null }
+  let lastNonEmpty = -1
+  for (let index = lines.length - 1; index >= 0; index -= 1) {
+    if (lines[index].trim().length > 0) {
+      lastNonEmpty = index
+      break
+    }
   }
 
-  const translationLine = lines[lastIndex]
-  const body = [...lines.slice(0, lastIndex), ...lines.slice(lastIndex + 1)].join('\n')
-  return { body, translationLine }
+  if (translationIndex < 0) {
+    return {
+      body: normalized,
+      translation: null,
+      translationLine: null,
+      redirects: {},
+      warning: hasCodeBlockComment
+        ? '代码块包含 // 注释，但末尾没有顶层 // 翻译行；行为不可控，导入会继续。建议在末尾补一行 //（可留空）。'
+        : null,
+    }
+  }
+
+  const translationLine = lines[translationIndex]
+  const { translation, redirects } = parseRedirectRules(translationLine.trimStart().slice(2))
+  const body = lines.filter((_, index) => index !== translationIndex).join('\n')
+  const warning =
+    hasCodeBlockComment && lastNonEmpty !== translationIndex
+      ? '代码块包含 // 注释，但 // 翻译行不在最后一行；行为不可控，将按最后一条顶层 // 解析。'
+      : null
+
+  return { body, translation, translationLine, redirects, warning }
+}
+
+/** 兼容旧调用：只取 body 与原始翻译行 */
+export function splitUnitTranslation(source: string): { body: string; translationLine: string | null } {
+  const parsed = parseUnitTranslation(source)
+  return { body: parsed.body, translationLine: parsed.translationLine }
 }
 
 function stripMarkdownForSpeech(input: string): string {

@@ -7,7 +7,7 @@ import type { WordWithIndex } from '@/typings'
 import { clearTextSelection } from '@/utils'
 import { captureMistake, getOrCreateWordListByName, useWordLists } from '@/utils/db/word-list'
 import { isDictationLetterVisible, isFutureDictationLetterVisible } from '@/utils/dictation'
-import { splitUnitTranslation } from '@/utils/markdown/parser'
+import { parseUnitTranslation } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback, useContext, useRef } from 'react'
 
@@ -31,7 +31,7 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
   const wordLists = useWordLists()
   const contentRef = useRef<HTMLDivElement>(null)
   const markdown = word.markdown
-  const { body, translationLine } = splitUnitTranslation(markdown?.unitSource ?? '')
+  const { body, translation } = parseUnitTranslation(markdown?.unitSource ?? '')
   const activeIndex = markdown?.boldIndex ?? 0
   const unitWords = markdown?.unitWords ?? []
   const unitStartWordIndex = word.index - activeIndex
@@ -167,9 +167,9 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
           />
         </div>
 
-        {state?.isTransVisible !== false && translationLine && (
+        {state?.isTransVisible !== false && translation && (
           <p className="mt-2 shrink-0 border-t border-indigo-50 pt-2 text-xs leading-5 text-gray-500 dark:border-gray-700 dark:text-gray-400">
-            {translationLine.replace(/^\/\/\s?/, '')}
+            {translation}
           </p>
         )}
       </div>

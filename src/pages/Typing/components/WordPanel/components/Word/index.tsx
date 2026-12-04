@@ -221,18 +221,6 @@ export default function WordComponent({
     cancelSpeech()
   }, [cancelSpeech, clearSentenceFallback, pronunciationIsOpen, state.isTyping])
 
-  // 等待句子读完时，按 \ 立即跳到下一个词
-  useEffect(() => {
-    if (!waitingForSpeech) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'Backslash' && event.key !== '\\') return
-      event.preventDefault()
-      skipSpeech()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [skipSpeech, waitingForSpeech])
-
   // 兜底：等待超过 10s 仍未结束则自动推进
   useEffect(() => {
     if (!waitingForSpeech) return
@@ -788,11 +776,7 @@ export default function WordComponent({
           )}
         </span>
         <TipAlert className="fixed bottom-10 right-3" show={showTipAlert} setShow={setShowTipAlert} />
-        {waitingForSpeech && (
-          <span className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
-            朗读中… 按 \ 跳过
-          </span>
-        )}
+
         <TipAlert
           className="fixed bottom-10 left-4"
           show={showImeTip}
@@ -854,11 +838,6 @@ export default function WordComponent({
         title="请关闭输入法"
         description="这次输入已忽略，不计错，练习也不会暂停。"
       />
-      {waitingForSpeech && (
-        <span className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
-          朗读中… 按 \ 跳过
-        </span>
-      )}
     </>
   )
 }

@@ -119,7 +119,7 @@ function buildMarkdownWords(units: IMarkdownUnit[], dictByName?: Map<string, Wor
       const dictWord = dictByName?.get(text.toLowerCase())
       words.push({
         name: text,
-        trans: [],
+        trans: dictWord?.trans ?? [],
         usphone: dictWord?.usphone ?? '',
         ukphone: dictWord?.ukphone ?? '',
         index: words.length,

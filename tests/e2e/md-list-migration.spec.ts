@@ -5,29 +5,35 @@ test.use({ baseURL: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:5173' })
 test.describe('v7 → v8 列表迁移', () => {
   test.skip(!process.env.E2E_LOCAL, '需要本地 dev server（E2E_LOCAL=1）')
 
-  test.fixme('旧词单与 Markdown 单元迁移为 wordLists/wordListItems', async ({ page }) => {
+  test('旧词单与 Markdown 单元迁移为 wordLists/wordListItems', async ({ page }) => {
     await page.goto('/__e2e_empty.html')
 
     await page.evaluate(async () => {
       await new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('RecordDB', 7)
+        // Dexie 的 version(n) 映射到 IndexedDB 的 n*10，因此 v7 是 70
+        const request = indexedDB.open('RecordDB', 70)
 
         request.onupgradeneeded = () => {
           const database = request.result
-          const stores: Array<[string, string]> = [
-            ['wordRecords', 'id'],
-            ['chapterRecords', 'id'],
-            ['reviewRecords', 'id'],
-            ['wordLists', 'id'],
-            ['wordListItems', 'id'],
-            ['markdownLists', 'id'],
-            ['markdownUnits', 'id'],
-            ['textDocuments', 'id'],
-            ['readingDocuments', 'id'],
+          // 必须与 Dexie v7 的 schema 完全一致，否则 Dexie 会重建数据库，旧数据变空
+          const schema: Array<[string, string[]]> = [
+            ['wordRecords', ['word', 'timeStamp', 'dict', 'chapter', 'wrongCount', 'dict+chapter']],
+            ['chapterRecords', ['timeStamp', 'dict', 'chapter', 'time', 'dict+chapter']],
+            ['reviewRecords', ['dict', 'createTime', 'isFinished']],
+            ['wordLists', ['name', 'createTime']],
+            ['wordListItems', ['listId', 'word', 'dict', 'createTime', 'listId+word']],
+            ['markdownLists', ['name', 'createTime']],
+            ['markdownUnits', ['listId', 'index', 'listId+index']],
+            ['textDocuments', ['createTime']],
+            ['readingDocuments', ['createTime']],
           ]
-          for (const [name, keyPath] of stores) {
-            if (!database.objectStoreNames.contains(name)) {
-              database.createObjectStore(name, { keyPath, autoIncrement: true })
+
+          for (const [name, indexes] of schema) {
+            if (database.objectStoreNames.contains(name)) continue
+            const store = database.createObjectStore(name, { keyPath: 'id', autoIncrement: true })
+            for (const index of indexes) {
+              const parts = index.split('+')
+              store.createIndex(index, parts.length > 1 ? parts : index, { unique: false })
             }
           }
         }
@@ -65,10 +71,11 @@ test.describe('v7 → v8 列表迁移', () => {
 
     await page.goto('/center', { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: '列表管理' }).click()
-    await expect(page.getByText('旧词单')).toBeVisible()
-    await expect(page.getByText('旧 MD')).toBeVisible()
 
-    await page.getByText('旧 MD').click()
+    await expect(page.getByText('旧词单').first()).toBeVisible()
+    await expect(page.getByText('旧 MD').first()).toBeVisible()
+
+    await page.getByText('旧 MD').first().click()
     await expect(page.getByText('quick&fox')).toBeVisible()
     await expect(page.getByText('敏捷的狐狸。')).toBeVisible()
   })

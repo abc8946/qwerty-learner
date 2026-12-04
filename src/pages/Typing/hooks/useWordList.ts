@@ -1,11 +1,10 @@
 import { CHAPTER_LENGTH, MD_CHAPTER_LENGTH } from '@/constants'
 import { currentChapterAtom, currentDictInfoAtom, markdownChapterCountAtom, markdownPracticeAtom, reviewModeInfoAtom } from '@/store'
 import type { MarkdownWordMeta, Word, WordWithIndex } from '@/typings/index'
-import { db } from '@/utils/db'
 import type { IMarkdownUnit } from '@/utils/db/markdown-list'
+import { useMarkdownUnits } from '@/utils/db/word-list'
 import { extractPracticeWords } from '@/utils/markdown/parser'
 import { wordListFetcher } from '@/utils/wordListFetcher'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { useEffect, useMemo } from 'react'
 import useSWR from 'swr'
@@ -35,13 +34,7 @@ export function useWordList(): UseWordListResult {
     setCurrentChapter(0)
   }
 
-  const markdownUnits = useLiveQuery(
-    () =>
-      markdownListId === undefined
-        ? Promise.resolve<IMarkdownUnit[]>([])
-        : db.markdownUnits.where('listId').equals(markdownListId).sortBy('index'),
-    [markdownListId],
-  )
+  const markdownUnits = useMarkdownUnits(markdownListId)
 
   const markdownChapterCount = isMarkdownPractice ? Math.max(1, Math.ceil((markdownUnits?.length ?? 0) / MD_CHAPTER_LENGTH)) : 0
   const setMarkdownChapterCount = useSetAtom(markdownChapterCountAtom)
@@ -105,7 +98,7 @@ function buildMarkdownWords(units: IMarkdownUnit[], dictByName?: Map<string, Wor
   const words: WordWithIndex[] = []
 
   for (const unit of units) {
-    const { words: practiceWords } = extractPracticeWords(unit.source)
+    const practiceWords = unit.words?.length ? unit.words : extractPracticeWords(unit.source).words
     const boldCount = practiceWords.length
 
     practiceWords.forEach((text, boldIndex) => {

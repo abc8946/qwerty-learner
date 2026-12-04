@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { currentChapterAtom, markdownPracticeAtom, mdPageMemoryAtom, reviewModeInfoAtom } from '@/store'
 import { timeStamp2String } from '@/utils'
 import type { IMarkdownList } from '@/utils/db/markdown-list'
-import { createMarkdownList, deleteMarkdownList, useMarkdownLists } from '@/utils/db/markdown-list'
+import { createMarkdownList, deleteWordList, useMarkdownLists } from '@/utils/db/word-list'
 import { parseMarkdownUnits } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { ArrowLeft, Play, Trash2, Upload } from 'lucide-react'
@@ -78,7 +78,8 @@ export default function MarkdownPage() {
     (list: IMarkdownList) => {
       if (list.id === undefined) return
       setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
-      setCurrentChapter(Math.max(0, mdPageMemory[String(list.id)] ?? 0))
+      const legacyKey = list.sourceId === undefined ? undefined : String(list.sourceId)
+      setCurrentChapter(Math.max(0, mdPageMemory[String(list.id)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
       setMarkdownPractice({ listId: list.id, name: list.name })
       navigate('/')
     },
@@ -88,7 +89,7 @@ export default function MarkdownPage() {
   const removeList = useCallback(async (list: IMarkdownList) => {
     if (list.id === undefined) return
     if (!window.confirm(`确定删除「${list.name}」吗？该操作不可撤销。`)) return
-    await deleteMarkdownList(list.id)
+    await deleteWordList(list.id)
   }, [])
 
   return (

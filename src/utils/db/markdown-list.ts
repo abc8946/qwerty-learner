@@ -12,6 +12,8 @@ export interface IMarkdownList {
   unitCount: number
   /** 练习词总数 */
   wordCount: number
+  /** 从旧 markdownLists 迁移时的原 id */
+  sourceId?: number
 }
 
 /** 阅读模式捕获时写入的索引（普通 Markdown 单元没有这个字段） */

@@ -466,6 +466,7 @@ export function useMarkdownLists(): IMarkdownList[] {
       name: list.name,
       createTime: list.createTime,
       updateTime: list.updateTime,
+      sourceId: list.sourceId,
       unitCount: list.id === undefined ? 0 : counts.get(list.id)?.units ?? 0,
       wordCount: list.id === undefined ? 0 : counts.get(list.id)?.words ?? 0,
     })) satisfies IMarkdownList[]

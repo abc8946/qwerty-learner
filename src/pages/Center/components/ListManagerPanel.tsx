@@ -11,7 +11,7 @@ import {
   createWordList,
   deleteWordList,
   importCsvWordList,
-  removeWordFromWordList,
+  removeWordListItem,
   renameWordList,
   updateWordListItemStats,
   useWordListCounts,
@@ -98,9 +98,9 @@ export default function ListManagerPanel() {
     setSelectedId(null)
   }
 
-  const handleRemoveItem = async (word: string) => {
-    if (selectedList?.id === undefined) return
-    await removeWordFromWordList(selectedList.id, word)
+  const handleRemoveItem = async (item: IWordListItem) => {
+    if (item.id === undefined) return
+    await removeWordListItem(item.id)
   }
 
   const handleSetLevel = async (item: IWordListItem, level: number) => {
@@ -386,7 +386,7 @@ export default function ListManagerPanel() {
                       type="button"
                       aria-label="移出列表"
                       title="移出列表"
-                      onClick={() => void handleRemoveItem(item.word)}
+                      onClick={() => void handleRemoveItem(item)}
                       className="mt-0.5 shrink-0 rounded p-1 text-gray-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:hover:bg-gray-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

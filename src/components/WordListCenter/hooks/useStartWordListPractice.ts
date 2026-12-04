@@ -1,10 +1,17 @@
 import { buildListPracticeWords, shouldIncludeWord } from '@/core/practice'
 import { idDictionaryMap } from '@/resources/dictionary'
-import { currentChapterAtom, currentDictIdAtom, listPracticeAtom, reviewModeInfoAtom } from '@/store'
+import {
+  currentChapterAtom,
+  currentDictIdAtom,
+  listPracticeAtom,
+  markdownPracticeAtom,
+  mdPageMemoryAtom,
+  reviewModeInfoAtom,
+} from '@/store'
 import { db } from '@/utils/db'
 import { ReviewRecord } from '@/utils/db/record'
 import type { IWordListItem } from '@/utils/db/word-list'
-import { useSetAtom } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -18,6 +25,8 @@ export function useStartWordListPractice() {
   const setCurrentChapter = useSetAtom(currentChapterAtom)
   const setCurrentDictId = useSetAtom(currentDictIdAtom)
   const setListPractice = useSetAtom(listPracticeAtom)
+  const setMarkdownPractice = useSetAtom(markdownPracticeAtom)
+  const mdPageMemory = useAtomValue(mdPageMemoryAtom)
   const navigate = useNavigate()
 
   return useCallback(
@@ -27,6 +36,15 @@ export function useStartWordListPractice() {
       const listId = items[0].listId
       const list = await db.wordLists.get(listId)
       const completedPractices = list?.practiceCount ?? 0
+
+      if (list?.kind === 'markdown') {
+        const legacyKey = list.sourceId === undefined ? undefined : String(list.sourceId)
+        setReviewModeInfo({ isReviewMode: false, reviewRecord: undefined })
+        setCurrentChapter(Math.max(0, mdPageMemory[String(listId)] ?? (legacyKey ? mdPageMemory[legacyKey] : undefined) ?? 0))
+        setMarkdownPractice({ listId, name: list.name })
+        navigate('/')
+        return
+      }
 
       let practiceItems = items.filter((item) => shouldIncludeWord(item, completedPractices))
       if (practiceItems.length === 0) {
@@ -59,6 +77,6 @@ export function useStartWordListPractice() {
       })
       navigate('/')
     },
-    [navigate, setCurrentChapter, setCurrentDictId, setListPractice, setReviewModeInfo],
+    [mdPageMemory, navigate, setCurrentChapter, setCurrentDictId, setListPractice, setMarkdownPractice, setReviewModeInfo],
   )
 }

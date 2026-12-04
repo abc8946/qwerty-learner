@@ -116,7 +116,7 @@ markdownUnits ──> wordListItems (kind='markdown', content=source, tokens=...
 
 ### 4.3 列表管理总览
 
-- MD 条目：`word`（如 `quick&fox`）+ 译文/上下文副标题 + Lv + 生疏标记；
+- MD 条目：`word`（如 `quick · fox`）+ 译文/上下文副标题 + Lv + 生疏标记；
 - 词单条目：word + 释义/例句；
 - 删除/等级按 `id`；
 - 旧的按 word 去重/删除保留兼容，但优先 id。
@@ -147,7 +147,7 @@ markdownUnits ──> wordListItems (kind='markdown', content=source, tokens=...
 
 - 迁移：词单旧 id 保留、MD 单元生成 id、source/tokens/word/data 正确、进度迁移；
 - MD 练习：翻译/`@`/代码块/查词/拖选/等句/面板/默写不回归；
-- 列表总览：MD 条目显示 `quick&fox`、删除/等级按 id；
+- 列表总览：MD 条目显示 `quick · fox`、删除/等级按 id；
 - 章节/周期/进度（6.2）；
 - 列表中心/覆盖（6.3）；
 - TIPA（6.4）。
@@ -166,9 +166,14 @@ markdownUnits ──> wordListItems (kind='markdown', content=source, tokens=...
 
 ---
 
-## 9. 待确认
+## 9. 已确认结论（2026-12-05）
 
-1. 清空列表时 `completedPractices` 保留、当前章节归零，是否确认？
-2. MD 的 `data` 是否只存 `translation + redirects`，source 只放 `content`？
-3. `shouldIncludeWord` 的 `completedPractices` 是列表级（每完成一次列表练习 +1），确认？
-4. 旧 `markdownUnits`/`markdownLists` 迁移后保留只读多久/是否直接删除？
+1. 清空列表保留 `practiceCount`（原 `completedPractices`），当前章节归零；
+2. 是：MD 的 `data` 只存 `translation + redirects`，源码只放 `content`；
+3. 是：`shouldIncludeWord` 的 `completedPractices` 是列表级，每完成一次列表练习 +1；
+4. 旧 `markdownUnits` / `markdownLists` 迁移后保留只读，下个大版本删除。
+
+## 10. 实现状态
+
+- v8 迁移已实现，迁移 e2e 通过（Dexie v7 对应 IndexedDB 版本 **70**，种子库必须用 70 + 完整 v7 schema，否则 Dexie 会重建数据库）；
+- 详细提交统计、污染期复核与已知限制见 [phase6-implementation-status](./phase6-implementation-status.zh-CN.md)。

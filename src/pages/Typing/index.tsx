@@ -191,7 +191,9 @@ const App: React.FC = () => {
       if (isReviewMode && listPractice.countPractice !== false) {
         const list = await db.wordLists.get(listPractice.listId)
         if (list) {
-          await db.wordLists.update(listPractice.listId, { practiceCount: (list.practiceCount ?? 0) + 1 })
+          const field = listPractice.countMode === 'dictation' ? 'dictationPracticeCount' : 'practiceCount'
+          const current = field === 'dictationPracticeCount' ? list.dictationPracticeCount : list.practiceCount
+          await db.wordLists.update(listPractice.listId, { [field]: (current ?? 0) + 1 })
         }
       }
       setListPractice(null)

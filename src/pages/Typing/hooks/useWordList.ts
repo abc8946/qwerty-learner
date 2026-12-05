@@ -3,10 +3,12 @@ import { buildListChapters } from '@/core/practice/list-chapter'
 import {
   chapterLengthAtom,
   currentChapterAtom,
+  wordDictationConfigAtom,
   ignoreProficiencyAtom,
   currentDictInfoAtom,
   markdownChapterCountAtom,
   markdownPracticeAtom,
+  dictationStatsSourceAtom,
   reviewModeInfoAtom,
 } from '@/store'
 import type { MarkdownWordMeta, Word, WordWithIndex } from '@/typings/index'
@@ -35,6 +37,10 @@ export function useWordList(): UseWordListResult {
   const [currentChapter, setCurrentChapter] = useAtom(currentChapterAtom)
   const { isReviewMode, reviewRecord } = useAtomValue(reviewModeInfoAtom)
   const markdownPractice = useAtomValue(markdownPracticeAtom)
+  const wordDictationConfig = useAtomValue(wordDictationConfigAtom)
+  const dictationStatsSource = useAtomValue(dictationStatsSourceAtom)
+  const useTypingRusty = wordDictationConfig.isOpen && dictationStatsSource === 'typing-rusty'
+  const statsMode = wordDictationConfig.isOpen && dictationStatsSource === 'dictation' ? 'dictation' : 'typing'
 
   // Markdown 练习：chapter = 页索引（0-based）
   const isMarkdownPractice = markdownPractice !== null && !isReviewMode
@@ -50,14 +56,16 @@ export function useWordList(): UseWordListResult {
 
   const chapterLength = useAtomValue(chapterLengthAtom)
   const ignoreProficiency = useAtomValue(ignoreProficiencyAtom)
-  const markdownUnits = useMarkdownUnits(markdownListId)
+  const markdownUnits = useMarkdownUnits(markdownListId, statsMode)
+  const unitsForMode = useTypingRusty ? markdownUnits.filter((unit) => unit.rusty) : markdownUnits
   const markdownList = useLiveQuery(
     async () => (markdownListId === undefined ? undefined : db.wordLists.get(markdownListId)),
     [markdownListId],
   )
+  const completedPractices = (statsMode === 'dictation' ? markdownList?.dictationPracticeCount : markdownList?.practiceCount) ?? 0
   const markdownChapters = useMemo(
-    () => (isMarkdownPractice ? buildListChapters(markdownUnits, chapterLength, markdownList?.practiceCount ?? 0, ignoreProficiency) : []),
-    [chapterLength, ignoreProficiency, isMarkdownPractice, markdownList?.practiceCount, markdownUnits],
+    () => (isMarkdownPractice ? buildListChapters(unitsForMode, chapterLength, completedPractices, ignoreProficiency) : []),
+    [chapterLength, completedPractices, ignoreProficiency, isMarkdownPractice, unitsForMode],
   )
   const markdownChapterCount = isMarkdownPractice ? Math.max(1, markdownChapters.length) : 0
   const setMarkdownChapterCount = useSetAtom(markdownChapterCountAtom)
@@ -68,12 +76,12 @@ export function useWordList(): UseWordListResult {
 
   useEffect(() => {
     if (!isMarkdownPractice) return
-    if (markdownUnits === undefined || markdownUnits.length === 0) return
+    if (unitsForMode.length === 0) return
     // 数据未加载时章节数会被算成 1，不能据此重置章节，否则刷新后立即开始会丢进度
     if (markdownChapterCount > 0 && currentChapter >= markdownChapterCount) {
       setCurrentChapter(markdownChapterCount - 1)
     }
-  }, [currentChapter, isMarkdownPractice, markdownChapterCount, markdownUnits, setCurrentChapter])
+  }, [currentChapter, isMarkdownPractice, markdownChapterCount, unitsForMode, setCurrentChapter])
 
   const isFirstChapter = !isReviewMode && !isMarkdownPractice && currentDictInfo.id === 'cet4' && currentChapter === 0
   const { data: wordList, error, isLoading } = useSWR(currentDictInfo.url, wordListFetcher)
@@ -143,6 +151,13 @@ function buildMarkdownWords(units: IMarkdownUnit[], dictByName?: Map<string, Wor
         usphone: dictWord?.usphone ?? '',
         ukphone: dictWord?.ukphone ?? '',
         index: words.length,
+        entryId: unit.id,
+        entryStats: {
+          level: unit.level ?? 0,
+          streak: unit.streak ?? 0,
+          correctCount: unit.correctCount ?? 0,
+          rusty: unit.rusty ?? false,
+        },
         markdown,
       })
     })

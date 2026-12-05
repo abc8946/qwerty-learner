@@ -2,6 +2,7 @@ import { db } from '.'
 import { getUTCUnixTimestamp } from '../index'
 import type { ICapturedWordMeta, IMarkdownList, IMarkdownUnit } from './markdown-list'
 import { markRange } from '@/core/practice'
+import type { PracticeStatsMode } from '@/core/practice/level'
 import type { Word } from '@/typings'
 import type { ParsedMarkdownUnit } from '@/utils/markdown/parser'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
@@ -33,8 +34,10 @@ export interface IWordList {
   name: string
   createTime: number
   updateTime: number
-  /** 已完成的列表练习次数（用于活跃等级的周期出现） */
+  /** 已完成的打字练习次数（用于活跃等级的周期出现） */
   practiceCount?: number
+  /** 已完成的默写练习次数 */
+  dictationPracticeCount?: number
   /** 列表类型；旧数据缺省视为 word */
   kind?: 'word' | 'markdown'
   /** 从旧 markdownLists 迁移时的原 id */
@@ -71,6 +74,12 @@ export interface IWordListItem {
   /** 生疏标记：有错误未被撤销 */
   rusty?: boolean
   lastPracticedAt?: number
+  /** 默写模式的活跃等级 0..4 */
+  dictationLevel?: number
+  dictationStreak?: number
+  dictationCorrectCount?: number
+  dictationRusty?: boolean
+  dictationLastPracticedAt?: number
 }
 
 function snapshotWord(word: Word): Word {
@@ -476,7 +485,7 @@ export function useMarkdownLists(): IMarkdownList[] {
 }
 
 /** Markdown 练习读取：wordListItems(kind='markdown') → IMarkdownUnit */
-export function useMarkdownUnits(listId: number | undefined): IMarkdownUnit[] {
+export function useMarkdownUnits(listId: number | undefined, mode: PracticeStatsMode = 'typing'): IMarkdownUnit[] {
   const units = useLiveQuery(async () => {
     if (listId === undefined) return []
     const items = await db.wordListItems.where('listId').equals(listId).toArray()
@@ -490,12 +499,12 @@ export function useMarkdownUnits(listId: number | undefined): IMarkdownUnit[] {
         source: item.content,
         words: item.tokens ?? [],
         meta: item.markdown?.meta,
-        level: item.level,
-        streak: item.streak,
-        correctCount: item.correctCount,
-        rusty: item.rusty,
+        level: mode === 'dictation' ? item.dictationLevel : item.level,
+        streak: mode === 'dictation' ? item.dictationStreak : item.streak,
+        correctCount: mode === 'dictation' ? item.dictationCorrectCount : item.correctCount,
+        rusty: mode === 'dictation' ? item.dictationRusty : item.rusty,
       })) satisfies IMarkdownUnit[]
-  }, [listId])
+  }, [listId, mode])
 
   return units ?? []
 }

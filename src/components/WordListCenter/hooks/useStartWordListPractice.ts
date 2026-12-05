@@ -1,10 +1,14 @@
 import { buildListPracticeWords } from '@/core/practice'
+import { getItemStats } from '@/core/practice/item-stats'
+import type { PracticeStatsMode } from '@/core/practice/level'
 import { buildListChapters } from '@/core/practice/list-chapter'
 import { idDictionaryMap } from '@/resources/dictionary'
 import {
   chapterLengthAtom,
   currentChapterAtom,
   ignoreProficiencyAtom,
+  wordDictationConfigAtom,
+  dictationStatsSourceAtom,
   currentDictIdAtom,
   listChapterCountAtom,
   listPageMemoryAtom,
@@ -39,6 +43,12 @@ export function useStartWordListPractice() {
   const ignoreProficiency = useAtomValue(ignoreProficiencyAtom)
   const listPageMemory = useAtomValue(listPageMemoryAtom)
   const mdPageMemory = useAtomValue(mdPageMemoryAtom)
+  const wordDictationConfig = useAtomValue(wordDictationConfigAtom)
+  const dictationStatsSource = useAtomValue(dictationStatsSourceAtom)
+  const useDictationStats = wordDictationConfig.isOpen && dictationStatsSource === 'dictation'
+  const useTypingRusty = wordDictationConfig.isOpen && dictationStatsSource === 'typing-rusty'
+  const statsMode: PracticeStatsMode = useDictationStats ? 'dictation' : 'typing'
+  const writeMode: PracticeStatsMode = useDictationStats ? 'dictation' : 'typing'
   const navigate = useNavigate()
 
   return useCallback(
@@ -47,7 +57,7 @@ export function useStartWordListPractice() {
 
       const listId = items[0].listId
       const list = await db.wordLists.get(listId)
-      const completedPractices = list?.practiceCount ?? 0
+      const completedPractices = (writeMode === 'dictation' ? list?.dictationPracticeCount : list?.practiceCount) ?? 0
 
       if (list?.kind === 'markdown') {
         const legacyKey = list.sourceId === undefined ? undefined : String(list.sourceId)
@@ -56,13 +66,15 @@ export function useStartWordListPractice() {
         window.localStorage.setItem('currentChapter', JSON.stringify(startChapter))
         setCurrentChapter(startChapter)
         setMarkdownPractice({ listId, name: list.name })
-        setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency })
+        setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency, countMode: writeMode })
         setLastPractice({ type: 'md', listId, name: list.name })
         navigate('/')
         return
       }
 
-      const chapters = buildListChapters(items, chapterLength, completedPractices, ignoreProficiency)
+      const sourceItems = useTypingRusty ? items.filter((item) => getItemStats(item, 'typing').rusty) : items
+      const chapterItems = sourceItems.map((item) => ({ ...item, ...getItemStats(item, statsMode) }))
+      const chapters = buildListChapters(chapterItems, chapterLength, completedPractices, ignoreProficiency)
       const chapterIndex = Math.min(Math.max(listPageMemory[String(listId)] ?? 0, 0), Math.max(0, chapters.length - 1))
       const chapter = chapters[chapterIndex]
       const practiceItems = chapter?.items ?? []
@@ -83,14 +95,14 @@ export function useStartWordListPractice() {
       })
       if (!idDictionaryMap[dictId]) dictId = 'cet4'
 
-      setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency })
+      setListPractice({ listId, practiceCount: completedPractices, countPractice: !ignoreProficiency, countMode: writeMode })
       setLastPractice({ type: 'list', listId, name: list?.name ?? '' })
       setCurrentDictId(dictId)
       setCurrentChapter(chapterIndex)
       setListChapterCount(chapters.length)
       setReviewModeInfo({
         isReviewMode: true,
-        reviewRecord: new ReviewRecord(dictId, buildListPracticeWords(practiceItems)),
+        reviewRecord: new ReviewRecord(dictId, buildListPracticeWords(practiceItems, statsMode)),
       })
       navigate('/')
     },
@@ -106,6 +118,9 @@ export function useStartWordListPractice() {
       setListPractice,
       setMarkdownPractice,
       setReviewModeInfo,
+      statsMode,
+      writeMode,
+      useTypingRusty,
     ],
   )
 }

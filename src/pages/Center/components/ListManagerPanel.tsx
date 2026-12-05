@@ -456,7 +456,10 @@ export default function ListManagerPanel() {
                           </span>
                         )}
                         <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[11px] text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-                          Lv {item.level ?? 0} · 连续 {item.streak ?? 0}
+                          打字 Lv {item.level ?? 0} · 连续 {item.streak ?? 0}
+                        </span>
+                        <span className="shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] text-indigo-500 dark:bg-indigo-900/40 dark:text-indigo-300">
+                          默写 Lv {item.dictationLevel ?? 0} · 连续 {item.dictationStreak ?? 0}
                         </span>
                         {item.rusty && (
                           <span className="shrink-0 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-600 dark:bg-amber-900/40 dark:text-amber-300">

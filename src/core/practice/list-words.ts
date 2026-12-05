@@ -2,6 +2,8 @@ import type { Word, WordWithIndex } from '../../typings'
 import type { IWordListItem } from '../../utils/db/word-list'
 import { extractPracticeWords } from '../../utils/markdown/parser'
 import { isPureWordContent } from './content'
+import { getItemStats } from './item-stats'
+import type { PracticeStatsMode } from './level'
 
 /**
  * 把词单条目转换成练习词。
@@ -9,18 +11,13 @@ import { isPureWordContent } from './content'
  * - 句子条目 → 带 markdown 元数据的 Word（WordPanel 走 MarkdownUnit，整句渲染）
  * - 一个条目含多个练习 token 时会展开成多条练习词
  */
-export function buildListPracticeWords(items: IWordListItem[]): WordWithIndex[] {
+export function buildListPracticeWords(items: IWordListItem[], mode: PracticeStatsMode = 'typing'): WordWithIndex[] {
   const words: WordWithIndex[] = []
 
   items.forEach((item, itemIndex) => {
     const data: Word | undefined = item.data
 
-    const entryStats = {
-      level: item.level ?? 0,
-      streak: item.streak ?? 0,
-      correctCount: item.correctCount ?? 0,
-      rusty: item.rusty ?? false,
-    }
+    const entryStats = getItemStats(item, mode)
 
     if (isPureWordContent(item.content)) {
       words.push({

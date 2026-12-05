@@ -41,6 +41,7 @@ import {
   typingUndoNoticeAtom,
   typingVerifyAtom,
   wordDictationConfigAtom,
+  dictationStatsSourceAtom,
   wrongWordsPracticeConfigAtom,
 } from '@/store'
 import type { MarkdownWordMeta, Word } from '@/typings'
@@ -76,6 +77,8 @@ export default function WordComponent({
   const [wordState, setWordState] = useImmer<WordState>(structuredClone(initialWordState))
 
   const wordDictationConfig = useAtomValue(wordDictationConfigAtom)
+  const dictationStatsSource = useAtomValue(dictationStatsSourceAtom)
+  const writeDictationStats = wordDictationConfig.isOpen && dictationStatsSource === 'dictation'
 
   const isMarkdownPractice = useAtomValue(isMarkdownPracticeAtom)
   const markdownPractice = useAtomValue(markdownPracticeAtom)
@@ -695,20 +698,32 @@ export default function WordComponent({
       })
     }
 
-    // 词单练习：按本次是否零错误更新条目的活跃等级
+    // 词单/MD：按本次是否零错误更新条目对应模式的活跃等级
     const entryId = (word as { entryId?: number }).entryId
-    if (listPractice && entryId !== undefined && !isMarkdownPractice) {
+    if (listPractice && entryId !== undefined) {
       const now = getUTCUnixTimestamp()
       const entryStats = (word as { entryStats?: { level: number; streak: number; correctCount: number; rusty: boolean } }).entryStats
       const base = normalizeWordStats(entryStats)
       const next = wordState.wrongCount === 0 ? applyCleanCompletion(base, now) : applyError(base, now)
-      void db.wordListItems.update(entryId, {
-        level: next.level,
-        streak: next.streak,
-        correctCount: next.correctCount,
-        rusty: next.rusty,
-        lastPracticedAt: now,
-      })
+      const isDictationMode = writeDictationStats
+      void db.wordListItems.update(
+        entryId,
+        isDictationMode
+          ? {
+              dictationLevel: next.level,
+              dictationStreak: next.streak,
+              dictationCorrectCount: next.correctCount,
+              dictationRusty: next.rusty,
+              dictationLastPracticedAt: now,
+            }
+          : {
+              level: next.level,
+              streak: next.streak,
+              correctCount: next.correctCount,
+              rusty: next.rusty,
+              lastPracticedAt: now,
+            },
+      )
     }
 
     // 零错误完成的 MD 词进入「最近正确」，供手动加入列表

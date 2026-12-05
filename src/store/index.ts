@@ -72,7 +72,12 @@ export const wrongWordsPracticeConfigAtom = atomForConfig('wrongWordsPracticeCon
 export const readingListIdAtom = atomWithStorage('readingListId', 0)
 
 /** 当前正在进行的词单练习（完成时给列表 practiceCount +1） */
-export const listPracticeAtom = atom<{ listId: number; practiceCount: number; countPractice?: boolean } | null>(null)
+export const listPracticeAtom = atom<{
+  listId: number
+  practiceCount: number
+  countPractice?: boolean
+  countMode?: 'typing' | 'dictation'
+} | null>(null)
 
 /** 列表/章节练习的全局章节长度（默认 20） */
 export const chapterLengthAtom = atomWithStorage('chapterLength', 20)
@@ -248,6 +253,7 @@ export const infoPanelStateAtom = atom<InfoPanelState>({
   redBook: false,
 })
 
+export const dictationStatsSourceAtom = atomWithStorage<'dictation' | 'typing' | 'typing-rusty'>('dictationStatsSource', 'dictation')
 export const wordDictationConfigAtom = atomForConfig('wordDictationConfig', {
   isOpen: false,
   type: 'hideAll' as WordDictationType,

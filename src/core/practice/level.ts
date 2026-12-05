@@ -1,3 +1,5 @@
+export type PracticeStatsMode = 'typing' | 'dictation'
+
 export type WordPracticeStats = {
   level: number
   streak: number

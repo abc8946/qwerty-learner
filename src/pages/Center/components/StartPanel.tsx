@@ -3,7 +3,7 @@ import { lastPracticeAtom, listPageMemoryAtom, mdPageMemoryAtom, startSlotsAtom 
 import type { IWordList } from '@/utils/db/word-list'
 import { useWordListItems, useWordLists } from '@/utils/db/word-list'
 import { useAtom, useAtomValue } from 'jotai'
-import { ArrowRight, BookOpen, FileText, Link2, Sparkles, Unlink } from 'lucide-react'
+import { ArrowRight, BookOpen, FileText, Library, Link2, Sparkles, Unlink } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -124,6 +124,19 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
           <div>
             <p className="text-sm font-medium text-gray-700 dark:text-gray-100">阅读模式</p>
             <p className="mt-0.5 text-xs text-gray-400">文章、选词、加入列表</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          data-testid="start-card-gallery"
+          onClick={() => navigate('/gallery')}
+          className="flex min-h-[112px] flex-col items-start justify-between rounded-2xl border border-gray-100 bg-white p-4 text-left shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50/40 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700/60"
+        >
+          <Library className="h-5 w-5 text-indigo-500" />
+          <div>
+            <p className="text-sm font-medium text-gray-700 dark:text-gray-100">原版词库</p>
+            <p className="mt-0.5 text-xs text-gray-400">浏览、切换原版词典</p>
           </div>
         </button>
 

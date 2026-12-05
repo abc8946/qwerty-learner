@@ -106,6 +106,7 @@ export default function WordComponent({
   const [playKeySound, playBeepSound, playHintSound] = useKeySounds()
   const pronunciationIsOpen = useAtomValue(pronunciationIsOpenAtom)
   const [isHoveringWord, setIsHoveringWord] = useState(false)
+  const hoverRevealTimerRef = useRef<number>()
   const currentLanguage = useAtomValue(currentDictInfoAtom).language
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
   const readingConfig = useAtomValue(readingConfigAtom)
@@ -472,8 +473,16 @@ export default function WordComponent({
   )
 
   const handleHoverWord = useCallback((checked: boolean) => {
-    setIsHoveringWord(checked)
+    window.clearTimeout(hoverRevealTimerRef.current)
+    if (!checked) {
+      setIsHoveringWord(false)
+      return
+    }
+    setIsHoveringWord(true)
+    // 默写提示只短暂显示，避免一直照亮当前词
+    hoverRevealTimerRef.current = window.setTimeout(() => setIsHoveringWord(false), 1200)
   }, [])
+  useEffect(() => () => window.clearTimeout(hoverRevealTimerRef.current), [])
 
   useHotkeys(
     'tab',

@@ -140,7 +140,7 @@ export default function MarkdownUnit({ word }: MarkdownUnitProps) {
                       shared.displayWord,
                       shared.randomLetterVisible,
                       wordDictationConfig,
-                      false,
+                      Boolean(shared?.wrongCount),
                     )
                   : isFutureDictationLetterVisible(letter, wordDictationConfig)
                 const state = shared ? shared.letterStates[letterIndex] ?? 'normal' : 'normal'

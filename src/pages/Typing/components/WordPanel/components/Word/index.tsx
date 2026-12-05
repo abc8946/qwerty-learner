@@ -110,6 +110,8 @@ export default function WordComponent({
   const pronunciationIsOpen = useAtomValue(pronunciationIsOpenAtom)
   const [isHoveringWord, setIsHoveringWord] = useState(false)
   const hoverRevealTimerRef = useRef<number>()
+  const [wrongReveal, setWrongReveal] = useState(false)
+  const wrongRevealTimerRef = useRef<number>()
   const currentLanguage = useAtomValue(currentDictInfoAtom).language
   const currentLanguageCategory = useAtomValue(currentDictInfoAtom).languageCategory
   const readingConfig = useAtomValue(readingConfigAtom)
@@ -422,6 +424,8 @@ export default function WordComponent({
       headword = ''
     }
 
+    setWrongReveal(false)
+    window.clearTimeout(wrongRevealTimerRef.current)
     const newWordState = structuredClone(initialWordState)
     newWordState.displayWord = headword
     newWordState.letterStates = new Array(headword.length).fill('normal')
@@ -497,6 +501,7 @@ export default function WordComponent({
     hoverRevealTimerRef.current = window.setTimeout(() => setIsHoveringWord(false), 1200)
   }, [])
   useEffect(() => () => window.clearTimeout(hoverRevealTimerRef.current), [])
+  useEffect(() => () => window.clearTimeout(wrongRevealTimerRef.current), [])
 
   useHotkeys(
     'tab',
@@ -534,11 +539,12 @@ export default function WordComponent({
         wordState.displayWord,
         wordState.randomLetterVisible,
         wordDictationConfig,
-        isShowAnswerOnHover && isHoveringWord,
+        (isShowAnswerOnHover && isHoveringWord) || wrongReveal,
       ),
     [
       isHoveringWord,
       isShowAnswerOnHover,
+      wrongReveal,
       wordDictationConfig,
       wordState.displayWord,
       wordState.letterStates,
@@ -591,6 +597,12 @@ export default function WordComponent({
     } else {
       // 出错时
       playBeepSound()
+      if (wordDictationConfig.isOpen) {
+        // 默写答错时短暂显示正确拼写，只影响当前词
+        setWrongReveal(true)
+        window.clearTimeout(wrongRevealTimerRef.current)
+        wrongRevealTimerRef.current = window.setTimeout(() => setWrongReveal(false), 1600)
+      }
       // 先把新的错字表算出来，dispatch 必须放在 updater 外面：
       // React 严格模式会重复调用 updater，副作用写在里面会导致错误次数翻倍。
       const nextLetterMistake = {

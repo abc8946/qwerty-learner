@@ -182,8 +182,8 @@ export default function WordPanel() {
         <div className="container absolute inset-x-0 top-0 z-10 flex h-24 justify-between px-12 pt-6">
           {isShowPrevAndNextWord && state.isTyping && (
             <>
-              <NextWordBox />
               <PrevAndNextWord type="prev" />
+              <NextWordBox />
             </>
           )}
         </div>
@@ -252,8 +252,8 @@ export default function WordPanel() {
       <div className="container flex h-24 w-full shrink-0 grow-0 justify-between px-12 pt-10">
         {isShowPrevAndNextWord && state.isTyping && (
           <>
-            <NextWordBox />
             <PrevAndNextWord type="prev" />
+            <NextWordBox />
           </>
         )}
       </div>

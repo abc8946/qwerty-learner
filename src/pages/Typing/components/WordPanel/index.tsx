@@ -238,8 +238,7 @@ export default function WordPanel() {
 
         <div className="flex min-h-0 w-full flex-1 flex-col items-center">
           <div ref={mdUnitRef} className="w-full">
-            `n <MarkdownUnit word={currentWord} />
-            `n{' '}
+            <MarkdownUnit word={currentWord} />
           </div>
           <Progress className={`mb-2 mt-2 shrink-0 ${state.isTyping ? 'opacity-100' : 'opacity-0'}`} />
         </div>

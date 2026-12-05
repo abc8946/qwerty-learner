@@ -3,9 +3,12 @@ import type { TypingState } from '../../store/type'
 import PrevAndNextWord from '../PrevAndNextWord'
 import Progress from '../Progress'
 import MarkdownUnit from './components/MarkdownUnit'
+import NextWordBox from './components/NextWordBox'
 import Phonetic from './components/Phonetic'
+import PreviousSentence from './components/PreviousSentence'
 import Translation from './components/Translation'
 import WordComponent from './components/Word'
+import WordWall from './components/WordWall'
 import { usePrefetchPronunciationSound } from '@/hooks/usePronunciation'
 import {
   fontSizeConfigAtom,
@@ -20,7 +23,7 @@ import {
 import type { Word } from '@/typings'
 import { parseUnitTranslation } from '@/utils/markdown/parser'
 import { useAtomValue, useSetAtom } from 'jotai'
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 export default function WordPanel() {
@@ -31,6 +34,8 @@ export default function WordPanel() {
   const isShowPrevAndNextWord = useAtomValue(isShowPrevAndNextWordAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
   const [wordComponentKey, setWordComponentKey] = useState(0)
+  const mdUnitRef = useRef<HTMLDivElement>(null)
+  const [mdUnitWidth, setMdUnitWidth] = useState(0)
   const [currentWordExerciseCount, setCurrentWordExerciseCount] = useState(0)
   const { times: loopWordTimes } = useAtomValue(loopWordConfigAtom)
   // Looping the same word keeps this index. Skip, previous, and a new chapter do not.
@@ -39,6 +44,7 @@ export default function WordPanel() {
   }, [state.chapterData.index, state.chapterData.words])
   const currentWord = state.chapterData.words[state.chapterData.index]
   const nextWord = state.chapterData.words[state.chapterData.index + 1] as Word | undefined
+  const prevWord = state.chapterData.words[state.chapterData.index - 1]
   const mdTranslation = useMemo(
     () => (currentWord?.markdown?.unitSource ? parseUnitTranslation(currentWord.markdown.unitSource) : null),
     [currentWord?.markdown?.unitSource],
@@ -154,6 +160,18 @@ export default function WordPanel() {
     [isWordListCenterOpen],
   )
 
+  useEffect(() => {
+    if (!currentWord?.markdown || !mdUnitRef.current) return
+    const element = mdUnitRef.current.querySelector('.max-w-3xl') ?? mdUnitRef.current
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? 0
+      if (width > 0) setMdUnitWidth(width)
+    })
+    observer.observe(element)
+    setMdUnitWidth(element.getBoundingClientRect().width)
+    return () => observer.disconnect()
+  }, [currentWord?.markdown])
+
   const shouldShowTranslation = useMemo(() => {
     return isShowTranslation || state.isTransVisible
   }, [isShowTranslation, state.isTransVisible])
@@ -164,8 +182,8 @@ export default function WordPanel() {
         <div className="container absolute inset-x-0 top-0 z-10 flex h-24 justify-between px-12 pt-6">
           {isShowPrevAndNextWord && state.isTyping && (
             <>
+              <NextWordBox />
               <PrevAndNextWord type="prev" />
-              <PrevAndNextWord type="next" />
             </>
           )}
         </div>
@@ -178,27 +196,51 @@ export default function WordPanel() {
               </p>
             </div>
           )}
-          <WordComponent
-            word={currentWord}
-            onFinish={onFinish}
-            fontScale={1.1}
-            key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
+          <WordWall
+            words={state.chapterData.words}
+            index={state.chapterData.index}
+            width={mdUnitWidth ? (mdUnitWidth * 2) / 3 : undefined}
           />
-          <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
-            {state.isTransVisible !== false && mdTranslationText && (
-              <span
-                className="max-w-full text-center font-sans text-gray-600 dark:text-gray-400"
-                style={{ fontSize: `${fontSizeConfig.translateFont}px` }}
-              >
-                {mdTranslationText}
-              </span>
-            )}
+          <PreviousSentence word={prevWord} />
+          <div className="relative z-10">
+            <WordComponent
+              word={currentWord}
+              onFinish={onFinish}
+              fontScale={1.1}
+              key={`${state.chapterData.index}-${wordComponentKey + mdVerifyNonce}`}
+            />
+          </div>
+          <div
+            className="relative z-10 flex justify-center"
+            style={{ maxWidth: mdUnitWidth ? `${((mdUnitWidth * 2) / 3) * 0.6}px` : undefined }}
+          >
+            <span
+              aria-hidden
+              className="absolute inset-0 rounded-xl bg-white/30 dark:bg-gray-900/30"
+              style={{
+                maskImage: 'linear-gradient(90deg, transparent 0, black 24px, black calc(100% - 24px), transparent 100%)',
+                WebkitMaskImage: 'linear-gradient(90deg, transparent 0, black 24px, black calc(100% - 24px), transparent 100%)',
+              }}
+            />
+            <div className="relative z-10 flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 overflow-hidden px-3 py-1">
+              {phoneticConfig.isOpen && <Phonetic word={currentWord} />}
+              {state.isTransVisible !== false && mdTranslationText && (
+                <span
+                  className="max-w-full truncate text-center font-sans text-gray-600 dark:text-gray-400"
+                  style={{ fontSize: `${fontSizeConfig.translateFont}px` }}
+                >
+                  {mdTranslationText}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-col items-center">
-          <MarkdownUnit word={currentWord} />
+          <div ref={mdUnitRef} className="w-full">
+            `n <MarkdownUnit word={currentWord} />
+            `n{' '}
+          </div>
           <Progress className={`mb-2 mt-2 shrink-0 ${state.isTyping ? 'opacity-100' : 'opacity-0'}`} />
         </div>
       </div>
@@ -210,8 +252,8 @@ export default function WordPanel() {
       <div className="container flex h-24 w-full shrink-0 grow-0 justify-between px-12 pt-10">
         {isShowPrevAndNextWord && state.isTyping && (
           <>
+            <NextWordBox />
             <PrevAndNextWord type="prev" />
-            <PrevAndNextWord type="next" />
           </>
         )}
       </div>

@@ -235,6 +235,20 @@ export default function WordComponent({
     const timer = window.setTimeout(() => skipSpeech(), 10000)
     return () => window.clearTimeout(timer)
   }, [skipSpeech, waitingForSpeech])
+
+  // 等待期间按空格：跳过所有等待（朗读/兜底）并直接进入下一个词
+  useEffect(() => {
+    if (!waitingForSpeech) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.repeat) return
+      if (event.code !== 'Space' && event.key !== ' ') return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      skipSpeech()
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [skipSpeech, waitingForSpeech])
   const currentChapter = useAtomValue(currentChapterAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
 

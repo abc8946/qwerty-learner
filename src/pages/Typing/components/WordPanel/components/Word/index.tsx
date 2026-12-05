@@ -253,6 +253,17 @@ export default function WordComponent({
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [skipSpeech, waitingForSpeech])
+
+  // 切到查词标签页时 Web Speech 会暂停且不回调 onEnd；
+  // 在页面隐藏时立即结束等待，避免返回后输入正确却卡在保护状态。
+  useEffect(() => {
+    if (!waitingForSpeech) return
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') skipSpeech()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [skipSpeech, waitingForSpeech])
   const currentChapter = useAtomValue(currentChapterAtom)
   const isWordListCenterOpen = useAtomValue(isWordListCenterOpenAtom)
 

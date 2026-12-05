@@ -53,9 +53,8 @@ test.describe('MD 朗读切页保护', () => {
     await page.waitForTimeout(900)
     const close = page.getByLabel('关闭提示')
     if (await close.count()) await close.click()
-    await page.keyboard.press('Enter')
     await page.waitForTimeout(300)
-
+    await page.keyboard.press('a')
     await page.keyboard.type('quick', { delay: 30 })
     await page.waitForTimeout(400)
 

@@ -61,7 +61,7 @@ test.describe('MD 等句', () => {
 
     await page.waitForTimeout(800)
     if (await page.getByLabel('关闭提示').count()) await page.getByLabel('关闭提示').click()
-    await page.keyboard.press('Enter')
+    await page.keyboard.press('a')
     await page.keyboard.type('quick')
 
     await expect(page.getByRole('button', { name: '返回 Markdown 页' })).toHaveCount(0)

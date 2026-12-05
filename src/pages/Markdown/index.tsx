@@ -84,6 +84,7 @@ export default function MarkdownPage() {
       window.localStorage.setItem('currentChapter', JSON.stringify(startChapter))
       setCurrentChapter(startChapter)
       setMarkdownPractice({ listId: list.id, name: list.name })
+
       navigate('/')
     },
     [mdPageMemory, navigate, setCurrentChapter, setMarkdownPractice, setReviewModeInfo],

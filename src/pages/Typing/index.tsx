@@ -141,6 +141,12 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (words !== undefined) {
+      // 同一章内词单统计更新会重新生成 words 数组，但词序/内容没变；
+      // 不能因此重设章节，否则正在输入的词会被重置。
+      const signature = words.map((item) => `${item.name}:${item.markdown?.unitIndex ?? ''}:${item.markdown?.boldIndex ?? ''}`).join('|')
+      if (chapterWordsSignatureRef.current === signature) return
+      chapterWordsSignatureRef.current = signature
+
       const initialIndex = isReviewMode && reviewModeInfo.reviewRecord?.index ? reviewModeInfo.reviewRecord.index : 0
 
       dispatch({
@@ -176,6 +182,7 @@ const App: React.FC = () => {
 
   const setListPractice = useSetAtom(listPracticeAtom)
   const listPracticeRecordedRef = useRef(false)
+  const chapterWordsSignatureRef = useRef('')
 
   useEffect(() => {
     listPracticeRecordedRef.current = false

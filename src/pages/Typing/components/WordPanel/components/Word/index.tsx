@@ -711,7 +711,7 @@ export default function WordComponent({
 
     // 词单/MD：按本次是否零错误更新条目对应模式的活跃等级
     const entryId = (word as { entryId?: number }).entryId
-    if (listPractice && entryId !== undefined) {
+    if ((listPractice || isMarkdownPractice) && entryId !== undefined) {
       const now = getUTCUnixTimestamp()
       const entryStats = (word as { entryStats?: { level: number; streak: number; correctCount: number; rusty: boolean } }).entryStats
       const base = normalizeWordStats(entryStats)

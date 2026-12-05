@@ -1,8 +1,15 @@
 import { useStartWordListPractice } from '@/components/WordListCenter/hooks/useStartWordListPractice'
-import { lastPracticeAtom, listPageMemoryAtom, mdPageMemoryAtom, startSlotsAtom } from '@/store'
+import {
+  isWordListCenterOpenAtom,
+  lastPracticeAtom,
+  listPageMemoryAtom,
+  mdPageMemoryAtom,
+  startSlotsAtom,
+  wordListCenterTabAtom,
+} from '@/store'
 import type { IWordList } from '@/utils/db/word-list'
 import { useWordListItems, useWordLists } from '@/utils/db/word-list'
-import { useAtom, useAtomValue } from 'jotai'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { ArrowRight, BookOpen, FileText, Library, Link2, Sparkles, Unlink } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -23,6 +30,8 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
   const listPageMemory = useAtomValue(listPageMemoryAtom)
   const mdPageMemory = useAtomValue(mdPageMemoryAtom)
   const lastPractice = useAtomValue(lastPracticeAtom)
+  const setIsWordListOpen = useSetAtom(isWordListCenterOpenAtom)
+  const setWordListTab = useSetAtom(wordListCenterTabAtom)
   const lastItems = useWordListItems(lastPractice && lastPractice.type !== 'dict' ? lastPractice.listId : undefined)
 
   const handleContinue = () => {
@@ -77,14 +86,26 @@ export default function StartPanel({ onOpenText, onOpenReading }: StartPanelProp
           <h1 className="text-2xl font-bold text-gray-700 dark:text-gray-100">开始</h1>
           <p className="mt-1 text-xs text-gray-400">选一张卡开始，或直接继续上次</p>
         </div>
-        <button
-          type="button"
-          onClick={handleContinue}
-          className="flex items-center gap-1 rounded-lg bg-indigo-500 px-3 py-2 text-sm text-white transition-colors hover:bg-indigo-600"
-        >
-          继续上次
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setWordListTab(0)
+              setIsWordListOpen(true)
+            }}
+            className="rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 transition-colors hover:border-indigo-200 hover:text-indigo-500 dark:border-gray-700 dark:text-gray-300"
+          >
+            单词列表
+          </button>
+          <button
+            type="button"
+            onClick={handleContinue}
+            className="flex items-center gap-1 rounded-lg bg-indigo-500 px-3 py-2 text-sm text-white transition-colors hover:bg-indigo-600"
+          >
+            继续上次
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">

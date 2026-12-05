@@ -8,7 +8,8 @@ test.describe('错词加练', () => {
   test('把打错的词追加到队尾，并在同一轮里再练一次', async ({ page }) => {
     // 建一个只有 1 个词的词单
     await page.goto('/center')
-    await page.getByRole('button', { name: '词库单词' }).click()
+    await page.getByRole('button', { name: '单词列表' }).click()
+    await page.getByRole('tab', { name: '词库单词' }).click()
 
     const listDialog = page.getByRole('dialog').filter({ hasText: '单词列表' })
     await listDialog.getByPlaceholder('搜索单词或释义').fill('abandon')

@@ -37,7 +37,7 @@ test.describe('提示词库与列表导出', () => {
 
   test('列表导出：Markdown 文件包含练习单元', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
     await page.getByRole('button', { name: '新建「错题本」' }).click()
     await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('Alpha beta. Gamma delta.')
     await page.getByRole('button', { name: '开始练习' }).click()

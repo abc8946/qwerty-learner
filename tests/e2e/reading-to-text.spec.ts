@@ -7,7 +7,7 @@ test.describe('阅读模式转长文本', () => {
 
   test('一键用文章开始长文本练习', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '阅读模式' }).click()
+    await page.getByRole('button', { name: '阅读模式', exact: true }).click()
 
     await page.getByRole('button', { name: '导入文章' }).click()
     await page.locator('input[placeholder="标题（可留空，默认取正文首行）"]').fill('阅读转练习')

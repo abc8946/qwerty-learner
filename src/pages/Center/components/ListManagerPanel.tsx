@@ -30,7 +30,7 @@ import { Popover } from '@headlessui/react'
 import classNames from 'classnames'
 import { saveAs } from 'file-saver'
 import { useAtom } from 'jotai'
-import { Download, FolderPlus, MoreHorizontal, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import { Download, FolderPlus, MoreHorizontal, Pencil, Play, Plus, Trash2, Upload } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { useEffect, useState } from 'react'
 
@@ -273,6 +273,17 @@ export default function ListManagerPanel() {
             <Plus className="h-4 w-4" />
           </button>
         </form>
+
+        <div className="border-t border-gray-100 p-2 dark:border-gray-700">
+          <button
+            type="button"
+            onClick={() => setCsvOpen(true)}
+            className="flex w-full items-center justify-center gap-1 rounded-lg border border-dashed border-gray-200 px-2 py-2 text-xs text-gray-500 hover:border-indigo-300 hover:text-indigo-500 dark:border-gray-600 dark:text-gray-400"
+          >
+            <Upload className="h-3.5 w-3.5" />
+            导入 CSV
+          </button>
+        </div>
 
         <div className="border-t border-gray-100 p-2 dark:border-gray-700">
           <label className="flex items-center justify-between gap-2 text-xs text-gray-400">

@@ -35,7 +35,7 @@ test.describe('阅读模式', () => {
 
   test('导入文章 → 点词捕获上下文 → Markdown 列表可练习', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '阅读模式' }).click()
+    await page.getByRole('button', { name: '阅读模式', exact: true }).click()
 
     await page.getByRole('button', { name: '导入文章' }).click()
     await page.locator('input[placeholder="标题（可留空，默认取正文首行）"]').fill('阅读测试文章')
@@ -67,7 +67,7 @@ test.describe('阅读模式', () => {
 
   test('同一位置重复加入不会产生第二条单元', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '阅读模式' }).click()
+    await page.getByRole('button', { name: '阅读模式', exact: true }).click()
 
     await page.getByRole('button', { name: '导入文章' }).click()
     await page.locator('input[placeholder="标题（可留空，默认取正文首行）"]').fill('去重测试')
@@ -84,7 +84,7 @@ test.describe('阅读模式', () => {
 
   test('全文搜索：短语/子串高亮、计数与导航', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '阅读模式' }).click()
+    await page.getByRole('button', { name: '阅读模式', exact: true }).click()
     await page.getByRole('button', { name: '导入文章' }).click()
     await page.locator('input[placeholder="标题（可留空，默认取正文首行）"]').fill('搜索测试文章')
     await page.locator('textarea').fill('Alpha beta gamma. Beta delta epsilon.')
@@ -120,7 +120,7 @@ test.describe('阅读模式', () => {
     })
 
     await page.goto('/center')
-    await page.getByRole('button', { name: '阅读模式' }).click()
+    await page.getByRole('button', { name: '阅读模式', exact: true }).click()
     await page.getByRole('button', { name: '导入文章' }).click()
     await page.locator('input[placeholder="标题（可留空，默认取正文首行）"]').fill('短语测试')
     await page.locator('textarea').fill('I want to take off the coat.')
@@ -140,7 +140,7 @@ test.describe('阅读模式', () => {
 
   test('拖拽选中短语加入 Markdown 列表并练习', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '阅读模式' }).click()
+    await page.getByRole('button', { name: '阅读模式', exact: true }).click()
     await page.getByRole('button', { name: '导入文章' }).click()
     await page.locator('input[placeholder="标题（可留空，默认取正文首行）"]').fill('短语加入测试')
     await page.locator('textarea').fill('I want to take off the coat.')

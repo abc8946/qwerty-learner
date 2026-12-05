@@ -20,7 +20,7 @@ test.describe('长文本练习', () => {
 
   test('逐句推进、打错回滚、完成后统计错误数', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
 
     await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('Hi there. Bye now.')
     await page.getByRole('button', { name: '开始练习' }).click()
@@ -49,7 +49,7 @@ test.describe('长文本练习', () => {
 
   test('Enter 把光标所在词记入指定错题本', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
 
     // 新建并选中一个错题本列表
     await page.getByRole('button', { name: '新建「错题本」' }).click()
@@ -67,8 +67,9 @@ test.describe('长文本练习', () => {
 
     // 去「我的词单」确认条目已写入
     await page.getByRole('button', { name: '换一篇' }).click()
-    await page.getByRole('button', { name: '总览' }).click()
-    await page.getByRole('button', { name: '我的词单' }).click()
+    await page.getByRole('navigation').getByRole('button', { name: '开始' }).click()
+    await page.getByRole('button', { name: '单词列表' }).click()
+    await page.getByRole('tab', { name: '我的词单' }).click()
 
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByText('单词列表')).toBeVisible()
@@ -92,7 +93,7 @@ test.describe('长文本练习', () => {
     await page.getByRole('button', { name: '新建列表' }).click()
     await expect(page.getByRole('button', { name: /已有列表/ })).toBeVisible()
 
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
     await page.getByRole('button', { name: '新建「错题本」' }).click()
     await expect(page.getByRole('combobox')).toHaveValue(/\d+/)
     await expect(page.getByRole('combobox')).toContainText('错题本')
@@ -109,7 +110,7 @@ test.describe('长文本练习', () => {
     })
 
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
     await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('Hi there.\n// 你好。\nBye now.\n// 再见。')
     await expect(page.getByText('2 句 · 2 句有译文')).toBeVisible()
 
@@ -191,7 +192,7 @@ test.describe('长文本练习', () => {
     }, options.autoRead ?? false)
 
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
     await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('When the meeting finally ended, everyone went home quickly.')
     await page.getByRole('button', { name: '开始练习' }).click()
     await expect(page.getByText('第 1 / 1 句')).toBeVisible()
@@ -280,7 +281,7 @@ test.describe('长文本练习', () => {
 
   test('朗读设置持久化：刷新后跟随输入开关保持', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
     await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('Hi there. Bye now.')
     await page.getByRole('button', { name: '开始练习' }).click()
     await expect(page.getByText('第 1 / 2 句')).toBeVisible()
@@ -289,9 +290,9 @@ test.describe('长文本练习', () => {
     await expect(page.getByRole('button', { name: '连续朗读' })).toBeVisible()
 
     await page.reload()
-    await page.getByRole('button', { name: '长文本练习' }).click()
-    await page.getByRole('button', { name: '开始', exact: true }).click()
-    await expect(page.getByText('第 1 / 2 句')).toBeVisible()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
+    await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('Hi there. Bye now.')
+    await page.getByRole('button', { name: '开始练习' }).click()
     await expect(page.getByRole('button', { name: '连续朗读' })).toBeVisible()
   })
   test('列表管理：新建 / 重命名 / 删除', async ({ page }) => {
@@ -329,7 +330,7 @@ test.describe('长文本练习', () => {
 
   test('拖拽选中短语记入错题本', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '长文本练习' }).click()
+    await page.getByRole('button', { name: '长文本练习', exact: true }).click()
     await page.getByRole('button', { name: '新建「错题本」' }).click()
 
     await page.getByPlaceholder('粘贴要练习的英文长文本…').fill('I want to take off the coat.')
@@ -374,8 +375,9 @@ test.describe('长文本练习', () => {
     expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('')
 
     await page.getByRole('button', { name: '换一篇' }).click()
-    await page.getByRole('button', { name: '总览' }).click()
-    await page.getByRole('button', { name: '我的词单' }).click()
+    await page.getByRole('navigation').getByRole('button', { name: '开始' }).click()
+    await page.getByRole('button', { name: '单词列表' }).click()
+    await page.getByRole('tab', { name: '我的词单' }).click()
     const dialog = page.getByRole('dialog')
     await dialog
       .getByRole('button', { name: /错题本/ })

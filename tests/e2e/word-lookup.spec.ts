@@ -23,7 +23,8 @@ test.describe('点击查词', () => {
     await stubWindowOpen(page)
 
     await page.goto('/center')
-    await page.getByRole('button', { name: '词库单词' }).click()
+    await page.getByRole('button', { name: '单词列表' }).click()
+    await page.getByRole('tab', { name: '词库单词' }).click()
 
     const listDialog = page.getByRole('dialog').filter({ hasText: '单词列表' })
     await listDialog.getByPlaceholder('搜索单词或释义').fill('abandon')

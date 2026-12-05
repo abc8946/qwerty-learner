@@ -25,9 +25,9 @@ test.describe('词单活跃等级', () => {
 
     await page.goto('/center')
     await page.getByRole('button', { name: '列表管理' }).click()
-    await expect(page.getByText('Lv 0 · 连续 1')).toBeVisible()
+    await expect(page.getByText(/打字 Lv 0 · 连续 1/)).toBeVisible()
 
     await page.getByRole('combobox', { name: '设置 abandon 的等级' }).selectOption('3')
-    await expect(page.getByText('Lv 3 · 连续 0')).toBeVisible()
+    await expect(page.getByText(/打字 Lv 3 · 连续 0/)).toBeVisible()
   })
 })

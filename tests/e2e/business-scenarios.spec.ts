@@ -65,7 +65,8 @@ test.describe('业务场景', () => {
 
   test('场景 2：收藏到自建词单，再在「我的词单」里练习', async ({ page }) => {
     await page.goto('/center')
-    await page.getByRole('button', { name: '词库单词' }).click()
+    await page.getByRole('button', { name: '单词列表' }).click()
+    await page.getByRole('tab', { name: '词库单词' }).click()
 
     const listDialog = page.getByRole('dialog').filter({ hasText: '单词列表' })
     await expect(listDialog.getByText('单词列表')).toBeVisible()
